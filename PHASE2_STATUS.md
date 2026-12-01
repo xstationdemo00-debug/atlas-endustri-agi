@@ -25,7 +25,7 @@
 | `linkTenderTechnicalDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `submitCompanyVerification` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `tenderMatches` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
-| `verifiedPartnerDirectory` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `verifiedPartnerDirectory` | React ekranı bağımsız, salt okunur Neon RPC’sine bağlandı. PostgreSQL 17 testi onay, paylaşım izni, demo ve eski kayıt filtrelerini ve özel alanların dışarıda kalmasını doğruladı. Neon dağıtımında gerçek roller ve özgün sözleşme doğrulanacak. |
 
 İhale panosu, başarılı API yanıtını işlerken artık kapsam dışındaki bir değişkene başvurmuyor. Mobil tarayıcı testi örnek ilanın görüntülenmesini ve “Fırsatları incele” düğmesinin rotayı korumasını doğruluyor.
 

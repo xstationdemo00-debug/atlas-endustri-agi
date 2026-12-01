@@ -35,6 +35,7 @@ async function requestResource(method, resource, query='', body) {
   if (!['entity_records','published_work_requests','incoming_offers',
        'rpc/submit_work_request_offer','rpc/decide_work_request_offer',
        'rpc/current_member_role','rpc/admin_review_queue','rpc/admin_moderate_record',
+       'rpc/verified_partner_directory',
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
@@ -225,6 +226,10 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='verifiedPartnerDirectory') {
+      const data=await requestResource('POST','rpc/verified_partner_directory','',{});
+      return {data};
+    }
     if(name==='submitSupportTicket'){
       const data=await requestResource('POST','rpc/submit_my_support_ticket','',supportRpcArgs(args));
       if(!data?.ok||!data?.ticket_code)throw new Error('Destek talebi kaydedilemedi.');

@@ -89,5 +89,6 @@ jobs:
           docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/support_access.sql
           docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/company_members.sql
           docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/notification_read.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/verified_partner_directory.sql
           atlas_pg_port=$(docker port "$atlas_pg" 5432/tcp)
           ATLAS_TEST_POSTGRES_PORT="${atlas_pg_port##*:}" python -m database.tests.tender_api
