@@ -19,7 +19,7 @@ export default function CommercialServices(){
         <h1 className="mt-3 max-w-4xl text-3xl font-black sm:text-4xl">Sanayi projeleri, üretim çözümleri ve nitelikli iş gücü</h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">Tedarikçi ve fason üretici araştırması, teknik iş kapsamı ve iş gücü ihtiyaçları için Atlas'ın mevcut hizmet bileşenlerinden yararlanın.</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <a href="#dogrudan-talep" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950">Ön talep oluştur <ArrowRight size={16}/></a>
+          <Link to="#dogrudan-talep" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950">Ön talep oluştur <ArrowRight size={16}/></Link>
           <Link to="/login" className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Üye girişi</Link>
           <Link to="/nasil-calisir" className="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold">Nasıl çalışır?</Link>
         </div>

@@ -1,5 +1,14 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 1 Aralık 2026 — Özgün React önizlemesinin kurulum doğrulaması
+
+- GitHub'daki `base44-original-preview` dalının `d6c44fa` sürümüyle çalışıldı. Telefondaki `recovery/original-ui-parity` değişikliklerinin bu sürümle birleştirilmesi bekliyor.
+- Linux'ta Node.js 22.23.5 ve npm 10.9.11 ile temiz `npm install`, üretilen ilk kilit dosyasını okuyan `npm ci` ise `jiti` sürüm uyuşmazlığıyla sonuçlandı. `jiti@2.7.0` geliştirme bağımlılığı olarak açıkça sabitlenince kilitli kurulum geçti.
+- Kilitli kurulum sonrasında 27 frontend testi ve Vite derlemesi geçti. Önizleme dalının 9 Python testi yerel SQLite ile geçti. Neon Auth SDK yüzeyi test edildi. Gerçek oturum açma ve mobil tarayıcı akışları ayrıca doğrulanacak.
+- Neon Auth beta bağımlılık zincirindeki `better-call` uyumluluk uyarısı sürüyor. Telefonda görülen `Invalid Version` hatasının nedeni telefon yedeğindeki dosyalarla araştırılacak.
+- Özgün arayüzün GitHub Actions akışı kilitli kurulum, test ve derleme için güncellendi.
+- Ticari hizmetlerdeki form bağlantıları önizleme dalının hash tabanlı rotalarına uyarlandı. Mobil boyutlu Chromium'da onay sonrası örnek teknik değerlendirme talebi yerel FastAPI'ye gönderildi. SQLite'ta tek kayıt oluştu ve referans ekrandaki değerle eşleşti. İlk hizmet sayfasında form bağlantısı ve doğrudan form adresi de doğrulandı.
+
 This is an additive feature release on the standalone Render/Neon pilot. It does **not** migrate the original Base44 authentication, private business records, tenders, historical user accounts, or original jobs.
 
 Included:
