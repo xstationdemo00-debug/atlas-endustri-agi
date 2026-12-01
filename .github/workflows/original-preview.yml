@@ -31,7 +31,7 @@ jobs:
         env:
           VITE_NEON_AUTH_URL: http://127.0.0.1:4175/test-auth
         run: |
-          npm exec -- playwright install --with-deps chromium
+          export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
           npm run dev -- --host 127.0.0.1 --port 4175 --strictPort &
           atlas_vite=$!
           trap 'kill "$atlas_vite" 2>/dev/null || true' EXIT
