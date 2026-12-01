@@ -108,3 +108,42 @@ Depoda devir notundaki 43 ekranın kaynak dosyası var. 41 ekrana rota tanımlı
 | `WorkerRights` | `/calisan-haklari` | Herkese açık |
 
 MFA ve OAuth onayı kaynakları eski hizmet sözleşmelerini çağırıyor. Neon kimlik akışına uyarlanana kadar bu ekranların rotaları kapalı.
+
+### Özgün veri modellerinin bağımsız bağlantıları
+
+Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız adaptörün izin verdiği işlemlere dayanır. Alan, ilişki, sahiplik ve geçmiş kayıtların doğrulanması özgün şema ve hedef veritabanı karşılaştırması gerektirir.
+
+| Model | Doğrudan arayüz işlemleri | Bağımsız bağlantı |
+| --- | --- | --- |
+| `AssistantUsage` | — | Doğrudan arayüz çağrısı bulunmadı. Özgün sözleşme ve bağımsız karşılık doğrulanacak. |
+| `B2BProspect` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Certificate` | create, filter | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Company` | aggregate, count, create, filter, list, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `CompanyDocument` | create, delete, filter, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `CompanyMember` | filter | Neon üyelik RPC’leri. PostgreSQL davet, kabul ve sahip erişimi testi var. |
+| `EfficiencyPilot` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `FlexibleWorkPilot` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `IntegrationSetting` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `LaunchComplianceTask` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Notification` | create, filter, update, updateMany | Sahipli okuma ve okundu işareti için RPC var. Genel bildirim oluşturma açık. |
+| `Offer` | aggregate, count, create, filter, list | Sahipli kayıt erişimi ve teklif RPC’leri. Gerçek karşı tarafla akış doğrulanacak. |
+| `OpportunityTask` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `PilotQualification` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Project` | aggregate, count, create, filter, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `ProjectOpportunity` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Region` | create, list | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `RevenuePilotQuote` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `SecurityAuditEvent` | — | Doğrudan arayüz çağrısı bulunmadı. Özgün sözleşme ve bağımsız karşılık doğrulanacak. |
+| `ServiceInquiry` | create, list, update | Halka açık ticari talep ayrı FastAPI tablosuna yazıyor. Özgün yönetim işlemleri açık. |
+| `SupportTicket` | list, update | Destek gönderimi ve yönetici RPC’leri. Yerel yetki testi var. |
+| `Team` | filter | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `TenderAlertDelivery` | — | Doğrudan arayüz çağrısı bulunmadı. Özgün sözleşme ve bağımsız karşılık doğrulanacak. |
+| `TenderAlertSubscription` | create, list | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderAnalysis` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderTechnicalClause` | filter | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderWorkItem` | count, filter, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderWorkPackage` | count, create, filter, get, update, updateMany | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `WorkRequest` | count, create, filter | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `WorkerProfile` | count, create, filter, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `WorkerProtectionReview` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `User` | — | Neon Auth oturum ve hesap istemcisi. Özgün hesap eşleştirmesi açık. |
