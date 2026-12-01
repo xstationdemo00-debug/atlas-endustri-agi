@@ -8,6 +8,7 @@ CREATE TABLE atlas_app.entity_records (
   status text NOT NULL,
   legacy_source_id text,
   is_demo boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now(),
   payload jsonb NOT NULL
 );
 \ir ../migrations/20261115_company_members.sql

@@ -125,7 +125,7 @@ Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız 
 | `FlexibleWorkPilot` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
 | `IntegrationSetting` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
 | `LaunchComplianceTask` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
-| `Notification` | create, filter, update, updateMany | Sahipli okuma ve okundu işareti için RPC var. Genel bildirim oluşturma açık. |
+| `Notification` | create, filter, update, updateMany | Sahipli okuma ve okundu işareti için RPC var. Tekil ve toplu güncellemede başka kullanıcı, demo ve eski kayıt ayrımı PostgreSQL testini geçti. Genel bildirim oluşturma açık. |
 | `Offer` | aggregate, count, create, filter, list | Sahipli kayıt erişimi ve teklif RPC’leri. Gerçek karşı tarafla akış doğrulanacak. |
 | `OpportunityTask` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
 | `PilotQualification` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
