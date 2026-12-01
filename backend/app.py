@@ -3,6 +3,7 @@ import os
 import re
 import time
 import hashlib
+from datetime import datetime, timezone
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -11,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from .database import healthcheck_db, save_inquiry
 from .industry_guide import clean_message, route_industry_question
-from .network import create_network_application, list_approved_projects
+from .network import create_network_application, list_approved_projects, list_public_tenders
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "dist"
@@ -122,6 +123,17 @@ def network_interest(body: NetworkInterestInput, request: Request):
     return {"received": True, "reference": reference, "status": "pending"}
 
 
+@app.get("/api/tenders")
+def published_tenders():
+    try:
+        return {
+            "ok": True,
+            "tenders": list_public_tenders(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
+    except (SQLAlchemyError, RuntimeError):
+        raise HTTPException(status_code=503, detail="İhale listesi şu anda görüntülenemiyor.")
+
 @app.get("/api/projects")
 def approved_public_projects():
     try:
@@ -144,6 +156,14 @@ def health():
     try: db_ok = healthcheck_db()
     except Exception: db_ok = False
     return {"status": "ok", "database": "ready" if db_ok else "not_configured_or_unreachable", "provider": "independent"}
+
+@app.get("/api/captcha-config")
+def captcha_config():
+    # The original Base44 publicCaptchaConfig moved to independent Render.
+    # Never claim that Turnstile is active without BOTH real keys and
+    # server-side verification in the authenticated support RPC.
+    return {"enabled": False, "site_key": None,
+            "protection": "verified_neon_auth_with_daily_rate_limit"}
 
 @app.get("/api/services")
 def services():

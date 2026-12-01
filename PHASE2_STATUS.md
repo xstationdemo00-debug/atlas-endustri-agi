@@ -5,7 +5,28 @@
 - Android Faz 2 yedeğinden 21 takip edilen dosyanın değişiklikleri ve 11 yeni kaynak/test dosyası `phase2/phone-recovery` dalına geri yüklendi. Birleştirme sırasında kurtarılan ticari hizmetler sayfası ve ilk hizmet formundaki yönlendirme düzeltmesi korundu.
 - Birleşik sürümde 51 frontend ve 13 Python testi geçti, Vite derlemesi tamamlandı. Mobil boyutlu Chromium'da kurtarılan ticari formdan onaylı örnek talep yerel FastAPI ve SQLite üzerinden doğrulandı. Takip numarası ekrandaki değerle eşleşti.
 - PostgreSQL 17 üzerinde destek yetkileri doğrulandı. Doğrulanmış üye kendi talebini açıp okuyabiliyor, diğer üye kaydı göremiyor ve yönetici güncellemesi tek olay kaydı oluşturuyor. Anonim erişim, eksik yönetici rolü ve doğrulanmamış e-posta senaryoları da sınandı. Test, Neon kimlik işlevlerini yerel örneklerle temsil ediyor ve özgün önizleme CI akışına eklendi.
-- Sırada özgün arşivle kaynak eşitliği, gerçek oturum ve parola sıfırlama, diğer PostgreSQL yetki senaryoları ve kalan Base44 işlevlerinin envanteri var.
+- Mobil boyutlu Chromium testi parola sıfırlama isteğini, bağlantıdaki belirtecin adres çubuğundan temizlenmesini, parola eşleşme kontrolünü, girişe dönüşü ve süresi dolmuş bağlantıdan yeni istek açılmasını doğruluyor. Test yerel bir kimlik servisi yanıtı kullanıyor. Gerçek Neon e-posta teslimi ve hesap akışı ayrıca doğrulanacak.
+- İlk satış ileti taslağındaki pilot hizmet bağlantısı bağımsız Atlas adresine geçirildi.
+
+### Özgün 13 işlevin kod envanteri
+
+| Özgün işlev | Mevcut bağımsız karşılık veya kalan iş |
+| --- | --- |
+| `industryGuide` | Kurtarma dalında `/api/industry-guide` ve React bileşeni var. Yerel testleri geçiyor. |
+| `submitServiceInquiry` | `/api/inquiries` ve ticari form var. Yerel SQLite ile tarayıcıdan doğrulandı. |
+| `submitSupportTicket` | `submit_my_support_ticket` RPC'si destek formuna bağlı. Destek erişimi PostgreSQL üzerinde sınandı. |
+| `inviteCompanyMember` | `invite_company_member` RPC uyarlaması var. İki hesaplı davet ve kabul akışı bekliyor. |
+| `decideOffer` | `decide_work_request_offer` RPC uyarlaması var. Teklif taraflarıyla uçtan uca doğrulama bekliyor. |
+| `listPublishedTenders` | React bağımsız Render API'sindeki `/api/tenders` yolunu kullanıyor. `main` dalındaki salt okunur yayın API'si kurtarma dalına aktarıldı ve PostgreSQL yayın görünümünü kullanıyor. |
+| `publicCaptchaConfig` | React bağımsız Render API'sindeki `/api/captcha-config` yolunu kullanıyor. `main` dalındaki yapılandırma yanıtı ve testi kurtarma dalına aktarıldı. |
+| `notifyOfferSubmission` | Uyarlayıcıda ayrı işlev bulunmadı. Teklif RPC'sinin bildirim davranışı özgün kaynakla karşılaştırılacak. |
+| `analyzeTenderDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `linkTenderTechnicalDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `submitCompanyVerification` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `tenderMatches` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `verifiedPartnerDirectory` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+
+Envanter, depodaki çağrı ve uygulama yollarına dayanır. Özgün ZIP ile sözleşme karşılaştırması, gerçek Neon oturumları ve kalan PostgreSQL yetki sınamaları açık.
 
 - GitHub'daki `base44-original-preview` dalının `d6c44fa` sürümüyle çalışıldı. Telefondaki `recovery/original-ui-parity` değişikliklerinin bu sürümle birleştirilmesi bekliyor.
 - Linux'ta Node.js 22.23.5 ve npm 10.9.11 ile temiz `npm install`, üretilen ilk kilit dosyasını okuyan `npm ci` ise `jiti` sürüm uyuşmazlığıyla sonuçlandı. `jiti@2.7.0` geliştirme bağımlılığı olarak açıkça sabitlenince kilitli kurulum geçti.
