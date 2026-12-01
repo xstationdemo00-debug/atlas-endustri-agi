@@ -165,3 +165,9 @@ Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız 
 - Yetkili üye yalnız kendi doğrulanmış ve aboneliği geçerli firmalarının eşleşmelerini alabilir; yönetici önizlemesi salt okunur. İlanlar yayımlanmış görünümden, doğrulanmış durumdan ve geçerli tarihten süzülür; özel alanlar taşınmaz.
 - Onaylı yönetici gönderimi yalnız uygulama içidir. Teslim anahtarı benzersiz indeksi ve tek işlemde bildirim kaydı tekrar gönderimini engellemek için tasarlandı. CI PostgreSQL sentetik veri testi ekli; üretime uygulanmadı.
 - Kalan: aboneliklerin yönetici RPC ile kaydı/sona ermesi, firma sahiplerinin tercih yönetimi, rol ve gerçek tarayıcı akışı. Bu commit tam modül kabulü değildir.
+
+### 2 Aralık 2026 — Abonelik yönetimi aday adımı
+
+- 7e0b36d için üç CI çalışması başarılı: 46737917604, 46737917580, 46737900682. İhale eşleştirme PostgreSQL testi geçti.
+- Yönetici abonelik listeleme ve belgeli ödeme beyanıyla aktivasyon RPC'si eklendi; özgün ekran doğrudan genel CRUD yerine bu RPC'yi çağırıyor. Firma satır kilidi tekrar aktivasyonu engeller; tarih, rol ve ödeme beyanı sunucuda kontrol edilir. Gerçek tahsilat veya ödeme entegrasyonu yapılmaz.
+- Sentetik PostgreSQL testleri eklendi; yeni commit CI sonucu henüz bekleniyor. Firma tercihleri, iptal/askıya alma, gerçek Neon Auth ve tarayıcı kabulü açık. Üretime uygulanmadı.

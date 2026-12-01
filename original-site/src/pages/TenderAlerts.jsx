@@ -22,14 +22,14 @@ export default function TenderAlerts(){
    try{
      const tasks=[base44.functions.invoke('tenderMatches',{scope:'my'})];
      if(admin){
-       tasks.push(base44.entities.Company.list('-created_date',250));
-       tasks.push(base44.entities.TenderAlertSubscription.list('-created_date',250));
+       tasks.push(base44.functions.invoke('adminTenderSubscriptions'));
      }
-     const [m,c,s]=await Promise.all(tasks);
+     const [m,c]=await Promise.all(tasks);
      setData(m?.data??m);
      if(admin){
-       const firms=norm(c).filter(x=>!x.is_demo&&x.verification_status==='verified');
-       setCompanies(firms);setSubscriptions(norm(s));
+       const adminData=c?.data??c;
+       const firms=norm(adminData?.companies).filter(x=>!x.is_demo&&x.verification_status==='verified');
+       setCompanies(firms);setSubscriptions(norm(adminData?.subscriptions));
        setSelected(previous=>firms.some(x=>x.id===previous)?previous:firms[0]?.id||'');
      }
    }catch(e){setError('Üyelik ve ihale bilgileri alınamadı.');}
@@ -57,10 +57,9 @@ export default function TenderAlerts(){
      if(!form.payment_verified)throw new Error('Gerçek ödeme ve fatura doğrulanmadan üyelik aktif edilemez.');
      const existing=subscriptions.find(x=>x.company_id===selected&&x.status==='active'&&x.payment_verified);
      if(existing)throw new Error('Bu firmanın zaten aktif doğrulanmış aboneliği var.');
-     await base44.entities.TenderAlertSubscription.create({
-       company_id:selected,plan_name:'Pilot ihale eşleştirme üyeliği',
-       status:'active',payment_verified:true,payment_verified_at:new Date().toISOString(),
-       valid_until:form.valid_until,invoice_reference:form.invoice_reference.trim(),is_demo:false
+     await base44.functions.invoke('adminTenderSubscriptions',{
+       p_company_id:selected,p_payment_verified:form.payment_verified,
+       p_valid_until:form.valid_until,p_invoice_reference:form.invoice_reference.trim()
      });
      setForm({invoice_reference:'',valid_until:'',payment_verified:false});
      setNotice('Üyelik yalnızca yöneticinin yaptığı ödeme doğrulamasıyla aktifleştirildi.');
