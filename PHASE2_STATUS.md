@@ -24,7 +24,7 @@
 | `analyzeTenderDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `linkTenderTechnicalDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `submitCompanyVerification` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
-| `tenderMatches` | Saf Python puanlama ve uygunluk kuralları `backend/tender_matching.py` içinde; 11 yerel test ve 24 alt test geçti. Kimlik/sahiplik kontrollü veri erişimi, RPC/API, bildirim tekilleştirme ve UI entegrasyonu açık. |
+| `tenderMatches` | Python referans kuralları ve testleri ile Neon aday RPC ve React çağrısı var. Üye/önizleme/tekilleştirilmiş uygulama içi bildirim CI testi eklendi; sonucu bekliyor. Yönetici abonelik yönetimi, firma tercih güncellemesi ve gerçek Neon tarayıcı akışı açık. |
 | `verifiedPartnerDirectory` | React ekranı bağımsız, salt okunur Neon RPC’sine bağlandı. PostgreSQL 17 testi onay, paylaşım izni, demo ve eski kayıt filtrelerini ve özel alanların dışarıda kalmasını doğruladı. Neon dağıtımında gerçek roller ve özgün sözleşme doğrulanacak. |
 
 İhale panosu, başarılı API yanıtını işlerken artık kapsam dışındaki bir değişkene başvurmuyor. Mobil tarayıcı testi örnek ilanın görüntülenmesini ve “Fırsatları incele” düğmesinin rotayı korumasını doğruluyor.
@@ -158,4 +158,10 @@ Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız 
 ### Teklif ve bildirim aday migrasyonu
 
 - Mevcut üretim Neon teklif RPC tanımları salt okunur alındı ve aday dalda sürüm kontrolüne eklendi. Bireysel/ekip teklifinde yetkisiz firma kimliği reddedilir; tekrar kısa listeye alma bildirim ve olay çoğaltmaz; yasaklı teklif sahibi karar bildirimine uygun sayılmaz. İşçi koruma koşulları tamamlanmadan kabul engeli korunur.
-- Sentetik PostgreSQL senaryoları: doğrulanmamış hesap, kendi işine teklif, başkasının firmasını kullanma, tekrar teklif, yetkisiz karar, kabul engeli, kısa liste tekrarı, ret ve doğru bildirim alıcısı. CI sonucunu bekler; henüz PASS olarak işaretlenmedi. Üretime SQL uygulanmadı.
+- Sentetik PostgreSQL senaryoları: doğrulanmamış hesap, kendi işine teklif, başkasının firmasını kullanma, tekrar teklif, yetkisiz karar, kabul engeli, kısa liste tekrarı, ret ve doğru bildirim alıcısı. Aday commit 81063fa üzerinde GitHub Actions PostgreSQL, frontend ve backend işleri başarılı (46737027486 ve 46737027059). Üretime SQL uygulanmadı.
+
+### İhale eşleştirme aday RPC
+
+- Yetkili üye yalnız kendi doğrulanmış ve aboneliği geçerli firmalarının eşleşmelerini alabilir; yönetici önizlemesi salt okunur. İlanlar yayımlanmış görünümden, doğrulanmış durumdan ve geçerli tarihten süzülür; özel alanlar taşınmaz.
+- Onaylı yönetici gönderimi yalnız uygulama içidir. Teslim anahtarı benzersiz indeksi ve tek işlemde bildirim kaydı tekrar gönderimini engellemek için tasarlandı. CI PostgreSQL sentetik veri testi ekli; üretime uygulanmadı.
+- Kalan: aboneliklerin yönetici RPC ile kaydı/sona ermesi, firma sahiplerinin tercih yönetimi, rol ve gerçek tarayıcı akışı. Bu commit tam modül kabulü değildir.
