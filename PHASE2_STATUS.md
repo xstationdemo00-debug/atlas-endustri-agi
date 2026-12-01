@@ -16,7 +16,7 @@
 | `industryGuide` | Kurtarma dalında `/api/industry-guide` ve React bileşeni var. Yerel testleri geçiyor. |
 | `submitServiceInquiry` | `/api/inquiries` ve ticari form var. Yerel SQLite ile tarayıcıdan doğrulandı. |
 | `submitSupportTicket` | `submit_my_support_ticket` RPC'si destek formuna bağlı. Destek erişimi PostgreSQL üzerinde sınandı. |
-| `inviteCompanyMember` | `invite_company_member` RPC uyarlaması var. İki hesaplı davet ve kabul akışı bekliyor. |
+| `inviteCompanyMember` | `invite_company_member` RPC uyarlaması var. PostgreSQL 17 örnek hesaplarıyla sahip daveti, e-posta eşleştirmesi, kabul ve yeniden kabul sınandı. Gerçek Neon oturumları ve tarayıcı akışı bekliyor. |
 | `decideOffer` | `decide_work_request_offer` RPC uyarlaması var. Teklif taraflarıyla uçtan uca doğrulama bekliyor. |
 | `listPublishedTenders` | React bağımsız Render API'sindeki `/api/tenders` yolunu kullanıyor. Kurtarma dalında PostgreSQL 17 ve örnek yayın görünümüyle API çıktısı, sıralama ve özel alanların dışarıda kalması sınanıyor. GitHub Actions aynı testi çalıştırıyor. |
 | `publicCaptchaConfig` | React bağımsız Render API'sindeki `/api/captcha-config` yolunu kullanıyor. `main` dalındaki yapılandırma yanıtı ve testi kurtarma dalına aktarıldı. |
