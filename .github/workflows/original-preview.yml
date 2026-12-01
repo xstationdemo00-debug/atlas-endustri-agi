@@ -26,23 +26,12 @@ jobs:
       - name: Build original React interface
         working-directory: original-site
         run: npm run build
-      - name: Verify password recovery in Chromium
-        working-directory: original-site
-        env:
-          VITE_NEON_AUTH_URL: http://127.0.0.1:4175/test-auth
-        run: |
-          export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
-          npm run dev -- --host 127.0.0.1 --port 4175 --strictPort &
-          atlas_vite=$!
-          trap 'kill "$atlas_vite" 2>/dev/null || true' EXIT
-          curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null
-          node tests/passwordRecovery.browser.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install API dependencies
         run: python -m pip install -r requirements.txt
-      - name: Verify commercial intake from Chromium to SQLite
+      - name: Verify password recovery and commercial intake in Chromium
         working-directory: original-site
         run: |
           atlas_dir=$(mktemp -d)
@@ -54,15 +43,18 @@ jobs:
           ) >"$atlas_dir/api.log" 2>&1 &
           atlas_api=$!
           VITE_ATLAS_API_BASE='' ATLAS_DEV_API_TARGET=http://127.0.0.1:8768 \
-            npm run dev -- --host 127.0.0.1 --port 4177 --strictPort >"$atlas_dir/vite.log" 2>&1 &
+            VITE_NEON_AUTH_URL=http://127.0.0.1:4175/test-auth \
+            npm run dev -- --host 127.0.0.1 --port 4175 --strictPort >"$atlas_dir/vite.log" 2>&1 &
           atlas_vite=$!
           trap 'kill "$atlas_api" "$atlas_vite" 2>/dev/null || true; rm -rf "$atlas_dir"' EXIT
-          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4177/api/health >/dev/null; then
-            printf '::error::API: %s | Vite: %s\n' "$(tail -n 1 "$atlas_dir/api.log")" "$(tail -n 1 "$atlas_dir/vite.log")"
+          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/api/health >/dev/null; then
+            printf '::error::API: %s | Vite: %s\n' "$(tail -n 1 "$atlas_dir/api.log")" "$(grep -m1 -E 'Error|error' "$atlas_dir/vite.log" || tail -n 1 "$atlas_dir/vite.log")"
             cat "$atlas_dir/api.log" "$atlas_dir/vite.log"
             exit 1
           fi
-          reference=$(ATLAS_CHROMIUM_PATH="$(command -v google-chrome)" node tests/commercialIntake.browser.mjs)
+          export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
+          node tests/passwordRecovery.browser.mjs
+          reference=$(node tests/commercialIntake.browser.mjs)
           python - "$atlas_db" "$reference" <<'PY'
           import sqlite3
           import sys

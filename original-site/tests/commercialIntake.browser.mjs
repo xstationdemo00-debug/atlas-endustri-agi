@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-const origin = 'http://127.0.0.1:4177';
+const origin = 'http://127.0.0.1:4175';
 const browser = await chromium.launch({
   executablePath: process.env.ATLAS_CHROMIUM_PATH || undefined,
 });
