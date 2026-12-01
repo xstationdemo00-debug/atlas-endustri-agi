@@ -154,3 +154,8 @@ Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız 
 - Saf kural motoru 11 yerel test ve 24 alt test ile doğrulandı. Bilinmeyen doğrulama durumları ve demo işaretleri kapalı davranır. Eksik şehir eşleşme puanı oluşturmaz.
 - Bu commit yeni bir HTTP/RPC ucu açmaz ve üretim verisine yazmaz. Sunucu tarafından doğrulanmış veri erişimi, bildirim tekilleştirme, yönetici ve üye akışı ile tarayıcı testleri tamamlanmadan işlev tam sayılmaz.
 - Faz 2 kapanmadı. Gerçek Neon Auth, kaynak/hedef şema eşitliği, kalan işlevler ve release/rollback kabulü açık.
+
+### Teklif ve bildirim aday migrasyonu
+
+- Mevcut üretim Neon teklif RPC tanımları salt okunur alındı ve aday dalda sürüm kontrolüne eklendi. Bireysel/ekip teklifinde yetkisiz firma kimliği reddedilir; tekrar kısa listeye alma bildirim ve olay çoğaltmaz; yasaklı teklif sahibi karar bildirimine uygun sayılmaz. İşçi koruma koşulları tamamlanmadan kabul engeli korunur.
+- Sentetik PostgreSQL senaryoları: doğrulanmamış hesap, kendi işine teklif, başkasının firmasını kullanma, tekrar teklif, yetkisiz karar, kabul engeli, kısa liste tekrarı, ret ve doğru bildirim alıcısı. CI sonucunu bekler; henüz PASS olarak işaretlenmedi. Üretime SQL uygulanmadı.
