@@ -26,3 +26,20 @@ jobs:
       - name: Build original React interface
         working-directory: original-site
         run: npm run build
+  support-access:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify support access on disposable PostgreSQL
+        run: |
+          atlas_pg=$(docker run --detach --rm --network none \
+            --env POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
+          trap 'docker stop "$atlas_pg" >/dev/null' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$atlas_pg" pg_isready -h 127.0.0.1 -U postgres; then
+              break
+            fi
+            sleep 1
+          done
+          docker cp database "$atlas_pg:/tmp/atlas-database"
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/support_access.sql
