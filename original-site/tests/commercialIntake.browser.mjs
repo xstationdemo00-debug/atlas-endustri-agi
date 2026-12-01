@@ -19,7 +19,7 @@ try {
         city: 'Ankara',
         deadline: '2030-01-01',
         deadline_passed: false,
-        notice_reference: 'TEST/123',
+        notice_reference: '2026/12345',
         related_sectors: ['mechanical_installation'],
         source_url: 'https://example.invalid/tender',
       }],
@@ -54,13 +54,14 @@ try {
   await page.waitForURL((url) => url.hash.startsWith('#/login?'));
   assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('returnTo'), privateRoute);
 
-  await page.goto(origin + '/#/hizmetler');
-  await page.getByRole('button', { name: 'Hizmet için teklif iste' }).click();
+  await page.goto(origin + '/#/ihaleler');
+  await page.getByRole('link', { name: 'Bu iş için çözüm araştır' }).click();
+  await page.waitForFunction(() => document.activeElement.id === 'teklif');
   const form = page.locator('#teklif form');
   await form.getByLabel('Firma / işletme adı').fill('Atlas Örnek İmalat');
   await form.getByLabel('İlgili kişi').fill('Örnek Kullanıcı');
   await form.getByLabel('İş e-postası').fill('atlas-smoke@example.invalid');
-  await form.getByLabel('Proje / tedarik ihtiyacı').fill('Örnek üretim işi için teknik değerlendirme talebi.');
+  assert.match(await form.getByLabel('Proje / tedarik ihtiyacı').inputValue(), /2026\/12345/);
 
   const consent = form.getByRole('checkbox');
   const submit = form.getByRole('button', { name: 'Teklif talebini gönder' });

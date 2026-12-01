@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, SearchCheck, CheckCircle2, ClipboardList, Factory, Mail, ShieldAlert, Wrench, Globe2, Handshake, BookOpenCheck } from 'lucide-react';
 import { PUBLIC_RECIPIENT, submitPublicInquiry } from '@/lib/publicInquiry';
@@ -16,20 +16,29 @@ const INITIAL = { company:'', contact:'', email:'', phone:'', city:'', service:'
 const MAIL = PUBLIC_RECIPIENT;
 const OFFER_SUBJECT = 'Atlas Endüstri Ağı | Hizmet teklif talebi';
 
+function tenderDescription(search) {
+  const reference = new URLSearchParams(search).get('ikn') || '';
+  return /^\d{4}\/\d{4,8}$/.test(reference)
+    ? 'EKAP ihale/proje kayıt numarası: '+reference+'. Bu fırsat için teknik gereklilik ve uygun ticari çözüm araştırması hakkında bilgi almak istiyorum.'
+    : '';
+}
+
+function focusOffer(section, behavior) {
+  section.focus({preventScroll:true});
+  section.scrollIntoView({behavior,block:'start'});
+}
+
 export default function CommercialServices() {
-  const location = useLocation();
-  const [form,setForm] = useState(()=>{
-    const ref=new URLSearchParams(location.search).get('ikn')||'';
-    return /^\d{4}\/\d{4,8}$/.test(ref)
-      ? {...INITIAL,service:'project_lifecycle',description:'EKAP ihale/proje kayıt numarası: '+ref+'. Bu fırsat için teknik gereklilik ve uygun ticari çözüm araştırması hakkında bilgi almak istiyorum.'}
-      : {...INITIAL};
-  });
+  const { hash, key, search } = useLocation();
+  const offerRef = useRef(null);
+  const [form,setForm] = useState(()=>({...INITIAL, description:tenderDescription(search)}));
   useEffect(()=>{
-    const ref=new URLSearchParams(location.search).get('ikn')||'';
-    if(/^\d{4}\/\d{4,8}$/.test(ref)){
-      setForm(prev=>({...prev,service:'project_lifecycle',description:'EKAP ihale/proje kayıt numarası: '+ref+'. Bu fırsat için teknik gereklilik ve uygun ticari çözüm araştırması hakkında bilgi almak istiyorum.'}));
-    }
-  },[location.search]);
+    const description = tenderDescription(search);
+    if (description) setForm(prev=>({...prev,service:INITIAL.service,description}));
+  },[search]);
+  useEffect(()=>{
+    if (hash === '#teklif') focusOffer(offerRef.current, 'auto');
+  },[hash,key]);
   const [sentToClient,setSentToClient] = useState(false);
   const [consent,setConsent] = useState(false);
   const [honey,setHoney] = useState('');
@@ -38,7 +47,7 @@ export default function CommercialServices() {
   const [notice,setNotice] = useState('');
   const [savedId,setSavedId] = useState('');
   function setValue(key,value) {setForm(prev=>({...prev,[key]:value}));}
-  function scrollToOffer() { document.getElementById('teklif')?.scrollIntoView({behavior:'smooth',block:'start'}); }
+  function scrollToOffer() { focusOffer(offerRef.current, 'smooth'); }
   function requestService(serviceId) {setValue('service',serviceId);scrollToOffer();}
   function requestEfficiencyPilot() {
     setForm(prev=>({...prev,
@@ -215,7 +224,7 @@ export default function CommercialServices() {
             <p className="mt-5 text-sm font-semibold text-slate-800">International business inquiries: Supplier research, subcontractor discovery and cross-border industrial cooperation — initial market assessment available upon request.</p>
           </div>
         </section>
-        <section id="teklif" className="border-y border-slate-200 bg-white">
+        <section ref={offerRef} id="teklif" tabIndex={-1} className="border-y border-slate-200 bg-white">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-8 lg:grid-cols-5">
             <div className="lg:col-span-2">
               <h2 className="text-2xl font-bold">Projeniz için teklif isteyin</h2>

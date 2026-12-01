@@ -29,6 +29,8 @@
 
 İhale panosu, başarılı API yanıtını işlerken artık kapsam dışındaki bir değişkene başvurmuyor. Mobil tarayıcı testi örnek ilanın görüntülenmesini ve “Fırsatları incele” düğmesinin rotayı korumasını doğruluyor.
 
+İlan kartındaki “Bu iş için çözüm araştır” bağlantısı teklif formuna odaklanıyor. Mobil tarayıcı testi örnek EKAP numarasının açıklamaya yerleştiğini ve onaydan sonra SQLite kaydında korunduğunu denetliyor.
+
 Envanter, depodaki çağrı ve uygulama yollarına dayanır. Özgün ZIP ile sözleşme karşılaştırması, gerçek Neon oturumları ve kalan PostgreSQL yetki sınamaları açık.
 
 - GitHub'daki `base44-original-preview` dalının `d6c44fa` sürümüyle çalışıldı. Telefondaki `recovery/original-ui-parity` değişikliklerinin bu sürümle birleştirilmesi bekliyor.
