@@ -52,3 +52,55 @@ Known next phase:
 - Add authenticated account creation with role-based access controls, verified company/worker identity and safe profile editing.
 - Migrate original Base44 data *privately* after field mapping, deduplication and consent/provenance review.
 - Set up a moderation dashboard, immutable audit log, and production-grade rate limiting before scaling onboarding.
+
+### Özgün ekranlar ve erişim
+
+Depoda devir notundaki 43 ekranın kaynak dosyası var. 41 ekrana rota tanımlı. Bu tablo rota erişimini gösterir. İşlev ve veri eşitliği ayrı doğrulama gerektirir.
+
+| Ekran | Rota | Erişim |
+| --- | --- | --- |
+| `Admin` | `/yonetim` | Yönetici |
+| `CommercialDesk` | `/ticari-talepler` | Yönetici |
+| `CommercialServices` | `/hizmetler` | Herkese açık |
+| `Companies` | `/firmalar` | Üye |
+| `CompanyOnboarding` | `/firma-kayit` | Üye |
+| `CompanyVerification` | `/firma-dogrulama` | Yönetici |
+| `Dashboard` | `/` | Üye |
+| `Documents` | `/belgeler` | Üye |
+| `EfficiencyPilotDesk` | `/verimlilik-pilotu` | Yönetici |
+| `FirstPaidService` | `/ilk-hizmet` | Herkese açık |
+| `FlexibleEarnings` | `/esnek-kazanc` | Herkese açık |
+| `FlexibleWorkPilotDesk` | `/esnek-gorev-pilotu` | Yönetici |
+| `ForgotPassword` | `/forgot-password` | Hesap akışı |
+| `HowItWorks` | `/nasil-calisir` | Herkese açık |
+| `IndustrialMatching` | `/eslestirme` | Yönetici |
+| `LegalReadiness` | `/lansman-hazirlik` | Yönetici |
+| `Login` | `/login` | Hesap akışı |
+| `Mfa` | — | Bağımsız kimlik akışı bekliyor |
+| `Notifications` | `/bildirimler` | Üye |
+| `OAuthConsent` | — | Bağımsız kimlik akışı bekliyor |
+| `Offers` | `/teklifler` | Üye |
+| `PrivacyNotice` | `/gizlilik` | Herkese açık |
+| `ProjectDetail` | `/projeler/:id` | Üye |
+| `ProjectLifecycle` | `/proje-merkezi` | Yönetici |
+| `ProjectSolutions` | `/cozumler` | Herkese açık |
+| `Projects` | `/projeler` | Üye |
+| `Register` | `/register` | Hesap akışı |
+| `Reports` | `/raporlar` | Yönetici |
+| `ResetPassword` | `/reset-password` | Hesap akışı |
+| `SecureServiceInquiry` | `/guvenli-talep` | Üye |
+| `SecurityCenter` | `/guvenlik-merkezi` | Yönetici |
+| `SupportDesk` | `/destek-merkezi` | Yönetici |
+| `SupportHub` | `/destek` | Herkese açık |
+| `TeamPool` | `/ekip-havuzu` | Üye |
+| `TenderAlerts` | `/ihale-bildirimleri` | Üye |
+| `TenderAnalysisEngine` | `/ihale-analizi` | Yönetici |
+| `TenderBoard` | `/ihaleler` | Herkese açık |
+| `TenderModeration` | `/ihale-yayinlari` | Yönetici |
+| `VerifiedNetwork` | `/dogrulanmis-ag` | Üye |
+| `WhatsAppSetup` | `/whatsapp-kurulum` | Yönetici |
+| `WorkRequests` | `/is-talepleri` | Üye |
+| `WorkerProtectionDesk` | `/calisan-koruma` | Yönetici |
+| `WorkerRights` | `/calisan-haklari` | Herkese açık |
+
+MFA ve OAuth onayı kaynakları eski hizmet sözleşmelerini çağırıyor. Neon kimlik akışına uyarlanana kadar bu ekranların rotaları kapalı.

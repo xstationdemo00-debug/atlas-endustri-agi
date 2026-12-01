@@ -16,6 +16,23 @@ try {
     if (request.url() === origin + '/api/inquiries' && request.method() === 'POST') submissions++;
   });
 
+  await page.goto(origin + '/#/ilk-hizmet');
+  const navigation = page.getByRole('navigation', { name: 'Atlas açık sayfaları' });
+  const publicLinks = await navigation.getByRole('link').evaluateAll((links) =>
+    links.map((link) => ({ label: link.textContent.trim(), href: link.getAttribute('href') })));
+  assert.equal(publicLinks.length, 9);
+  for (const { label, href } of publicLinks) {
+    const link = navigation.getByRole('link', { name: label, exact: true });
+    await link.click();
+    await page.waitForURL(new URL(href, origin).href);
+    await link.and(navigation.locator('[aria-current="page"]')).waitFor();
+  }
+
+  const privateRoute = '/projeler/sample?tab=overview';
+  await page.goto(origin + '/#' + privateRoute);
+  await page.waitForURL((url) => url.hash.startsWith('#/login?'));
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('returnTo'), privateRoute);
+
   await page.goto(origin + '/#/hizmetler');
   await page.getByRole('button', { name: 'Hizmet için teklif iste' }).click();
   const form = page.locator('#teklif form');
