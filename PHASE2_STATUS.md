@@ -27,6 +27,8 @@
 | `tenderMatches` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `verifiedPartnerDirectory` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 
+İhale panosu, başarılı API yanıtını işlerken artık kapsam dışındaki bir değişkene başvurmuyor. Mobil tarayıcı testi örnek ilanın görüntülenmesini ve “Fırsatları incele” düğmesinin rotayı korumasını doğruluyor.
+
 Envanter, depodaki çağrı ve uygulama yollarına dayanır. Özgün ZIP ile sözleşme karşılaştırması, gerçek Neon oturumları ve kalan PostgreSQL yetki sınamaları açık.
 
 - GitHub'daki `base44-original-preview` dalının `d6c44fa` sürümüyle çalışıldı. Telefondaki `recovery/original-ui-parity` değişikliklerinin bu sürümle birleştirilmesi bekliyor.

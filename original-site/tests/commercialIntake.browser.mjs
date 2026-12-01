@@ -10,6 +10,21 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await page.route('**/*', (route) => new URL(route.request().url()).origin === origin
     ? route.continue() : route.abort());
+  await page.route(origin + '/api/tenders', (route) => route.fulfill({
+    json: {
+      ok: true,
+      tenders: [{
+        id: 'test-tender',
+        title: 'Örnek pompa ihalesi',
+        city: 'Ankara',
+        deadline: '2030-01-01',
+        deadline_passed: false,
+        notice_reference: 'TEST/123',
+        related_sectors: ['mechanical_installation'],
+        source_url: 'https://example.invalid/tender',
+      }],
+    },
+  }));
 
   let submissions = 0;
   page.on('request', (request) => {
@@ -26,6 +41,12 @@ try {
     await link.click();
     await page.waitForURL(new URL(href, origin).href);
     await link.and(navigation.locator('[aria-current="page"]')).waitFor();
+    if (new URL(href, origin).hash === '#/ihaleler') {
+      await page.getByRole('heading', { name: 'Örnek pompa ihalesi' }).waitFor();
+      await page.getByRole('button', { name: 'Fırsatları incele' }).click();
+      assert.equal(new URL(page.url()).hash, '#/ihaleler');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'liste');
+    }
   }
 
   const privateRoute = '/projeler/sample?tab=overview';
