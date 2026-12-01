@@ -2,6 +2,10 @@
 
 ## 1 Aralık 2026 — Özgün React önizlemesinin kurulum doğrulaması
 
+- Android Faz 2 yedeğinden 21 takip edilen dosyanın değişiklikleri ve 11 yeni kaynak/test dosyası `phase2/phone-recovery` dalına geri yüklendi. Birleştirme sırasında kurtarılan ticari hizmetler sayfası ve ilk hizmet formundaki yönlendirme düzeltmesi korundu.
+- Birleşik sürümde 51 frontend ve 13 Python testi geçti, Vite derlemesi tamamlandı. Mobil boyutlu Chromium'da kurtarılan ticari formdan onaylı örnek talep yerel FastAPI ve SQLite üzerinden doğrulandı. Takip numarası ekrandaki değerle eşleşti.
+- Sırada özgün arşivle kaynak eşitliği, gerçek oturum ve parola sıfırlama, PostgreSQL yetki testleri ve kalan Base44 işlevlerinin envanteri var.
+
 - GitHub'daki `base44-original-preview` dalının `d6c44fa` sürümüyle çalışıldı. Telefondaki `recovery/original-ui-parity` değişikliklerinin bu sürümle birleştirilmesi bekliyor.
 - Linux'ta Node.js 22.23.5 ve npm 10.9.11 ile temiz `npm install`, üretilen ilk kilit dosyasını okuyan `npm ci` ise `jiti` sürüm uyuşmazlığıyla sonuçlandı. `jiti@2.7.0` geliştirme bağımlılığı olarak açıkça sabitlenince kilitli kurulum geçti.
 - Kilitli kurulum sonrasında 27 frontend testi ve Vite derlemesi geçti. Önizleme dalının 9 Python testi yerel SQLite ile geçti. Neon Auth SDK yüzeyi test edildi. Gerçek oturum açma ve mobil tarayıcı akışları ayrıca doğrulanacak.

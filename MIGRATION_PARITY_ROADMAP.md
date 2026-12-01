@@ -89,3 +89,9 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - [x] Bildirim okundu işlemleri Neon Auth kimlik doğrulaması ve sunucu tarafı sahiplik kontrolüyle bağlandı.
 - [x] Tekli ve toplu okundu işaretleme sadece kendi bildirimlerinde; başka kullanıcının bildirimini güncelleme reddedilir.
 - [ ] Canlı doğrulanmış kullanıcı testleri yapılmadan tam işlevsel olduğu iddia edilmez.
+
+## 29 Kasım 2026 — Faz 2 devam (CommercialServices ve industryGuide)
+- [x] Kurtarılan özgün `CommercialServices.jsx` entegrasyonu doğrulandı (`publicInquiry.js` -> `/api/inquiries`, Base44 ve harici PDF linki kaldırıldı).
+- [x] Özgün 13 Base44 sunucu fonksiyonu (`/root/ATLAS/recovery/atlas-original.zip`) mevcut bağımsız backend ve Neon RPC'lerle karşılaştırıldı.
+- [x] Eksik `industryGuide` fonksiyonu ücretli LLM API kullanmadan deterministik Türkçe süreç yönlendiricisi olarak `backend/industry_guide.py` ve `POST /api/industry-guide` ucuna taşındı; `IndustryAssistant.jsx` yeni `src/lib/industryGuide.js` istemcisine bağlandı (`test_industry_guide.py` 4/4, `industryGuide.test.mjs` 5/5).
+- [ ] Kalan eksik sunucu fonksiyonları: `verifiedPartnerDirectory`, `submitCompanyVerification`, `tenderMatches`, `linkTenderTechnicalDocument`, `analyzeTenderDocument` (ayrıca `main` dalındaki `/api/tenders`, `/api/captcha-config` ve CORS henüz `recovery/original-ui-parity` ile birleştirilmedi).

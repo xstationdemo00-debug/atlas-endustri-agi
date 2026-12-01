@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { fetchJsonWithWarmup } from '@/lib/fetchWithWarmup';
+import { cleanText, PUBLIC_RECIPIENT, submitPublicInquiry } from '@/lib/publicInquiry';
 import { ClipboardCopy, Mail, ShieldCheck, Send } from 'lucide-react';
 
-const RECIPIENT='xstationdemo00@gmail.com';
-const ATLAS_INTAKE='https://atlas-endustri-agi-independent.onrender.com/api/inquiries';
-const clean=v=>String(v??'').trim().slice(0,450);
+const RECIPIENT=PUBLIC_RECIPIENT;
+const clean=v=>cleanText(v,450);
 const TYPES=[
   ['supplier_research','Tedarikçi / üretici ön araştırması'],
   ['subcontractor_research','Fason imalatçı / alt yüklenici ön araştırması'],
@@ -44,7 +43,7 @@ export default function PublicEmailInquiry(){
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
  const set=(key,v)=>{setForm(x=>({...x,[key]:v}));setNotice('');setError('');};
- const ready=clean(form.company).length>=2&&clean(form.person).length>=2&&clean(form.need).length>=15;
+ const ready=clean(form.company).length>=2&&clean(form.person).length>=2&&clean(form.need).length>=20;
  const email='mailto:'+RECIPIENT+'?subject='+encodeURIComponent(SUBJECT)+'&body='+encodeURIComponent(message(form));
 
  const submit=async()=>{
@@ -59,27 +58,17 @@ export default function PublicEmailInquiry(){
    try{
      // Wake a sleeping free Render instance by safe GET before any actual write.
      // Never replay a real POST automatically: duplicate submissions are possible.
-     setNotice('Atlas veri sunucusu kontrol ediliyor, gerekiyorsa uyanmasını bekliyoruz…');
-     const health=await fetchJsonWithWarmup(
-       'https://atlas-endustri-agi-independent.onrender.com/api/health',
-       {method:'GET',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}},
-       {onRetry:()=>setNotice('Atlas veri sunucusu başlatılıyor; otomatik yeniden kontrol ediyoruz…')}
-     );
-     if(health?.database!=='ready')throw new Error('Veritabanı şu anda hazır değil. Talebi e-postayla gönderebilirsiniz.');
-     setNotice('');
-     const body={
-       company_name:clean(form.company),contact_name:clean(form.person),
-       contact_email:addr,city:clean(form.location),
-       service_type:form.type==='procurement_scope'?'technical_review':form.type,
-       description:('İş kolu/malzeme: '+clean(form.trade)+' | Talep: '+clean(form.need)).slice(0,3000),
+     const data=await submitPublicInquiry({
+       company:form.company,contact:form.person,email:addr,city:form.location,
+       service:form.type,serviceName:TYPES.find(x=>x[0]===form.type)?.[1]||'',
+       description:'İş kolu/malzeme: '+clean(form.trade)+' | Talep: '+clean(form.need),
        consent:true,website:''
-     };
-     const res=await fetch(ATLAS_INTAKE,{method:'POST',credentials:'omit',cache:'no-store',
-       headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
-     const data=await res.json().catch(()=>({}));
-     if(!res.ok || data.received!==true || !data.reference)
-       throw new Error(res.status===429?'Çok sık deneme yapıldı, daha sonra deneyin.':
-          'Talep Atlas sistemine kaydedilemedi. E-posta yöntemini kullanabilirsiniz.');
+     },{
+       onStatus:status=>setNotice(status==='waking'
+         ?'Atlas veri sunucusu başlatılıyor; otomatik yeniden kontrol ediyoruz…'
+         :status==='saving'?'Ön talebiniz Atlas veritabanına kaydediliyor…'
+         :'Atlas veri sunucusu kontrol ediliyor, gerekiyorsa uyanmasını bekliyoruz…')
+     });
      setNotice('Ön talebiniz Atlas veritabanına kaydedildi. Referans: '+data.reference);
    }catch(err){setNotice('');setError(err?.message||'Başvurunuz kaydedilemedi. E-posta yöntemini kullanabilirsiniz.');}
    finally{setBusy(false);}
@@ -120,7 +109,7 @@ export default function PublicEmailInquiry(){
       {TYPES.map(([value,label])=><option key={value} value={value}>{label}</option>)}
      </select>
     </label>
-    <label className="block text-xs font-bold sm:col-span-2">İşin genel kapsamı * (en az 15 karakter)
+    <label className="block text-xs font-bold sm:col-span-2">İşin genel kapsamı * (en az 20 karakter)
      <textarea rows={4} value={form.need} maxLength={450} onChange={e=>set('need',e.target.value)}
       placeholder="Hangi üretim veya tedarik problemini çözmeye çalışıyorsunuz? Genel kapsamı belirtin; gizli çizim veya kişisel veri göndermeyin."
       className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"/>

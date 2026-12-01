@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { HashRouter as Router, Route, Routes, Navigate, Link, useLocation } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes, Navigate, Link, matchPath, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -59,7 +59,6 @@ const AuthenticatedApp = () => {
   // Public B2B service page is accessible before registration or sign-in.
   if (location.pathname === '/hizmetler') return (
     <div className="atlas-marketing-verification">
-      <style>{`#teklif form {display:none!important;}`}</style>
       <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-3 border-b border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-950 shadow-sm">
         <span className="font-semibold">Pilot tedarikçi araştırması: ilk temas için üyelik gerekmez.</span>
         <Link to="/ilk-hizmet#dogrudan-talep" className="rounded-md bg-slate-950 px-3 py-2 font-bold text-white">Üyelik olmadan ön talep gönder</Link>
@@ -80,6 +79,12 @@ const AuthenticatedApp = () => {
   if (location.pathname === '/ihaleler') return <TenderBoard />;
   if (location.pathname === '/calisan-haklari') return <WorkerRights />;
   if (location.pathname === '/esnek-kazanc') return <FlexibleEarnings />;
+
+  // Keep the auth form mounted while it verifies a newly established session.
+  if (matchPath('/login', location.pathname)) return <Login />;
+  if (matchPath('/register', location.pathname)) return <Register />;
+  if (matchPath('/forgot-password', location.pathname)) return <ForgotPassword />;
+  if (matchPath('/reset-password', location.pathname)) return <ResetPassword />;
 
   // UX gate only: backend auth + entity RLS must independently enforce permissions.
   if (ADMIN_ONLY_PATHS.includes(location.pathname) &&
@@ -116,11 +121,10 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate
+        to={matchPath('/guvenli-talep', location.pathname) ? '/login?returnTo=%2Fguvenli-talep' : '/login'}
+        replace
+      />} />}>
         <Route element={<AppShell />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/projeler" element={<Projects />} />
