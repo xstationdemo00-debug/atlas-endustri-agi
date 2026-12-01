@@ -1,4 +1,6 @@
-const CAPTCHA_CONFIG_URL = 'https://atlas-endustri-agi-independent.onrender.com/api/captcha-config';
+import { ATLAS_API_BASE } from './atlasApi.js';
+
+const CAPTCHA_CONFIG_URL = ATLAS_API_BASE + '/api/captcha-config';
 
 export async function getCaptchaConfig(fetchConfig = fetch) {
   const response = await fetchConfig(CAPTCHA_CONFIG_URL, {

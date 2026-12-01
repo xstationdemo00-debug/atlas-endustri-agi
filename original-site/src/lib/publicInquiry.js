@@ -1,4 +1,5 @@
 import { fetchJsonWithWarmup } from './fetchWithWarmup.js';
+import { ATLAS_API_BASE } from './atlasApi.js';
 
 /**
  * Shared client for the independent Atlas intake API.
@@ -8,7 +9,6 @@ import { fetchJsonWithWarmup } from './fetchWithWarmup.js';
  * form, wakes the free Render instance with a safe GET, and only reports success
  * when the API returns a persisted reference.
  */
-export const ATLAS_API_BASE = 'https://atlas-endustri-agi-independent.onrender.com';
 export const ATLAS_INTAKE = ATLAS_API_BASE + '/api/inquiries';
 export const ATLAS_HEALTH = ATLAS_API_BASE + '/api/health';
 export const PUBLIC_RECIPIENT = 'xstationdemo00@gmail.com';

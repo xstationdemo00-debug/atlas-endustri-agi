@@ -1,4 +1,5 @@
-import { ATLAS_API_BASE, cleanText } from './publicInquiry.js';
+import { ATLAS_API_BASE } from './atlasApi.js';
+import { cleanText } from './publicInquiry.js';
 
 export const ATLAS_INDUSTRY_GUIDE_URL = ATLAS_API_BASE + '/api/industry-guide';
 

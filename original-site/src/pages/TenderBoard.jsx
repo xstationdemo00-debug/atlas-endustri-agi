@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchJsonWithWarmup } from '@/lib/fetchWithWarmup';
+import { ATLAS_API_BASE } from '@/lib/atlasApi';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpenCheck, Building2, CalendarClock, ClipboardCheck, ExternalLink, Factory, Filter, Globe2, HardHat, MapPin, RefreshCw, Search, ShieldAlert, SlidersHorizontal, Wrench } from 'lucide-react';
 
@@ -32,7 +33,7 @@ export default function TenderBoard(){
  async function load(){
   setLoading(true);setError('');setWaking(false);
   try{
-   const api='https://atlas-endustri-agi-independent.onrender.com/api/tenders';
+   const api=ATLAS_API_BASE + '/api/tenders';
    const data=await fetchJsonWithWarmup(api,{method:'GET',cache:'no-store',credentials:'omit',headers:{Accept:'application/json'}},{onRetry:()=>setWaking(true)});
    if(!res.ok||!data.ok||!Array.isArray(data.tenders))throw new Error('İhale verileri alınamadı.');
    setTenders(data.tenders);

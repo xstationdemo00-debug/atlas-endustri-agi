@@ -7,6 +7,7 @@
 - PostgreSQL 17 üzerinde destek yetkileri doğrulandı. Doğrulanmış üye kendi talebini açıp okuyabiliyor, diğer üye kaydı göremiyor ve yönetici güncellemesi tek olay kaydı oluşturuyor. Anonim erişim, eksik yönetici rolü ve doğrulanmamış e-posta senaryoları da sınandı. Test, Neon kimlik işlevlerini yerel örneklerle temsil ediyor ve özgün önizleme CI akışına eklendi.
 - Mobil boyutlu Chromium testi parola sıfırlama isteğini, bağlantıdaki belirtecin adres çubuğundan temizlenmesini, parola eşleşme kontrolünü, girişe dönüşü ve süresi dolmuş bağlantıdan yeni istek açılmasını doğruluyor. Test yerel bir kimlik servisi yanıtı kullanıyor. Gerçek Neon e-posta teslimi ve hesap akışı ayrıca doğrulanacak.
 - İlk satış ileti taslağındaki pilot hizmet bağlantısı bağımsız Atlas adresine geçirildi.
+- React'in ortak API adresi yerel geliştirmede yapılandırılabiliyor. Chromium testi ticari formu Vite üzerinden gerçek yerel FastAPI'ye gönderiyor ve aynı takip numarasının SQLite'ta tek satır olarak kaydedildiğini doğruluyor.
 
 ### Özgün 13 işlevin kod envanteri
 

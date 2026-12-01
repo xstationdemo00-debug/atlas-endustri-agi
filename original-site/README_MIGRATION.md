@@ -1,5 +1,21 @@
 # Atlas Endüstri Ağı — Orijinal Base44 arayüz geçişi, Neon Auth aşaması
 
+## Yerel API ile geliştirme
+
+Depo kökünde FastAPI'yi yerel bir SQLite dosyasıyla başlatın:
+
+```sh
+env -u DATABASE_URL ATLAS_DEV_SQLITE=1 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8768
+```
+
+İkinci terminalde, `original-site/` dizininden:
+
+```sh
+VITE_ATLAS_API_BASE='' ATLAS_DEV_API_TARGET=http://127.0.0.1:8768 npm run dev
+```
+
+Vite, tarayıcının aynı adrese gönderdiği `/api` isteklerini yerel FastAPI'ye aktarır. Ticari talep, sağlık kontrolü, CAPTCHA ayarları ve Industry Guide bu yapılandırmayı kullanır. PostgreSQL yayın görünümü gerektiren ihale listesi, SQLite ortamında 503 döndürür. Bir dağıtım için `VITE_ATLAS_API_BASE` belirtilmezse mevcut Render API adresi kullanılır.
+
 43 Base44 sayfasından 42'si orijinal kaynak kodudur. `CommercialServices.jsx` büyük kaynak boyutu nedeniyle eksik, yalnızca o sayfada geçici orijinal ilk-hizmet karşılığı kullanılıyor.
 
 ## Kimlik doğrulama

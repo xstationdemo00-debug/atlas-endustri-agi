@@ -37,6 +37,34 @@ jobs:
           trap 'kill "$atlas_vite" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null
           node tests/passwordRecovery.browser.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install API dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify commercial intake from Chromium to SQLite
+        run: |
+          atlas_db=$(mktemp)
+          env -u DATABASE_URL ATLAS_DEV_SQLITE=1 ATLAS_DEV_SQLITE_PATH="$atlas_db" \
+            python -m uvicorn backend.app:app --host 127.0.0.1 --port 8768 &
+          atlas_api=$!
+          (
+            cd original-site
+            VITE_ATLAS_API_BASE='' ATLAS_DEV_API_TARGET=http://127.0.0.1:8768 \
+              exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4177 --strictPort
+          ) &
+          atlas_vite=$!
+          trap 'kill "$atlas_api" "$atlas_vite" 2>/dev/null || true; rm -f "$atlas_db"' EXIT
+          curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4177/api/health >/dev/null
+          reference=$(ATLAS_CHROMIUM_PATH="$(command -v google-chrome)" node original-site/tests/commercialIntake.browser.mjs)
+          python - "$atlas_db" "$reference" <<'PY'
+          import sqlite3
+          import sys
+
+          with sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True) as db:
+              rows = db.execute("SELECT id, service_type, consent_confirmed FROM service_inquiries").fetchall()
+          assert rows == [(sys.argv[2], "technical_review", 1)]
+          PY
   support-access:
     runs-on: ubuntu-latest
     steps:
