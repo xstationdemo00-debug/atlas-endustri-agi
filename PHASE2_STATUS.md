@@ -20,11 +20,11 @@
 | `decideOffer` | `decide_work_request_offer` RPC uyarlaması var. Teklif taraflarıyla uçtan uca doğrulama bekliyor. |
 | `listPublishedTenders` | React bağımsız Render API'sindeki `/api/tenders` yolunu kullanıyor. Kurtarma dalında PostgreSQL 17 ve örnek yayın görünümüyle API çıktısı, sıralama ve özel alanların dışarıda kalması sınanıyor. GitHub Actions aynı testi çalıştırıyor. |
 | `publicCaptchaConfig` | React bağımsız Render API'sindeki `/api/captcha-config` yolunu kullanıyor. `main` dalındaki yapılandırma yanıtı ve testi kurtarma dalına aktarıldı. |
-| `notifyOfferSubmission` | Uyarlayıcıda ayrı işlev bulunmadı. Teklif RPC'sinin bildirim davranışı özgün kaynakla karşılaştırılacak. |
+| `notifyOfferSubmission` | Özgün fonksiyon ile üretim Neon `submit_work_request_offer` tanımı salt okunur karşılaştırıldı: teklif kaydı ve işveren bildirimi aynı işlemde oluşturuluyor. Ayrı bildirim çağrısı eklenmemeli. Tekrar ve sahiplik testleri açık. |
 | `analyzeTenderDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `linkTenderTechnicalDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
 | `submitCompanyVerification` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
-| `tenderMatches` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `tenderMatches` | Saf Python puanlama ve uygunluk kuralları `backend/tender_matching.py` içinde; 11 yerel test ve 24 alt test geçti. Kimlik/sahiplik kontrollü veri erişimi, RPC/API, bildirim tekilleştirme ve UI entegrasyonu açık. |
 | `verifiedPartnerDirectory` | React ekranı bağımsız, salt okunur Neon RPC’sine bağlandı. PostgreSQL 17 testi onay, paylaşım izni, demo ve eski kayıt filtrelerini ve özel alanların dışarıda kalmasını doğruladı. Neon dağıtımında gerçek roller ve özgün sözleşme doğrulanacak. |
 
 İhale panosu, başarılı API yanıtını işlerken artık kapsam dışındaki bir değişkene başvurmuyor. Mobil tarayıcı testi örnek ilanın görüntülenmesini ve “Fırsatları incele” düğmesinin rotayı korumasını doğruluyor.
@@ -147,3 +147,10 @@ Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız 
 | `WorkerProfile` | count, create, filter, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
 | `WorkerProtectionReview` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
 | `User` | — | Neon Auth oturum ve hesap istemcisi. Özgün hesap eşleştirmesi açık. |
+
+### 1 Aralık 2026 — İhale eşleştirme kural motoru
+
+- Özgün tenderMatches kaynağı ve Company, TenderAlertSubscription, ProjectOpportunity şemaları salt okunur incelendi.
+- Saf kural motoru 11 yerel test ve 24 alt test ile doğrulandı. Bilinmeyen doğrulama durumları ve demo işaretleri kapalı davranır. Eksik şehir eşleşme puanı oluşturmaz.
+- Bu commit yeni bir HTTP/RPC ucu açmaz ve üretim verisine yazmaz. Sunucu tarafından doğrulanmış veri erişimi, bildirim tekilleştirme, yönetici ve üye akışı ile tarayıcı testleri tamamlanmadan işlev tam sayılmaz.
+- Faz 2 kapanmadı. Gerçek Neon Auth, kaynak/hedef şema eşitliği, kalan işlevler ve release/rollback kabulü açık.
