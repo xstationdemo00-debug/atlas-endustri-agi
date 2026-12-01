@@ -7,6 +7,7 @@
 - Kilitli kurulum sonrasında 27 frontend testi ve Vite derlemesi geçti. Önizleme dalının 9 Python testi yerel SQLite ile geçti. Neon Auth SDK yüzeyi test edildi. Gerçek oturum açma ve mobil tarayıcı akışları ayrıca doğrulanacak.
 - Neon Auth beta bağımlılık zincirindeki `better-call` uyumluluk uyarısı sürüyor. Telefonda görülen `Invalid Version` hatasının nedeni telefon yedeğindeki dosyalarla araştırılacak.
 - Özgün arayüzün GitHub Actions akışı kilitli kurulum, test ve derleme için güncellendi.
+- Ticari hizmetlerdeki form bağlantıları önizleme dalının hash tabanlı rotalarına uyarlandı. Mobil boyutlu Chromium'da onay sonrası örnek teknik değerlendirme talebi yerel FastAPI'ye gönderildi. SQLite'ta tek kayıt oluştu ve referans ekrandaki değerle eşleşti. İlk hizmet sayfasında form bağlantısı ve doğrudan form adresi de doğrulandı.
 
 This is an additive feature release on the standalone Render/Neon pilot. It does **not** migrate the original Base44 authentication, private business records, tenders, historical user accounts, or original jobs.
 

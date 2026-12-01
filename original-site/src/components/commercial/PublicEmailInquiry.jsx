@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { fetchJsonWithWarmup } from '@/lib/fetchWithWarmup';
 import { ClipboardCopy, Mail, ShieldCheck, Send } from 'lucide-react';
 
@@ -29,6 +30,14 @@ function message(f){
  ].join('\n');
 }
 export default function PublicEmailInquiry(){
+ const location=useLocation();
+ const sectionRef=useRef(null);
+ useEffect(()=>{
+   if(location.hash!=='#dogrudan-talep')return;
+   const section=sectionRef.current;
+   section.focus({preventScroll:true});
+   section.scrollIntoView({block:'start'});
+ },[location.hash,location.key]);
  const [form,setForm]=useState({company:'',person:'',location:'',email:'',type:'supplier_research',trade:'',need:''});
  const [consent,setConsent]=useState(false);
  const [busy,setBusy]=useState(false);
@@ -80,7 +89,7 @@ export default function PublicEmailInquiry(){
   try{await navigator.clipboard.writeText('Konu: '+SUBJECT+'\n\n'+message(form));setNotice('Ön talep metni kopyalandı. Mesajı kendi e-posta hesabınızdan göndermeniz gerekiyor.');}
   catch{setNotice('Otomatik kopyalama başarısız oldu. E-posta uygulamanızdan göndermeyi deneyin.');}
  };
- return <section id="dogrudan-talep" className="mx-auto max-w-6xl px-4 py-10">
+ return <section ref={sectionRef} id="dogrudan-talep" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-10">
   <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
    <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-700"><Mail size={16}/> Hesap açmadan ilk temas</p>
    <h2 className="mt-2 text-2xl font-black text-slate-950">Firmanızın ihtiyacını Atlas'a kaydedin veya e-postayla gönderin</h2>
