@@ -47,6 +47,7 @@ export default function CompanyOnboarding() {
   const [form, setForm] = useState(EMPTY);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -57,16 +58,25 @@ export default function CompanyOnboarding() {
   };
 
   const load = async () => {
-    const mine = await getMyCompany(user);
-    setCompany(mine);
-    setForm(fillForm(mine, user));
-    if (mine?.id) await loadDocs(mine.id);
-    setLoading(false);
+    try {
+      const mine = await getMyCompany(user);
+      setCompany(mine);
+      setForm(fillForm(mine, user));
+      if (mine?.id && !mine.is_member_view) await loadDocs(mine.id);
+      else setDocuments([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refresh = () => {
+    setLoading(true);
+    setLoadError(false);
+    load().catch(() => setLoadError(true));
   };
 
   useEffect(() => {
-    if (!user) return;
-    load();
+    if (user?.id) refresh();
   }, [user?.id]);
 
   const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -155,6 +165,10 @@ export default function CompanyOnboarding() {
   };
 
   if (loading) return <p className="py-12 text-center text-sm text-muted-foreground">Firma kaydı yükleniyor...</p>;
+  if (loadError) return <div className="mx-auto max-w-3xl space-y-3 rounded-xl border p-6">
+    <p role="alert">Firma bilgileri veya belgeleri alınamadı.</p>
+    <button type="button" onClick={refresh} className="rounded-lg border px-3 py-2 text-sm font-semibold">Tekrar dene</button>
+  </div>;
   if (company?.is_member_view) return <div className="mx-auto max-w-3xl rounded-xl border p-6 space-y-3">
     <h1 className="font-bold">Firma üyeliği</h1>
     <p className="text-sm">Bu firmada üyelik erişiminiz var. Firma tescil ve doğrulama bilgilerini yalnızca doğrulanmış firma sahibi değiştirebilir.</p>
