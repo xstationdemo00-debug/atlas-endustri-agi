@@ -17,7 +17,7 @@
 | `submitSupportTicket` | `submit_my_support_ticket` RPC'si destek formuna bağlı. Destek erişimi PostgreSQL üzerinde sınandı. |
 | `inviteCompanyMember` | `invite_company_member` RPC uyarlaması var. İki hesaplı davet ve kabul akışı bekliyor. |
 | `decideOffer` | `decide_work_request_offer` RPC uyarlaması var. Teklif taraflarıyla uçtan uca doğrulama bekliyor. |
-| `listPublishedTenders` | React bağımsız Render API'sindeki `/api/tenders` yolunu kullanıyor. `main` dalındaki salt okunur yayın API'si kurtarma dalına aktarıldı ve PostgreSQL yayın görünümünü kullanıyor. |
+| `listPublishedTenders` | React bağımsız Render API'sindeki `/api/tenders` yolunu kullanıyor. Kurtarma dalında PostgreSQL 17 ve örnek yayın görünümüyle API çıktısı, sıralama ve özel alanların dışarıda kalması sınanıyor. GitHub Actions aynı testi çalıştırıyor. |
 | `publicCaptchaConfig` | React bağımsız Render API'sindeki `/api/captcha-config` yolunu kullanıyor. `main` dalındaki yapılandırma yanıtı ve testi kurtarma dalına aktarıldı. |
 | `notifyOfferSubmission` | Uyarlayıcıda ayrı işlev bulunmadı. Teklif RPC'sinin bildirim davranışı özgün kaynakla karşılaştırılacak. |
 | `analyzeTenderDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
