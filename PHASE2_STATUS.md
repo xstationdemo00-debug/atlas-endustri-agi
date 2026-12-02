@@ -1,5 +1,10 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 2 Aralık 2026 — Doğrulama durum testi CI düzeltmesi
+
+- 018a442 adayında PostgreSQL 17 `support-access` işi başarısız oldu (46955253949, job 143727617343): `company_verification_intake.sql:102`, `DO $ BEGIN` geçersiz SQL ayırıcı. Yeni dört sentetik DO bloğunun sekiz tek dolar ayırıcısı çift dolar olarak düzeltildi. Hiçbir yetki kontrolü, assertion veya test senaryosu kaldırılmadı. Migrasyonun kendisi CI logunda başarıyla oluşturulmuştu.
+- Düzeltme adayı CI sonucu henüz doğrulanmadı; gerçek Neon ortamına uygulanmadı.
+
 ## 2 Aralık 2026 — Firma sahibinin özel başvuru durumunu okuması
 
 - Önceki aday 8426060 için üç Actions çalışması başarılı (46952915697, 46952915780, 46952893078).
