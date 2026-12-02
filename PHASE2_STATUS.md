@@ -5,6 +5,7 @@
 - `submit_company_verification` yalnız doğrulanmış firma sahibini kabul eder. Firma profili, üretim kabiliyeti ve üç zorunlu belge sunucu tarafında kontrol edilir. Belge kanıtı yalnızca özel kayıt tablosundan alınır; istemcinin gönderdiği bağlantı ya da metin belge yerine geçmez.
 - Başvuru özel kuyruğa alınır, firma otomatik olarak doğrulanmaz veya yayımlanmaz. Tekrarlanan başvuru aynı takip kaydını döndürür. Üye rolünün belge ve kuyruk tablolarına doğrudan erişimi yoktur.
 - Gömülü PostgreSQL ile sentetik kabul testleri geçti: eksik ve reddedilmiş belge, başka kullanıcıya ait belge, yetkisiz başvuru, tekrar ve yayımlamama. Test, mevcut firma senaryosuna eklenmiştir.
+- Ayrı, salt okunur yönetici kuyruğu sunucuda doğrulanmış ve engellenmemiş yönetici rolünü zorunlu kılar. Sadece başvuru özeti ve belge türü/durumu döner; vergi, iletişim, kimlik ve depolama anahtarları dönmez. Üye, doğrulanmamış/engellenmiş yönetici ve yanıt kapsamı testleri yerelde geçti.
 - Özel dosya yükleme/okuma, güvenilir depolama kaydı, yönetici inceleme ekranı ve gerçek Neon kabul testi henüz bağlı değil. Bu değişiklik kullanıcıya belge yükleme veya tamamlanmış doğrulama sözü vermez. Mevcut ön yüz yolu bu aşamada açılmadı.
 
 ## 2 Aralık 2026 — İhale aboneliğini askıya alma ve iptal

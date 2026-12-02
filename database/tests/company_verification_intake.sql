@@ -1,6 +1,10 @@
 \set ON_ERROR_STOP on
 \ir ../migrations/20261202_company_verification_intake.sql
+\ir ../migrations/20261202_company_verification_queue.sql
 BEGIN;
+INSERT INTO neon_auth."user" (id,email,"emailVerified",banned) VALUES
+ ('fixture-reviewer','reviewer@example.invalid',true,false),
+ ('fixture-banned-reviewer','banned-reviewer@example.invalid',true,true);
 INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,payload)
 VALUES
  ('70000000-0000-4000-8000-000000000001','Company','owner','draft',
@@ -56,4 +60,34 @@ DO $$ BEGIN
    AND status='draft' AND payload->>'verification_status'='in_review'
  ) THEN RAISE EXCEPTION 'Unexpected review record or public status'; END IF;
 END $$;
+DO $$ BEGIN
+ IF has_function_privilege('anonymous','atlas_app.admin_company_verification_queue(integer)','EXECUTE')
+ THEN RAISE EXCEPTION 'Anonymous queue access'; END IF;
+END $$;
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE q jsonb; item jsonb; auth_id text;
+BEGIN
+ PERFORM set_config('atlas_test.user_id','owner',true);
+ PERFORM set_config('atlas_test.member_role','{"role":"member"}',true);
+ BEGIN PERFORM atlas_app.admin_company_verification_queue(); RAISE EXCEPTION 'Owner read admin queue'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('atlas_test.member_role','{"role":"admin"}',true);
+ FOREACH auth_id IN ARRAY ARRAY['unverified','fixture-banned-reviewer']
+ LOOP
+  PERFORM set_config('atlas_test.user_id',auth_id,true);
+  BEGIN PERFORM atlas_app.admin_company_verification_queue(); RAISE EXCEPTION 'Blocked reviewer read admin queue'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ END LOOP;
+ PERFORM set_config('atlas_test.user_id','fixture-reviewer',true);
+ BEGIN PERFORM atlas_app.admin_company_verification_queue(101); RAISE EXCEPTION 'Oversized queue listing accepted'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+ q:=atlas_app.admin_company_verification_queue();
+ item:=q->'items'->0;
+ IF q->'ok' IS DISTINCT FROM 'true'::jsonb OR jsonb_array_length(q->'items') IS DISTINCT FROM 1
+  OR item->>'company_name' IS DISTINCT FROM 'Fixture'
+  OR jsonb_array_length(item->'evidence') IS DISTINCT FROM 3
+ THEN RAISE EXCEPTION 'Admin queue result incorrect: %',q; END IF;
+ IF item - ARRAY['id','company_id','company_name','city','submitted_at','evidence'] <> '{}'::jsonb
+  OR EXISTS (SELECT 1 FROM jsonb_array_elements(item->'evidence') AS d(entry) WHERE entry-ARRAY['type','state'] <> '{}'::jsonb)
+ THEN RAISE EXCEPTION 'Private contact, storage or identity fields returned'; END IF;
+END $$;
+RESET ROLE;
 ROLLBACK;
