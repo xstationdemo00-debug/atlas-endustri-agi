@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 2 Aralık 2026 — Firma sahibinin özel başvuru durumunu okuması
+
+- Önceki aday 8426060 için üç Actions çalışması başarılı (46952915697, 46952915780, 46952893078).
+- `my_company_verification_status` salt okunur RPC ve Neon adaptör çağrısı eklendi. Yalnız e-postası doğrulanmış, engellenmemiş firma sahibi kendi açık başvuru referansını ve üç zorunlu belgenin güncel durumunu okuyabilir. Örnek/eski kayıt, başka kullanıcı, belge kimliği ve depolama anahtarı kapsam dışıdır. Açık başvuru yoksa ayrı durum döner; firma onayı ve yayın statüsü değiştirilmez.
+- Mevcut CI zincirindeki `company_verification_intake.sql` içine anonim/başka kullanıcı/engelli hesap, demo/eski kayıt, açık başvuru yok, doğru belge durumu, geri çekilmiş belge ve alan sızıntısı senaryoları eklendi. Bu çalıştırmada yerel PostgreSQL ve doğrudan git ağ erişimi yok; yeni adayın SQL, derleme ve CI sonucu henüz doğrulanmadı.
+- Özel dosya depolama, yükleme/okuma, inceleme ekranı, gerçek Neon Auth ve uçtan uca kabul açık; üretime uygulanmadı. Adaptör çağrısı henüz bir ekranı etkinleştirmez.
+
 ## 2 Aralık 2026 — Firma doğrulama başvurusu: sunucu temeli
 
 - `submit_company_verification` yalnız doğrulanmış firma sahibini kabul eder. Firma profili, üretim kabiliyeti ve üç zorunlu belge sunucu tarafında kontrol edilir. Belge kanıtı yalnızca özel kayıt tablosundan alınır; istemcinin gönderdiği bağlantı ya da metin belge yerine geçmez.

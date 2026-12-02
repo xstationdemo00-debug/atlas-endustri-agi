@@ -38,6 +38,7 @@ async function requestResource(method, resource, query='', body) {
        'rpc/verified_partner_directory','rpc/tender_matches','rpc/admin_tender_subscriptions','rpc/admin_set_tender_subscription_status','rpc/my_tender_preferences',
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
+       'rpc/my_company_verification_status',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
@@ -226,6 +227,13 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='myCompanyVerificationStatus') {
+      if(typeof args?.company_id!=='string'||!args.company_id) throw new Error('Firma kimliği gerekli.');
+      const data=await requestResource('POST','rpc/my_company_verification_status','',{p_company_id:args.company_id});
+      if(data?.ok!==true || data.company_id!==args.company_id || !['submitted','no_open_intake'].includes(data.intake_status)
+        || !Array.isArray(data.evidence)) throw new Error('Firma başvuru durumu doğrulanamadı.');
+      return {data};
+    }
     if(name==='myTenderPreferences') {
       const data=await requestResource('POST','rpc/my_tender_preferences','',args);
       if(data?.ok!==true) throw new Error('Bildirim tercihleri doğrulanamadı.');

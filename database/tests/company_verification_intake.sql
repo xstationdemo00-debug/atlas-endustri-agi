@@ -1,6 +1,7 @@
 \set ON_ERROR_STOP on
 \ir ../migrations/20261202_company_verification_intake.sql
 \ir ../migrations/20261202_company_verification_queue.sql
+\ir ../migrations/20261202_company_verification_status.sql
 BEGIN;
 INSERT INTO neon_auth."user" (id,email,"emailVerified",banned) VALUES
  ('fixture-reviewer','reviewer@example.invalid',true,false),
@@ -90,4 +91,64 @@ BEGIN
  THEN RAISE EXCEPTION 'Private contact, storage or identity fields returned'; END IF;
 END $$;
 RESET ROLE;
+
+-- An owner's receipt is read-only; no evidence IDs, storage keys or other users' records.
+INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,payload,is_demo,legacy_source_id)
+VALUES
+ ('70000000-0000-4000-8000-000000000003','Company','owner','draft','{}',true,NULL),
+ ('70000000-0000-4000-8000-000000000004','Company','owner','draft','{}',false,'fixture-legacy');
+DO $ BEGIN
+ IF has_function_privilege('anonymous','atlas_app.my_company_verification_status(uuid)','EXECUTE')
+ THEN RAISE EXCEPTION 'Anonymous verification status access'; END IF;
+END $;
+SET LOCAL ROLE authenticated;
+DO $
+DECLARE firm uuid:='70000000-0000-4000-8000-000000000001'; r jsonb; bad_id uuid; bad_actor text;
+BEGIN
+ PERFORM set_config('atlas_test.member_role','{"role":"member"}',true);
+ FOREACH bad_actor IN ARRAY ARRAY['unverified','outsider','fixture-banned-reviewer','invitee']
+ LOOP
+  PERFORM set_config('atlas_test.user_id',bad_actor,true);
+  BEGIN PERFORM atlas_app.my_company_verification_status(firm); RAISE EXCEPTION 'Unauthorized status access: %',bad_actor;
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ END LOOP;
+ PERFORM set_config('atlas_test.user_id','owner',true);
+ FOREACH bad_id IN ARRAY ARRAY['70000000-0000-4000-8000-000000000003'::uuid,'70000000-0000-4000-8000-000000000004'::uuid,'70000000-0000-4000-8000-000000000099'::uuid]
+ LOOP
+  BEGIN PERFORM atlas_app.my_company_verification_status(bad_id); RAISE EXCEPTION 'Demo, legacy or absent record exposed';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ END LOOP;
+ r:=atlas_app.my_company_verification_status('70000000-0000-4000-8000-000000000002');
+ IF r->>'intake_status' IS DISTINCT FROM 'no_open_intake' OR r->'receipt_id' IS DISTINCT FROM 'null'::jsonb
+   OR r->'evidence' IS DISTINCT FROM '[]'::jsonb THEN RAISE EXCEPTION 'No-intake response incorrect: %',r; END IF;
+ r:=atlas_app.my_company_verification_status(firm);
+ IF r->'ok' IS DISTINCT FROM 'true'::jsonb OR r->>'company_id' IS DISTINCT FROM firm::text
+   OR r->>'intake_status' IS DISTINCT FROM 'submitted' OR r->>'receipt_id' IS NULL OR r->>'submitted_at' IS NULL
+   OR jsonb_array_length(r->'evidence') IS DISTINCT FROM 3
+   OR EXISTS (SELECT 1 FROM jsonb_array_elements(r->'evidence') x(item) WHERE item->>'state' IS DISTINCT FROM 'ready')
+ THEN RAISE EXCEPTION 'Owner receipt incorrect: %',r; END IF;
+ IF r-ARRAY['ok','company_id','intake_status','receipt_id','submitted_at','evidence'] <> '{}'::jsonb
+   OR EXISTS (SELECT 1 FROM jsonb_array_elements(r->'evidence') x(item) WHERE item-ARRAY['type','state'] <> '{}'::jsonb)
+ THEN RAISE EXCEPTION 'Private evidence fields exposed'; END IF;
+END $;
+RESET ROLE;
+UPDATE atlas_app.company_verification_evidence SET state='withdrawn'
+WHERE artifact_id='71000000-0000-4000-8000-000000000005';
+SET LOCAL ROLE authenticated;
+DO $
+DECLARE r jsonb;
+BEGIN
+ r:=atlas_app.my_company_verification_status('70000000-0000-4000-8000-000000000001');
+ IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r->'evidence') x(item)
+  WHERE item->>'type'='imza_sirkuleri' AND item->>'state'='withdrawn')
+ THEN RAISE EXCEPTION 'Withdrawn evidence shown as ready: %',r; END IF;
+END $;
+RESET ROLE;
+DO $ BEGIN
+ IF (SELECT count(*) FROM atlas_app.company_verification_intake)<>1 OR NOT EXISTS (
+ SELECT 1 FROM atlas_app.entity_records WHERE id='70000000-0000-4000-8000-000000000001'
+ AND status='draft' AND payload->>'verification_status'='in_review')
+ THEN RAISE EXCEPTION 'Read changed verification or public state'; END IF;
+END $;
+
 ROLLBACK;
