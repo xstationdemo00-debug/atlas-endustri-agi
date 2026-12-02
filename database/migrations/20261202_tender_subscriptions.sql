@@ -11,7 +11,7 @@ BEGIN
  IF p_invoice_reference IS NOT NULL OR p_valid_until IS NOT NULL OR p_payment_verified IS TRUE THEN RAISE EXCEPTION 'Firma gerekli' USING ERRCODE='22023'; END IF;
  SELECT coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',left(c.payload->>'name',160),'verification_status','verified','is_demo',false)),'[]'::jsonb) INTO firms
  FROM (SELECT * FROM atlas_app.entity_records WHERE entity_type='Company' AND status='approved' AND is_demo=false AND legacy_source_id IS NULL AND owner_auth_user_id IS NOT NULL AND payload->>'verification_status'='verified' ORDER BY id LIMIT 250) c;
- SELECT coalesce(jsonb_agg(jsonb_build_object('id',s.id,'company_id',s.payload->>'company_id','status',CASE WHEN s.payload->>'valid_until'<to_char(now() AT TIME ZONE 'Europe/Istanbul','YYYY-MM-DD') THEN 'expired' ELSE s.payload->>'status' END,'payment_verified',s.payload->'payment_verified','valid_until',s.payload->>'valid_until')),'[]'::jsonb) INTO subscriptions
+ SELECT coalesce(jsonb_agg(jsonb_build_object('id',s.id,'company_id',s.payload->>'company_id','status',CASE WHEN s.payload->>'status'='active' AND s.payload->>'valid_until'<to_char(now() AT TIME ZONE 'Europe/Istanbul','YYYY-MM-DD') THEN 'expired' ELSE s.payload->>'status' END,'payment_verified',s.payload->'payment_verified','valid_until',s.payload->>'valid_until')),'[]'::jsonb) INTO subscriptions
  FROM (SELECT * FROM atlas_app.entity_records WHERE entity_type='TenderAlertSubscription' AND is_demo=false AND legacy_source_id IS NULL ORDER BY id LIMIT 250) s;
  RETURN jsonb_build_object('ok',true,'companies',firms,'subscriptions',subscriptions);
  END IF;

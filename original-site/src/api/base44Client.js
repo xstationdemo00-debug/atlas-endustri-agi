@@ -35,7 +35,7 @@ async function requestResource(method, resource, query='', body) {
   if (!['entity_records','published_work_requests','incoming_offers',
        'rpc/submit_work_request_offer','rpc/decide_work_request_offer',
        'rpc/current_member_role','rpc/admin_review_queue','rpc/admin_moderate_record',
-       'rpc/verified_partner_directory','rpc/tender_matches','rpc/admin_tender_subscriptions','rpc/my_tender_preferences',
+       'rpc/verified_partner_directory','rpc/tender_matches','rpc/admin_tender_subscriptions','rpc/admin_set_tender_subscription_status','rpc/my_tender_preferences',
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
@@ -229,6 +229,16 @@ export const base44={
     if(name==='myTenderPreferences') {
       const data=await requestResource('POST','rpc/my_tender_preferences','',args);
       if(data?.ok!==true) throw new Error('Bildirim tercihleri doğrulanamadı.');
+      return {data};
+    }
+    if(name==='setTenderSubscriptionStatus') {
+      const status=args?.p_status;
+      const id=args?.p_subscription_id;
+      if(!id || !['suspended','cancelled'].includes(status)) throw new Error('Geçersiz abonelik işlemi.');
+      const data=await requestResource('POST','rpc/admin_set_tender_subscription_status','',{
+        p_subscription_id:id,p_status:status
+      });
+      if(data?.ok!==true || data?.status!==status || data?.id!==id) throw new Error('Abonelik durumu doğrulanamadı.');
       return {data};
     }
     if(name==='adminTenderSubscriptions') {

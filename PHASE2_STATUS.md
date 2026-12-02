@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 2 Aralık 2026 — İhale aboneliğini askıya alma ve iptal
+
+- İhale Bildirimleri yönetici panelinde, firma adı ve abonelik durumu üzerinden açık onayla askıya alma ve iptal işlemleri eklendi. Sunucu yalnızca e-postası doğrulanmış, engellenmemiş yöneticilere izin verir. İşlem ödeme kaydını silmez, iade başlatmaz ve pasif abonelik yeni eşleşmelere hak kazandırmaz.
+- Yerel gömülü PostgreSQL üzerinde sentetik testler geçti: üye ve doğrulanmamış yönetici reddi, anonim erişim reddi, tekrarlanan işlemin güvenli olması, belge referansının korunması ve eşleşmeye uygunluğun kalkması. CI aynı test dosyasını PostgreSQL 17 üzerinde çalıştırır.
+- Gerçek Neon ve canlı Render üzerinde bu değişiklik uygulanmadı; canlı yetki doğrulaması ayrıdır.
+
 ## 1 Aralık 2026 — Özgün React önizlemesinin kurulum doğrulaması
 
 - Android Faz 2 yedeğinden 21 takip edilen dosyanın değişiklikleri ve 11 yeni kaynak/test dosyası `phase2/phone-recovery` dalına geri yüklendi. Birleştirme sırasında kurtarılan ticari hizmetler sayfası ve ilk hizmet formundaki yönlendirme düzeltmesi korundu.

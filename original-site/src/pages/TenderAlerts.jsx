@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import TenderPreferences from '@/components/tender/TenderPreferences';
 import { Bell, Building2, CheckCircle2, CreditCard, ExternalLink, RefreshCw, ShieldAlert, Zap } from 'lucide-react';
+const membershipLabels={active:'Aktif',suspended:'Askıda',cancelled:'İptal edildi',expired:'Süresi doldu'};
 const isoDate=()=>new Date().toISOString().slice(0,10);
 export default function TenderAlerts(){
  const {user}=useAuth();
@@ -16,6 +17,7 @@ export default function TenderAlerts(){
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
  const [error,setError]=useState(''),[notice,setNotice]=useState('');
  const [preview,setPreview]=useState(null);
+ const [pendingChange,setPendingChange]=useState(null);
  const norm=x=>Array.isArray(x)?x:x?.items||[];
  async function load(){
    if(!user?.id)return;
@@ -68,6 +70,18 @@ export default function TenderAlerts(){
    }catch(e){setError(e.message||'Üyelik oluşturulamadı.');}
    finally{setBusy(false);}
  }
+ async function changeMembership(){
+   if(!admin||!pendingChange||busy)return;
+   const {id,status}=pendingChange;
+   setBusy(true);setError('');setNotice('');
+   try{
+     await base44.functions.invoke('setTenderSubscriptionStatus',{p_subscription_id:id,p_status:status});
+     setPendingChange(null);setPreview(null);
+     setNotice(status==='suspended'?'Abonelik askıya alındı.':'Abonelik iptal edildi. Ödeme kaydı değiştirilmedi.');
+     await load();
+   }catch(e){setError(e.message||'Abonelik durumu değiştirilemedi.');}
+   finally{setBusy(false);}
+ }
  return <div className="mx-auto max-w-7xl space-y-5">
   <header><p className="text-xs font-bold uppercase text-amber-700">Atlas Endüstri Ağı</p><h1 className="mt-1 text-2xl font-black">Üyelere özel ihale eşleştirme</h1><p className="mt-2 text-sm text-muted-foreground">İş alanlarına ve imalat kabiliyetlerine uygun ihale ön araştırmaları; tercih, firma doğrulaması ve ücretli üyelik kontrolüyle sunulur.</p></header>
   <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><ShieldAlert size={18} className="mr-1 inline"/>İhale eşleşmesi teklif hakkı, ihale katılım yeterliği veya iş garantisi değildir. Resmî şartname ve güncel ilan ayrı kontrol edilir. E-posta ve WhatsApp toplu gönderimleri bu özellikte devre dışıdır.</div>
@@ -97,6 +111,24 @@ export default function TenderAlerts(){
        <p className="text-xs text-muted-foreground">Bu panel eşleşmeleri önizler ve yalnız yönetici onayıyla uygulama içi bildirim oluşturur. Dış kanallara kendiliğinden mesaj göndermez.</p>
      </div>
     </div>
+    {subscriptions.length>0&&<div className="space-y-2 rounded-lg border border-border p-4">
+      <h3 className="font-bold">Abonelik durumları</h3>
+      <ul className="space-y-2">
+      {subscriptions.map(s=>{
+        const firm=companies.find(c=>c.id===s.company_id)?.name||s.company_id;
+        return <li key={s.id} className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{firm} · {membershipLabels[s.status]||'Bilinmiyor'} · {s.valid_until||'Tarih yok'}</span>
+          {s.status==='active'&&<button type="button" disabled={busy} onClick={()=>setPendingChange({id:s.id,status:'suspended',firm})} className="rounded border px-2 py-1 text-xs">Askıya al</button>}
+          {['active','suspended'].includes(s.status)&&<button type="button" disabled={busy} onClick={()=>setPendingChange({id:s.id,status:'cancelled',firm})} className="rounded border px-2 py-1 text-xs">İptal et</button>}
+        </li>;
+      })}
+      </ul>
+      {pendingChange&&<div className="space-y-2 rounded border p-3 text-sm" role="group" aria-label="Abonelik işlemi onayı">
+        <p>{pendingChange.firm}: {pendingChange.status==='suspended'?'Abonelik askıya alınacak.':'Abonelik iptal edilecek.'} Bu işlem iade yapmaz.</p>
+        <button type="button" disabled={busy} onClick={changeMembership} className="mr-2 rounded border px-2 py-1">İşlemi onayla</button>
+        <button type="button" disabled={busy} onClick={()=>setPendingChange(null)} className="rounded border px-2 py-1">Vazgeç</button>
+      </div>}
+    </div>}
     <p className="text-xs text-muted-foreground">Doğrulanmış şirketler: {companies.length} · Elle doğrulanmış abonelik kayıtları: {subscriptions.length} (demo hariç)</p>
   </section>}
  </div>;
