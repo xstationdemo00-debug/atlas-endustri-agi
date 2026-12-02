@@ -1,7 +1,7 @@
 name: Original Base44 interface preview build
 on:
   push:
-    branches: [base44-original-preview]
+    branches: [base44-original-preview, phase2/phone-recovery]
   pull_request:
     branches: [base44-original-preview]
   workflow_dispatch:

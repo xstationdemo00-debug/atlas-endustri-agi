@@ -1,5 +1,9 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 2 Aralık 2026 — Faz 2 CI tetikleyicisi
+
+- 89d81d8 genel push CI (46955567112) başarılı; özgün UI/PostgreSQL akışı bu SHA için listelenmedi. Geliştirme dalı özgün önizleme workflow push filtresine eklendi; mevcut PR ve diğer dal filtreleri korundu. Test adımları ve izinler değişmedi. Yeni adayın PostgreSQL sonucu bekleniyor; üretim değişmedi.
+
 ## 2 Aralık 2026 — Doğrulama durum testi CI düzeltmesi
 
 - 018a442 adayında PostgreSQL 17 `support-access` işi başarısız oldu (46955253949, job 143727617343): `company_verification_intake.sql:102`, `DO $ BEGIN` geçersiz SQL ayırıcı. Yeni dört sentetik DO bloğunun sekiz tek dolar ayırıcısı çift dolar olarak düzeltildi. Hiçbir yetki kontrolü, assertion veya test senaryosu kaldırılmadı. Migrasyonun kendisi CI logunda başarıyla oluşturulmuştu.
