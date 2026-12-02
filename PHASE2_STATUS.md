@@ -170,4 +170,10 @@ Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız 
 
 - 7e0b36d için üç CI çalışması başarılı: 46737917604, 46737917580, 46737900682. İhale eşleştirme PostgreSQL testi geçti.
 - Yönetici abonelik listeleme ve belgeli ödeme beyanıyla aktivasyon RPC'si eklendi; özgün ekran doğrudan genel CRUD yerine bu RPC'yi çağırıyor. Firma satır kilidi tekrar aktivasyonu engeller; tarih, rol ve ödeme beyanı sunucuda kontrol edilir. Gerçek tahsilat veya ödeme entegrasyonu yapılmaz.
-- Sentetik PostgreSQL testleri eklendi; yeni commit CI sonucu henüz bekleniyor. Firma tercihleri, iptal/askıya alma, gerçek Neon Auth ve tarayıcı kabulü açık. Üretime uygulanmadı.
+- Sentetik PostgreSQL testleri ve 230591c için üç CI çalışması başarılı (46749749707, 46749749680, 46749736243). Firma tercihleri, iptal/askıya alma, gerçek Neon Auth ve tarayıcı kabulü açık. Üretime uygulanmadı.
+
+### 2 Aralık 2026 — Firma ihale bildirim tercihleri
+
+- Özgün Company şemasındaki tender_alert_opt_in ve tender_alert_interest_sectors alanları bağımsız, firma sahibiyle sınırlı RPC ve ihale bildirimleri ekranından düzenlenebilir hale getirildi. Yalnız tercih alanları değişir; ödeme, rol ve firma doğrulaması değişmez. Tercihini kapatan firma eşleşmeden çıkar.
+- Anonim, doğrulanmamış, diğer sahip, demo, geçersiz veri, tekrar eden sektör, izinli alanlar ve vazgeçme senaryoları PostgreSQL CI testine eklendi. Aday commit CI sonucu bekleniyor.
+- Aboneliği askıya alma/iptal, özel belge yönetimi, firma doğrulaması, ihale analiz fonksiyonları, gerçek Neon Auth ve 43 ekranın tam kabulü açık. Üretime uygulanmadı.
