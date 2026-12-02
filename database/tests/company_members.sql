@@ -76,3 +76,5 @@ BEGIN
   END;
 END $$;
 RESET ROLE;
+
+\ir company_verification_intake.sql

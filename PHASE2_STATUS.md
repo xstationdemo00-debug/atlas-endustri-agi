@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 2 Aralık 2026 — Firma doğrulama başvurusu: sunucu temeli
+
+- `submit_company_verification` yalnız doğrulanmış firma sahibini kabul eder. Firma profili, üretim kabiliyeti ve üç zorunlu belge sunucu tarafında kontrol edilir. Belge kanıtı yalnızca özel kayıt tablosundan alınır; istemcinin gönderdiği bağlantı ya da metin belge yerine geçmez.
+- Başvuru özel kuyruğa alınır, firma otomatik olarak doğrulanmaz veya yayımlanmaz. Tekrarlanan başvuru aynı takip kaydını döndürür. Üye rolünün belge ve kuyruk tablolarına doğrudan erişimi yoktur.
+- Gömülü PostgreSQL ile sentetik kabul testleri geçti: eksik ve reddedilmiş belge, başka kullanıcıya ait belge, yetkisiz başvuru, tekrar ve yayımlamama. Test, mevcut firma senaryosuna eklenmiştir.
+- Özel dosya yükleme/okuma, güvenilir depolama kaydı, yönetici inceleme ekranı ve gerçek Neon kabul testi henüz bağlı değil. Bu değişiklik kullanıcıya belge yükleme veya tamamlanmış doğrulama sözü vermez. Mevcut ön yüz yolu bu aşamada açılmadı.
+
 ## 2 Aralık 2026 — İhale aboneliğini askıya alma ve iptal
 
 - İhale Bildirimleri yönetici panelinde, firma adı ve abonelik durumu üzerinden açık onayla askıya alma ve iptal işlemleri eklendi. Sunucu yalnızca e-postası doğrulanmış, engellenmemiş yöneticilere izin verir. İşlem ödeme kaydını silmez, iade başlatmaz ve pasif abonelik yeni eşleşmelere hak kazandırmaz.
