@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Teknik şartname yerel poz eşleştirmesi
+
+- 4454cf1 için dört Actions çalışması başarılı: 47275302891, 47275302890, 47275295288, 47275295261.
+- CSV cetveline UTF-8 TXT teknik tarif önizlemesi eklendi. Açık poz başlıkları ve GASKİ.BO başlıkları benzersiz tam kodla eşleşir; tekrarlar, bulunamayan kodlar ve eksik tarifler açıkça listelenir. Türkçe İ/I normalleştirmesi belirsizlikte eşleşmeyi reddeder. Kaynak satırı korunur; bütün sonuçlar kontrol bekler, önceki onaylar değişmez. 1 MB, 200 tarif ve tarif başına 10.000 karakter sınırları vardır.
+- 15 sentetik JavaScript kontrolü başarılı; dört Node test senaryosu eklendi. Yeni aday CI sonucu açık. Bu yalnız tarayıcı belleğinde önizlemedir, gerçek sunucu `linkTenderTechnicalDocument` işlevi veya kalıcı analiz değildir. Özel dosya saklama, sunucu kaynak eşleştirme ve teknik kabul açık. Üretim veya canlı test sitesi değiştirilmedi.
+
 ## 4 Aralık 2026 — İhale cetveli deterministik CSV ön analizi
 
 - 44b8585 için dört Actions çalışması başarılı: 47275067216, 47275067194, 47275057972, 47275058062.

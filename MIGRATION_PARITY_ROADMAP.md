@@ -110,3 +110,5 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - `analyzeTenderDocument`: yönetici rotasında sınırlı yerel CSV ön analizi eklendi; kalıcı sunucu işlevi değildir.
 - `linkTenderTechnicalDocument`: güvenli özel dosya ve sunucu eşleştirmesi henüz açık.
 - Ayrı Faz 2 statik test sitesi b11be18 ile live, üretim bağlantıları kapalı. Bitiş kriterleri değişmedi.
+
+- Teknik TXT / tam poz eşleştirmesi yerel önizlemeye eklendi. Kaynak satırı, tekrar ve eksikler görünür; kalıcı özel dosya ve sunucu bağlantısı halen açık.

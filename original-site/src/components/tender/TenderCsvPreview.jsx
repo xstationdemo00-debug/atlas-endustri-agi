@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { parseTenderCsv } from '@/lib/tenderCsv';
 import { FileUp, Loader2 } from 'lucide-react';
+import TenderTechnicalTextPreview from '@/components/tender/TenderTechnicalTextPreview';
 
 export default function TenderCsvPreview(){
  const picker=useRef(null);
@@ -39,6 +40,7 @@ export default function TenderCsvPreview(){
     <thead><tr>{['Poz','Açıklama','Birim','Miktar','Durum'].map(x=><th key={x} className="border-b border-border p-2">{x}</th>)}</tr></thead>
     <tbody>{rows.map(row=><tr key={row.code} className="border-b border-border"><td className="p-2">{row.code}</td><td className="min-w-36 p-2 whitespace-pre-wrap break-words">{row.description}</td><td className="p-2">{row.unit}</td><td className="p-2">{row.quantity.toLocaleString('tr-TR',{maximumFractionDigits:6})}</td><td className="p-2">Kontrol bekliyor</td></tr>)}</tbody>
    </table></div>
+   <TenderTechnicalTextPreview items={rows} />
   </>}
  </section>;
 }
