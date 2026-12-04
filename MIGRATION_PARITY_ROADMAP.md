@@ -89,3 +89,28 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - [x] Bildirim okundu işlemleri Neon Auth kimlik doğrulaması ve sunucu tarafı sahiplik kontrolüyle bağlandı.
 - [x] Tekli ve toplu okundu işaretleme sadece kendi bildirimlerinde; başka kullanıcının bildirimini güncelleme reddedilir.
 - [ ] Canlı doğrulanmış kullanıcı testleri yapılmadan tam işlevsel olduğu iddia edilmez.
+
+## 29 Kasım 2026 — Faz 2 devam (CommercialServices ve industryGuide)
+- [x] Kurtarılan özgün `CommercialServices.jsx` entegrasyonu doğrulandı (`publicInquiry.js` -> `/api/inquiries`, Base44 ve harici PDF linki kaldırıldı).
+- [x] Özgün 13 Base44 sunucu fonksiyonu (`/root/ATLAS/recovery/atlas-original.zip`) mevcut bağımsız backend ve Neon RPC'lerle karşılaştırıldı.
+- [x] Eksik `industryGuide` fonksiyonu ücretli LLM API kullanmadan deterministik Türkçe süreç yönlendiricisi olarak `backend/industry_guide.py` ve `POST /api/industry-guide` ucuna taşındı; `IndustryAssistant.jsx` yeni `src/lib/industryGuide.js` istemcisine bağlandı (`test_industry_guide.py` 4/4, `industryGuide.test.mjs` 5/5).
+- [ ] Kalan eksik sunucu fonksiyonları: `verifiedPartnerDirectory`, `submitCompanyVerification`, `tenderMatches`, `linkTenderTechnicalDocument`, `analyzeTenderDocument` (ayrıca `main` dalındaki `/api/tenders`, `/api/captcha-config` ve CORS henüz `recovery/original-ui-parity` ile birleştirilmedi).
+
+## Faz 2 dağıtım ve geri dönüş kontrolü
+
+1. Aday commit SHA’sını ve mevcut Render API ile statik arayüzün çalışan deploy kimliklerini ayrı ayrı kaydet. Neon test dalında kullanılacak şemaları, API rolünü ve uygulama rolünü tanımla. Uygulama bağlantılarında yalnızca ilgili Atlas Endüstri Ağı ortamının kimlik bilgilerini kullan.
+2. Adayı önce test ortamında çalıştır. SQL migrasyonlarını sırayla uygula. Üretimden kopyalanan veri gerekirse test dalındaki erişimi kısıtla ve örnek kullanıcı akışlarında sentetik kayıtlar kullan. Uygulama rolüyle API erişimini, gerçek Neon Auth test hesabıyla e-posta ve rol akışlarını doğrula.
+3. Aynı aday SHA’dan FastAPI ve React derle. React tarafında `VITE_ATLAS_API_BASE`, `VITE_NEON_AUTH_URL` ve `VITE_NEON_DATA_API_URL` değerlerinin test ortamına ait olduğunu doğrula. Kabul sırasında iki farklı üye ve bir yöneticiyle firma, destek, proje ve teklif akışlarını çalıştır. Anonim tarayıcıda yalnızca yayımlanabilir içeriğin göründüğünü kontrol et.
+4. Veri aktarımı öncesi model bazında kaynak/hedef sayısını, kaynak kimliği eşleşmesini, demo ayrımını ve sahipsiz kayıtların üyelere kapalı kaldığını kaydet. Gözden geçirilen SQL listesi ve veri farklarıyla birlikte test dalı sonuçlarını PR’a ekle.
+5. Üretim geçişinden önce çalışan deploy'ların kimliklerini ve Neon geri dönüş noktasını kaydet. Şema değişikliklerinin eski uygulama sürümüyle birlikte çalışabildiğini test et. Yetki veya kayıt kaybı görülürse trafiği önceki doğrulanmış API ve React deploy’larına döndür. Şema geri alma, bir üretim geri yüklemesinin yeni müşteri işlemlerine etkisi değerlendirildikten sonra ayrıca uygulanır.
+6. Geri dönüş provasını test ortamında yap. Önceki sürümle sayfaları ve sağlık kontrolünü aç, yeni sürümde yazılan sentetik talebin kaydını koruduğunu doğrula ve tekrar aday sürüme dön. Gerçek üretim geçişi ve geri dönüş provası henüz doğrulanmadı.
+
+## 4 Aralık 2026 — Güncel işlev durumu
+- `submitCompanyVerification`: sahiplik korumalı başvuru RPC ve özgün özet ekranı bağlı; özel dosya aktarımı ve gerçek Neon kabulü açık.
+- `analyzeTenderDocument`: yönetici rotasında sınırlı yerel CSV ön analizi eklendi; kalıcı sunucu işlevi değildir.
+- `linkTenderTechnicalDocument`: güvenli özel dosya ve sunucu eşleştirmesi henüz açık.
+- Ayrı Faz 2 statik test sitesi b11be18 ile live, üretim bağlantıları kapalı. Bitiş kriterleri değişmedi.
+
+- Teknik TXT / tam poz eşleştirmesi yerel önizlemeye eklendi. Kaynak satırı, tekrar ve eksikler görünür; kalıcı özel dosya ve sunucu bağlantısı halen açık.
+- Özel yönetici ihale taslağı kayıt RPC'si eklendi; kaynak doğrulaması ve kullanıcı ekranı bağlantısı bekliyor. Üretime uygulanmadı.
+- Özel ihale taslakları için ayrı salt okunur yönetici paneli ve doğrulamalı istemci eklendi; yeni CI ve gerçek Neon kabulü bekliyor.

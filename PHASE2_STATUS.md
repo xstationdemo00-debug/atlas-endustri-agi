@@ -1,5 +1,144 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Özel ihale taslağı salt okunur arayüzü
+
+- 914eab7 için dört CI başarılı: 47276007892, 47276007924, 47276013517, 47276013437.
+- Özgün yönetici rotasına ayrı özel taslak listesi ve detay paneli bağlandı. Sunucu yanıtı alan kapsamı, kimlik, miktar, sıra ve bekleyen kontrol durumu açısından doğrulanır; eski paket/onay işlemlerine aktarılmaz. Oturum anahtarı değişince panel yeniden kurulur, eski asenkron cevaplar yok sayılır.
+- Üç sentetik Node testi mevcut CI zincirine eklendi; bu çalışmada yerel Node yürütülmedi, yeni aday CI bekliyor. Taslak oluşturma ekranı, kaynak belge ve teknik tarif kalıcılığı, gerçek Neon Auth ve mobil kabul açık. Canlı sistemler değiştirilmedi.
+
+## 4 Aralık 2026 — Özel ihale taslaklarını güvenli okuma
+
+- a35bfe4 için dört Actions çalışması başarılı: 47275792949, 47275792862, 47275786217, 47275786252.
+- Doğrulanmış, engellenmemiş yönetici yalnız kendi özel taslaklarının sınırlandırılmış listesini ve detayını okuyabilir. Başka yöneticinin taslağı, istek anahtarı ve oluşturan kimliği dönmez. İş kalemleri izinli alanlara indirgenir ve yalnız kontrol bekleyen taslak olarak gösterilir; herhangi bir onay veya yayın durumu değişmez.
+- PostgreSQL sentetik testleri anonim/doğrudan erişim, üye, engelli/doğrulanmamış yönetici, çapraz yönetici erişimi, sıralama, limit, alan kapsamı ve değişmezliği kapsar. Yeni SQL yerelde yürütülmedi; aday CI bekliyor. Arayüz bağlantısı, gerçek Neon kabulü, kaynak belgenin özel depolanması ve doğrulanması, teknik tarif kaydı, düzenleme/silme ve özgün iki fonksiyonun tam eşitliği açık. Canlı sistemler değiştirilmedi.
+
+## 4 Aralık 2026 — Özel ihale analiz taslağı sunucu altyapısı
+
+- ea5c3f0 için dört Actions çalışması başarılı: 47275540989, 47275541016, 47275533995, 47275533990.
+- Yeni özel RLS taslak tablosu ve doğrulanmış, engellenmemiş yöneticiye özel `admin_create_tender_analysis_draft` RPC'si eklendi. Yapılandırılmış cetvel kalemleri sunucuda tekrar doğrulanır; poz tekrarı, geçersiz miktar, ek onay/fiyat alanları reddedilir. Tüm kalemler sunucuda kontrol bekler. Global 500, yönetici başına 50 taslak sınırı ve kilit altında istek tekilleştirme vardır; farklı içerikle aynı istek reddedilir. Genel ihale kaydı, yayın, paket ve eşleştirme oluşturmaz.
+- PostgreSQL sentetik yetki, alan kapsamı, miktar sınırı, tekrar ve çapraz hesap senaryoları mevcut CI zincirine eklendi. Bu ortamda SQL çalıştırılmadı; yeni adayın CI sonucu henüz doğrulanmadı. Kaynak dosya kanıtı, taslağı okuma ve düzenleme, tarayıcı bağlantısı, teknik şartname kaydı, silme/saklama politikası, gerçek Neon kabulü ve özgün iki fonksiyonun tam eşitliği açık. Üretim veya canlı test sitesi değiştirilmedi.
+
+## 4 Aralık 2026 — Teknik şartname yerel poz eşleştirmesi
+
+- 4454cf1 için dört Actions çalışması başarılı: 47275302891, 47275302890, 47275295288, 47275295261.
+- CSV cetveline UTF-8 TXT teknik tarif önizlemesi eklendi. Açık poz başlıkları ve GASKİ.BO başlıkları benzersiz tam kodla eşleşir; tekrarlar, bulunamayan kodlar ve eksik tarifler açıkça listelenir. Türkçe İ/I normalleştirmesi belirsizlikte eşleşmeyi reddeder. Kaynak satırı korunur; bütün sonuçlar kontrol bekler, önceki onaylar değişmez. 1 MB, 200 tarif ve tarif başına 10.000 karakter sınırları vardır.
+- 15 sentetik JavaScript kontrolü başarılı; dört Node test senaryosu eklendi. Yeni aday CI sonucu açık. Bu yalnız tarayıcı belleğinde önizlemedir, gerçek sunucu `linkTenderTechnicalDocument` işlevi veya kalıcı analiz değildir. Özel dosya saklama, sunucu kaynak eşleştirme ve teknik kabul açık. Üretim veya canlı test sitesi değiştirilmedi.
+
+## 4 Aralık 2026 — İhale cetveli deterministik CSV ön analizi
+
+- 44b8585 için dört Actions çalışması başarılı: 47275067216, 47275067194, 47275057972, 47275058062.
+- Özgün yönetici ihale analiz rotasına yerel UTF-8 CSV önizlemesi eklendi. Açık sütun sözleşmesi, noktalı virgül/ondalık virgül ve virgül/nokta, tırnaklı alan, BOM/CRLF, poz tekrarları ve miktar sınırları doğrulanır. Geçersiz dosya kısmi başarılı sayılmaz. 1 MB/200 kalem sınırı vardır. Mevcut desteklenmeyen yükleme kartı korunmuş kaynak dosyası olarak depoda durur, bu rotada yerel önizleme gösterilir.
+- 14 sentetik JavaScript kontrolü başarılı; dört Node test senaryosu eklendi. Yeni aday CI sonucu açık. Bu yalnız yerel ön analizdir: dosya aktarımı, kalıcı analiz, `analyzeTenderDocument` ve `linkTenderTechnicalDocument` sunucu eşitliği, paketler ve teknik onay tamamlanmadı. Üretim veya canlı test sitesi değiştirilmedi.
+
+## 4 Aralık 2026 — Firma doğrulama başvurusu bağımsız RPC bağlantısı
+
+- cc38930 için dört Actions çalışması başarılı: 47274854036, 47274854093, 47274844131, 47274844190.
+- Özgün `submitCompanyVerification` çağrısı, sahiplik ve sunucu belge kanıtı kontrolü yapan `submit_company_verification` RPC'sine bağlandı. Özet adımı eski CompanyDocument listesinden değil yalnız açık başvuru makbuzu RPC'sinden beslenir. Firma kayıt güncellemesinde sunucunun döndürdüğü güncel kayıt kullanılır. Eksik/geri çekilmiş kanıt onay sayılmaz; hata, boş liste ve gerçek makbuz ayrılır. Başvuru kaydı yayın veya doğrulanmış firma statüsü değildir.
+- 13 sentetik JavaScript kontrolü başarılı; beş Node test senaryosu CI'ya eklendi. Yeni aday CI sonucu henüz doğrulanmadı. Zararlı içerik taraması, gerçek özel dosya aktarımı ve inceleme, gerçek Neon Auth, mobil uçtan uca kabul ve diğer işlevler açık. Üretim veya canlı test sitesi değiştirilmedi.
+
+## 4 Aralık 2026 — Firma sahibinin özel belge durum ekranı
+
+- b11be18 için dört Actions çalışması başarılı: 47273748711, 47273748644, 47273741350, 47273741474. Ayrı, bağlantısız statik Faz 2 test sitesi aynı SHA ile Render'da live; üretim API/Auth/Neon bağlantıları kapalıdır.
+- Firma kayıt sihirbazının belge adımı, eski desteklenmeyen Base44 yükleme/bağlantı düğmeleri yerine sahiplik korumalı karantina listesini ve açık onaylı geri çekme RPC'sini kullanır. Hatalı veya başka firmaya ait cevap reddedilir, yalnız gerekli meta veri gösterilir, eski makbuzla değiştirme yapılamaz. Karantina kaydı belge onayı veya tamamlanmış başvuru sayılmaz.
+- On sentetik JavaScript kontrolü başarılı; dört Node test senaryosu eklendi. Aday CI, gerçek oturum/mobil tarayıcı kabulü, zararlı içerik taraması, yükleme/indirme ve kanıt aktarımı açık. Özet adımındaki eski belge/başvuru akışı ayrıca uyarlanmalıdır. Üretim veya canlı test sitesi bu commit ile değiştirilmedi.
+
+## 4 Aralık 2026 — Yönetici özel belge karantina kuyruğu
+
+- 84c56da için dört Actions çalışması başarılı: 47273463478, 47273463550, 47273458048, 47273458110; PostgreSQL geri çekme ve sahiplik testleri ile React derlemesi başarılı.
+- Yalnız doğrulanmış, engellenmemiş ve sunucu tarafından yönetici olarak tanınan oturum, karantina iş yükünün sınırlandırılmış özetini okuyabilir. Demo/eski, başka yükleyici, engellenmiş/doğrulanmamış sahip ve kanıta aktarılmış kayıtlar dışarıda kalır. Dosya içeriği, iletişim ve yükleyici kimliği dönmez. Firma doğrulama ekranına ayrı salt okunur panel ve hata/boş durumları eklendi.
+- Dokuz sentetik JavaScript kontrolü bu çalıştırmada başarılı; üç Node testi ve PostgreSQL yetki, alan kapsamı, sıralama, limit ve değişmezlik senaryoları mevcut CI zincirine eklendi. Yeni adayın CI sonucu henüz doğrulanmadı. Zararlı içerik taraması, denetimli indirme/inceleme, kanıt aktarımı, dosya yükleme ekranı, global kota ve gerçek Neon kabulü açık. Üretime uygulanmadı.
+
+## 4 Aralık 2026 — Özel belge karantina durumunu listeleme ve geri çekme
+
+- 77e7386 için dört Actions çalışması başarılı: 47273259029, 47273259027, 47273250968, 47273251134. PostgreSQL karantina testleri ve özgün arayüz derleme akışı başarılı.
+- Doğrulanmış, engellenmemiş firma sahibi yalnız kendi karantina yüklemelerinin sınırlı meta verisini okuyabilir. İçerik, bağlantı ve diğer yükleyicinin kaydı dönmez. Belge kanıtı veya firma onayı oluşmaz.
+- Belirli yükleme kimliği ile geri çekme, mevcut yükleme kilit sırasını korur; içerik özel tablodan silinir, içeriksiz özel işlem makbuzu tutulur. Eski makbuz yeni yüklemeyi silemez; tekrar güvenlidir. Kanıt kaydına bağlanmış dosya reddedilir. Gelecekteki güvenilir tarama/kanıt aktarımı aynı kilitleri kullanmalıdır.
+- PostgreSQL CI zincirine anonim/doğrudan erişim, engelli ve başka kullanıcı, demo/eski, farklı firma/yükleyici, sınırlı yanıt, boş liste, kanıt koruma, fiziksel satır silme ve eski makbuz/yeniden yükleme sentetik testleri eklendi. Bu adayın test sonucu henüz doğrulanmadı. Tarayıcı bağlantısı, zararlı içerik taraması, denetimli indirme, global kota/istek sınırı, makbuz ve yedeklerin saklama/silme politikası ve gerçek Neon kabulü açık. Üretime uygulanmadı.
+
+## 4 Aralık 2026 — Firma belgesi özel ikili karantinası
+
+- 7008c8b için dört Actions çalışması başarılı: 47272941601, 47272941641, 47272934168, 47272934148; özgün React derleme ve PostgreSQL işleri başarılı.
+- Yeni aday migrasyonu, doğrulanmış ve engellenmemiş firma sahibinin kendi demo/eski olmayan firmasına sınırlı PDF/PNG/JPEG/WEBP ikili dosya saklama RPC'si ve özel RLS tablosu ekler. Dosya başına 10 MiB, hesap başına 21 kayıt ve 40 MiB aday sınırı; eşzamanlı hesap kotası kilidi, tekrar tekilleştirme ve sessiz değiştirme yasağı. Dosya adı, URL, içerik ve depolama bilgisi yanıtta dönmez; içerik özel tabloda kalır.
+- Dosya imza kontrolü yalnız ön filtredir. Karantinadaki dosya doğrulanmış kanıt değildir ve başvuru/şirket onayı, SGK/İSG, yayın ya da belge görüntüleme yetkisi vermez. Tarayıcı bağlantısı açılmadı. Zararlı içerik taraması, denetimli geri çekme/değiştirme, indirme, global depolama/istek sınırları, saklama/silme politikası ve gerçek Neon Auth kabulü açık; üretimde etkinleştirilmemelidir.
+- Mevcut PostgreSQL 17 CI zincirine anonim/doğrudan erişim, sahiplik, engelli/doğrulanmamış üye, demo/eski kayıt, biçim/boyut, tekrar, dört imza türü, kayıt kotası ve kanıt/onay ayrımı sentetik testleri eklendi. Bu ortamda PostgreSQL çalıştırıcısı bulunmadığı için yeni adayın SQL testleri henüz yürütülmedi; CI sonucu bekleniyor. Üretime uygulanmadı.
+
+## 4 Aralık 2026 — Yönetici firma doğrulama kuyruğunun arayüz bağlantısı
+
+- 06d67b5 için dört Actions çalışması başarılı: 46959055286, 46959055264, 46959040363, 46959040424. 46959055286 içindeki support-access ve build-original işleri başarılı; önceki PostgreSQL düzeltmesi doğrulandı.
+- Özgün firma doğrulama rotası, genel Company/CompanyDocument sorguları ve doğrulanmamış yazma paneli yerine yalnız sunucu yetkili `admin_company_verification_queue` RPC'sine bağlandı. Mevcut sayfa yerleşimi korundu; açık başvuru özeti ve belge kayıt durumları gösterilir. Dosya içeriği, onay, doğrulama, yayınlama veya depolama erişimi açılmadı.
+- Yanıt sözleşmesi izinli alanlara indirgenir; hatalı/boş yanıt ayrılır; eksik veya geri çekilmiş belge hazır sayılmaz. Oturum değişiminde eski kuyruk bileşeni kaldırılır. Başarısız sorgu boş başarı olarak gösterilmez.
+- Saf normalizasyon ve RPC yönlendirmesi için bu çalıştırmada dokuz sentetik JavaScript kontrolü başarılı. CI için dört Node test senaryosu eklendi; yeni adayın Node testleri, React derlemesi ve tarayıcı kabulü henüz doğrulanmadı. Gerçek Neon Auth, özel belge depolaması, inceleme/onay, mobil uçtan uca kabul açık. Üretime uygulanmadı.
+
+## 2 Aralık 2026 — Faz 2 CI tetikleyicisi
+
+- 89d81d8 genel push CI (46955567112) başarılı; özgün UI/PostgreSQL akışı bu SHA için listelenmedi. Geliştirme dalı özgün önizleme workflow push filtresine eklendi; mevcut PR ve diğer dal filtreleri korundu. Test adımları ve izinler değişmedi. Yeni adayın PostgreSQL sonucu bekleniyor; üretim değişmedi.
+
+## 2 Aralık 2026 — Doğrulama durum testi CI düzeltmesi
+
+- 018a442 adayında PostgreSQL 17 `support-access` işi başarısız oldu (46955253949, job 143727617343): `company_verification_intake.sql:102`, `DO $ BEGIN` geçersiz SQL ayırıcı. Yeni dört sentetik DO bloğunun sekiz tek dolar ayırıcısı çift dolar olarak düzeltildi. Hiçbir yetki kontrolü, assertion veya test senaryosu kaldırılmadı. Migrasyonun kendisi CI logunda başarıyla oluşturulmuştu.
+- Düzeltme adayı CI sonucu henüz doğrulanmadı; gerçek Neon ortamına uygulanmadı.
+
+## 2 Aralık 2026 — Firma sahibinin özel başvuru durumunu okuması
+
+- Önceki aday 8426060 için üç Actions çalışması başarılı (46952915697, 46952915780, 46952893078).
+- `my_company_verification_status` salt okunur RPC ve Neon adaptör çağrısı eklendi. Yalnız e-postası doğrulanmış, engellenmemiş firma sahibi kendi açık başvuru referansını ve üç zorunlu belgenin güncel durumunu okuyabilir. Örnek/eski kayıt, başka kullanıcı, belge kimliği ve depolama anahtarı kapsam dışıdır. Açık başvuru yoksa ayrı durum döner; firma onayı ve yayın statüsü değiştirilmez.
+- Mevcut CI zincirindeki `company_verification_intake.sql` içine anonim/başka kullanıcı/engelli hesap, demo/eski kayıt, açık başvuru yok, doğru belge durumu, geri çekilmiş belge ve alan sızıntısı senaryoları eklendi. Bu çalıştırmada yerel PostgreSQL ve doğrudan git ağ erişimi yok; yeni adayın SQL, derleme ve CI sonucu henüz doğrulanmadı.
+- Özel dosya depolama, yükleme/okuma, inceleme ekranı, gerçek Neon Auth ve uçtan uca kabul açık; üretime uygulanmadı. Adaptör çağrısı henüz bir ekranı etkinleştirmez.
+
+## 2 Aralık 2026 — Firma doğrulama başvurusu: sunucu temeli
+
+- `submit_company_verification` yalnız doğrulanmış firma sahibini kabul eder. Firma profili, üretim kabiliyeti ve üç zorunlu belge sunucu tarafında kontrol edilir. Belge kanıtı yalnızca özel kayıt tablosundan alınır; istemcinin gönderdiği bağlantı ya da metin belge yerine geçmez.
+- Başvuru özel kuyruğa alınır, firma otomatik olarak doğrulanmaz veya yayımlanmaz. Tekrarlanan başvuru aynı takip kaydını döndürür. Üye rolünün belge ve kuyruk tablolarına doğrudan erişimi yoktur.
+- Gömülü PostgreSQL ile sentetik kabul testleri geçti: eksik ve reddedilmiş belge, başka kullanıcıya ait belge, yetkisiz başvuru, tekrar ve yayımlamama. Test, mevcut firma senaryosuna eklenmiştir.
+- Ayrı, salt okunur yönetici kuyruğu sunucuda doğrulanmış ve engellenmemiş yönetici rolünü zorunlu kılar. Sadece başvuru özeti ve belge türü/durumu döner; vergi, iletişim, kimlik ve depolama anahtarları dönmez. Üye, doğrulanmamış/engellenmiş yönetici ve yanıt kapsamı testleri yerelde geçti.
+- Özel dosya yükleme/okuma, güvenilir depolama kaydı, yönetici inceleme ekranı ve gerçek Neon kabul testi henüz bağlı değil. Bu değişiklik kullanıcıya belge yükleme veya tamamlanmış doğrulama sözü vermez. Mevcut ön yüz yolu bu aşamada açılmadı.
+
+## 2 Aralık 2026 — İhale aboneliğini askıya alma ve iptal
+
+- İhale Bildirimleri yönetici panelinde, firma adı ve abonelik durumu üzerinden açık onayla askıya alma ve iptal işlemleri eklendi. Sunucu yalnızca e-postası doğrulanmış, engellenmemiş yöneticilere izin verir. İşlem ödeme kaydını silmez, iade başlatmaz ve pasif abonelik yeni eşleşmelere hak kazandırmaz.
+- Yerel gömülü PostgreSQL üzerinde sentetik testler geçti: üye ve doğrulanmamış yönetici reddi, anonim erişim reddi, tekrarlanan işlemin güvenli olması, belge referansının korunması ve eşleşmeye uygunluğun kalkması. CI aynı test dosyasını PostgreSQL 17 üzerinde çalıştırır.
+- Gerçek Neon ve canlı Render üzerinde bu değişiklik uygulanmadı; canlı yetki doğrulaması ayrıdır.
+
+## 1 Aralık 2026 — Özgün React önizlemesinin kurulum doğrulaması
+
+- Android Faz 2 yedeğinden 21 takip edilen dosyanın değişiklikleri ve 11 yeni kaynak/test dosyası `phase2/phone-recovery` dalına geri yüklendi. Birleştirme sırasında kurtarılan ticari hizmetler sayfası ve ilk hizmet formundaki yönlendirme düzeltmesi korundu.
+- Birleşik sürümde 51 frontend ve 13 Python testi geçti, Vite derlemesi tamamlandı. Mobil boyutlu Chromium'da kurtarılan ticari formdan onaylı örnek talep yerel FastAPI ve SQLite üzerinden doğrulandı. Takip numarası ekrandaki değerle eşleşti.
+- PostgreSQL 17 üzerinde destek yetkileri doğrulandı. Doğrulanmış üye kendi talebini açıp okuyabiliyor, diğer üye kaydı göremiyor ve yönetici güncellemesi tek olay kaydı oluşturuyor. Anonim erişim, eksik yönetici rolü ve doğrulanmamış e-posta senaryoları da sınandı. Test, Neon kimlik işlevlerini yerel örneklerle temsil ediyor ve özgün önizleme CI akışına eklendi.
+- Mobil boyutlu Chromium testi parola sıfırlama isteğini, bağlantıdaki belirtecin adres çubuğundan temizlenmesini, parola eşleşme kontrolünü, girişe dönüşü ve süresi dolmuş bağlantıdan yeni istek açılmasını doğruluyor. Test yerel bir kimlik servisi yanıtı kullanıyor. Gerçek Neon e-posta teslimi ve hesap akışı ayrıca doğrulanacak.
+- İlk satış ileti taslağındaki pilot hizmet bağlantısı bağımsız Atlas adresine geçirildi.
+- React'in ortak API adresi yerel geliştirmede yapılandırılabiliyor. Chromium testi ticari formu Vite üzerinden gerçek yerel FastAPI'ye gönderiyor ve aynı takip numarasının SQLite'ta tek satır olarak kaydedildiğini doğruluyor.
+
+### Özgün 13 işlevin kod envanteri
+
+| Özgün işlev | Mevcut bağımsız karşılık veya kalan iş |
+| --- | --- |
+| `industryGuide` | Kurtarma dalında `/api/industry-guide` ve React bileşeni var. Yerel testleri geçiyor. |
+| `submitServiceInquiry` | `/api/inquiries` ve ticari form var. Yerel SQLite ile tarayıcıdan doğrulandı. |
+| `submitSupportTicket` | `submit_my_support_ticket` RPC'si destek formuna bağlı. Destek erişimi PostgreSQL üzerinde sınandı. |
+| `inviteCompanyMember` | `invite_company_member` RPC uyarlaması var. PostgreSQL 17 örnek hesaplarıyla sahip daveti, e-posta eşleştirmesi, kabul ve yeniden kabul sınandı. Gerçek Neon oturumları ve tarayıcı akışı bekliyor. |
+| `decideOffer` | `decide_work_request_offer` RPC uyarlaması var. Teklif taraflarıyla uçtan uca doğrulama bekliyor. |
+| `listPublishedTenders` | React bağımsız Render API'sindeki `/api/tenders` yolunu kullanıyor. Kurtarma dalında PostgreSQL 17 ve örnek yayın görünümüyle API çıktısı, sıralama ve özel alanların dışarıda kalması sınanıyor. GitHub Actions aynı testi çalıştırıyor. |
+| `publicCaptchaConfig` | React bağımsız Render API'sindeki `/api/captcha-config` yolunu kullanıyor. `main` dalındaki yapılandırma yanıtı ve testi kurtarma dalına aktarıldı. |
+| `notifyOfferSubmission` | Özgün fonksiyon ile üretim Neon `submit_work_request_offer` tanımı salt okunur karşılaştırıldı: teklif kaydı ve işveren bildirimi aynı işlemde oluşturuluyor. Ayrı bildirim çağrısı eklenmemeli. Tekrar ve sahiplik testleri açık. |
+| `analyzeTenderDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `linkTenderTechnicalDocument` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `submitCompanyVerification` | Arayüz çağrısı var. Uyarlayıcı bu adı desteklemiyor. |
+| `tenderMatches` | Python referans kuralları ve testleri ile Neon aday RPC ve React çağrısı var. Üye/önizleme/tekilleştirilmiş uygulama içi bildirim CI testi eklendi; sonucu bekliyor. Yönetici abonelik yönetimi, firma tercih güncellemesi ve gerçek Neon tarayıcı akışı açık. |
+| `verifiedPartnerDirectory` | React ekranı bağımsız, salt okunur Neon RPC’sine bağlandı. PostgreSQL 17 testi onay, paylaşım izni, demo ve eski kayıt filtrelerini ve özel alanların dışarıda kalmasını doğruladı. Neon dağıtımında gerçek roller ve özgün sözleşme doğrulanacak. |
+
+İhale panosu, başarılı API yanıtını işlerken artık kapsam dışındaki bir değişkene başvurmuyor. Mobil tarayıcı testi örnek ilanın görüntülenmesini ve “Fırsatları incele” düğmesinin rotayı korumasını doğruluyor.
+
+İlan kartındaki “Bu iş için çözüm araştır” bağlantısı teklif formuna odaklanıyor. Mobil tarayıcı testi örnek EKAP numarasının açıklamaya yerleştiğini ve onaydan sonra SQLite kaydında korunduğunu denetliyor.
+
+Envanter, depodaki çağrı ve uygulama yollarına dayanır. Özgün ZIP ile sözleşme karşılaştırması, gerçek Neon oturumları ve kalan PostgreSQL yetki sınamaları açık.
+
+- GitHub'daki `base44-original-preview` dalının `d6c44fa` sürümüyle çalışıldı. Telefondaki `recovery/original-ui-parity` değişikliklerinin bu sürümle birleştirilmesi bekliyor.
+- Linux'ta Node.js 22.23.5 ve npm 10.9.11 ile temiz `npm install`, üretilen ilk kilit dosyasını okuyan `npm ci` ise `jiti` sürüm uyuşmazlığıyla sonuçlandı. `jiti@2.7.0` geliştirme bağımlılığı olarak açıkça sabitlenince kilitli kurulum geçti.
+- Kilitli kurulum sonrasında 27 frontend testi ve Vite derlemesi geçti. Önizleme dalının 9 Python testi yerel SQLite ile geçti. Neon Auth SDK yüzeyi test edildi. Gerçek oturum açma ve mobil tarayıcı akışları ayrıca doğrulanacak.
+- Neon Auth beta bağımlılık zincirindeki `better-call` uyumluluk uyarısı sürüyor. Telefonda görülen `Invalid Version` hatasının nedeni telefon yedeğindeki dosyalarla araştırılacak.
+- Özgün arayüzün GitHub Actions akışı kilitli kurulum, test ve derleme için güncellendi.
+- Ticari hizmetlerdeki form bağlantıları önizleme dalının hash tabanlı rotalarına uyarlandı. Mobil boyutlu Chromium'da onay sonrası örnek teknik değerlendirme talebi yerel FastAPI'ye gönderildi. SQLite'ta tek kayıt oluştu ve referans ekrandaki değerle eşleşti. İlk hizmet sayfasında form bağlantısı ve doğrudan form adresi de doğrulandı.
+
 This is an additive feature release on the standalone Render/Neon pilot. It does **not** migrate the original Base44 authentication, private business records, tenders, historical user accounts, or original jobs.
 
 Included:
@@ -16,3 +155,124 @@ Known next phase:
 - Add authenticated account creation with role-based access controls, verified company/worker identity and safe profile editing.
 - Migrate original Base44 data *privately* after field mapping, deduplication and consent/provenance review.
 - Set up a moderation dashboard, immutable audit log, and production-grade rate limiting before scaling onboarding.
+
+### Özgün ekranlar ve erişim
+
+Depoda devir notundaki 43 ekranın kaynak dosyası var. 41 ekrana rota tanımlı. Bu tablo rota erişimini gösterir. İşlev ve veri eşitliği ayrı doğrulama gerektirir.
+
+| Ekran | Rota | Erişim |
+| --- | --- | --- |
+| `Admin` | `/yonetim` | Yönetici |
+| `CommercialDesk` | `/ticari-talepler` | Yönetici |
+| `CommercialServices` | `/hizmetler` | Herkese açık |
+| `Companies` | `/firmalar` | Üye |
+| `CompanyOnboarding` | `/firma-kayit` | Üye |
+| `CompanyVerification` | `/firma-dogrulama` | Yönetici |
+| `Dashboard` | `/` | Üye |
+| `Documents` | `/belgeler` | Üye |
+| `EfficiencyPilotDesk` | `/verimlilik-pilotu` | Yönetici |
+| `FirstPaidService` | `/ilk-hizmet` | Herkese açık |
+| `FlexibleEarnings` | `/esnek-kazanc` | Herkese açık |
+| `FlexibleWorkPilotDesk` | `/esnek-gorev-pilotu` | Yönetici |
+| `ForgotPassword` | `/forgot-password` | Hesap akışı |
+| `HowItWorks` | `/nasil-calisir` | Herkese açık |
+| `IndustrialMatching` | `/eslestirme` | Yönetici |
+| `LegalReadiness` | `/lansman-hazirlik` | Yönetici |
+| `Login` | `/login` | Hesap akışı |
+| `Mfa` | — | Bağımsız kimlik akışı bekliyor |
+| `Notifications` | `/bildirimler` | Üye |
+| `OAuthConsent` | — | Bağımsız kimlik akışı bekliyor |
+| `Offers` | `/teklifler` | Üye |
+| `PrivacyNotice` | `/gizlilik` | Herkese açık |
+| `ProjectDetail` | `/projeler/:id` | Üye |
+| `ProjectLifecycle` | `/proje-merkezi` | Yönetici |
+| `ProjectSolutions` | `/cozumler` | Herkese açık |
+| `Projects` | `/projeler` | Üye |
+| `Register` | `/register` | Hesap akışı |
+| `Reports` | `/raporlar` | Yönetici |
+| `ResetPassword` | `/reset-password` | Hesap akışı |
+| `SecureServiceInquiry` | `/guvenli-talep` | Üye |
+| `SecurityCenter` | `/guvenlik-merkezi` | Yönetici |
+| `SupportDesk` | `/destek-merkezi` | Yönetici |
+| `SupportHub` | `/destek` | Herkese açık |
+| `TeamPool` | `/ekip-havuzu` | Üye |
+| `TenderAlerts` | `/ihale-bildirimleri` | Üye |
+| `TenderAnalysisEngine` | `/ihale-analizi` | Yönetici |
+| `TenderBoard` | `/ihaleler` | Herkese açık |
+| `TenderModeration` | `/ihale-yayinlari` | Yönetici |
+| `VerifiedNetwork` | `/dogrulanmis-ag` | Üye |
+| `WhatsAppSetup` | `/whatsapp-kurulum` | Yönetici |
+| `WorkRequests` | `/is-talepleri` | Üye |
+| `WorkerProtectionDesk` | `/calisan-koruma` | Yönetici |
+| `WorkerRights` | `/calisan-haklari` | Herkese açık |
+
+MFA ve OAuth onayı kaynakları eski hizmet sözleşmelerini çağırıyor. Neon kimlik akışına uyarlanana kadar bu ekranların rotaları kapalı.
+
+### Özgün veri modellerinin bağımsız bağlantıları
+
+Bu tablo arayüzdeki doğrudan `base44.entities` çağrılarına ve bağımsız adaptörün izin verdiği işlemlere dayanır. Alan, ilişki, sahiplik ve geçmiş kayıtların doğrulanması özgün şema ve hedef veritabanı karşılaştırması gerektirir.
+
+| Model | Doğrudan arayüz işlemleri | Bağımsız bağlantı |
+| --- | --- | --- |
+| `AssistantUsage` | — | Doğrudan arayüz çağrısı bulunmadı. Özgün sözleşme ve bağımsız karşılık doğrulanacak. |
+| `B2BProspect` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Certificate` | create, filter | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Company` | aggregate, count, create, filter, list, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `CompanyDocument` | create, delete, filter, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `CompanyMember` | filter | Neon üyelik RPC’leri. PostgreSQL davet, kabul ve sahip erişimi testi var. |
+| `EfficiencyPilot` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `FlexibleWorkPilot` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `IntegrationSetting` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `LaunchComplianceTask` | list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Notification` | create, filter, update, updateMany | Sahipli okuma ve okundu işareti için RPC var. Tekil ve toplu güncellemede başka kullanıcı, demo ve eski kayıt ayrımı PostgreSQL testini geçti. Genel bildirim oluşturma açık. |
+| `Offer` | aggregate, count, create, filter, list | Sahipli kayıt erişimi ve teklif RPC’leri. Gerçek karşı tarafla akış doğrulanacak. |
+| `OpportunityTask` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `PilotQualification` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Project` | aggregate, count, create, filter, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `ProjectOpportunity` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `Region` | create, list | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `RevenuePilotQuote` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `SecurityAuditEvent` | — | Doğrudan arayüz çağrısı bulunmadı. Özgün sözleşme ve bağımsız karşılık doğrulanacak. |
+| `ServiceInquiry` | create, list, update | Halka açık ticari talep ayrı FastAPI tablosuna yazıyor. Özgün yönetim işlemleri açık. |
+| `SupportTicket` | list, update | Destek gönderimi ve yönetici RPC’leri. Yerel yetki testi var. |
+| `Team` | filter | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `TenderAlertDelivery` | — | Doğrudan arayüz çağrısı bulunmadı. Özgün sözleşme ve bağımsız karşılık doğrulanacak. |
+| `TenderAlertSubscription` | create, list | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderAnalysis` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderTechnicalClause` | filter | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderWorkItem` | count, filter, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `TenderWorkPackage` | count, create, filter, get, update, updateMany | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `WorkRequest` | count, create, filter | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `WorkerProfile` | count, create, filter, update | Sahipli JSONB kayıt oluşturma/güncelleme yolu var. Model eşitliği açık. |
+| `WorkerProtectionReview` | create, list, update | Genel okuma adaptörü var. Bu model için yönetim/yazma akışı doğrulanmadı. |
+| `User` | — | Neon Auth oturum ve hesap istemcisi. Özgün hesap eşleştirmesi açık. |
+
+### 1 Aralık 2026 — İhale eşleştirme kural motoru
+
+- Özgün tenderMatches kaynağı ve Company, TenderAlertSubscription, ProjectOpportunity şemaları salt okunur incelendi.
+- Saf kural motoru 11 yerel test ve 24 alt test ile doğrulandı. Bilinmeyen doğrulama durumları ve demo işaretleri kapalı davranır. Eksik şehir eşleşme puanı oluşturmaz.
+- Bu commit yeni bir HTTP/RPC ucu açmaz ve üretim verisine yazmaz. Sunucu tarafından doğrulanmış veri erişimi, bildirim tekilleştirme, yönetici ve üye akışı ile tarayıcı testleri tamamlanmadan işlev tam sayılmaz.
+- Faz 2 kapanmadı. Gerçek Neon Auth, kaynak/hedef şema eşitliği, kalan işlevler ve release/rollback kabulü açık.
+
+### Teklif ve bildirim aday migrasyonu
+
+- Mevcut üretim Neon teklif RPC tanımları salt okunur alındı ve aday dalda sürüm kontrolüne eklendi. Bireysel/ekip teklifinde yetkisiz firma kimliği reddedilir; tekrar kısa listeye alma bildirim ve olay çoğaltmaz; yasaklı teklif sahibi karar bildirimine uygun sayılmaz. İşçi koruma koşulları tamamlanmadan kabul engeli korunur.
+- Sentetik PostgreSQL senaryoları: doğrulanmamış hesap, kendi işine teklif, başkasının firmasını kullanma, tekrar teklif, yetkisiz karar, kabul engeli, kısa liste tekrarı, ret ve doğru bildirim alıcısı. Aday commit 81063fa üzerinde GitHub Actions PostgreSQL, frontend ve backend işleri başarılı (46737027486 ve 46737027059). Üretime SQL uygulanmadı.
+
+### İhale eşleştirme aday RPC
+
+- Yetkili üye yalnız kendi doğrulanmış ve aboneliği geçerli firmalarının eşleşmelerini alabilir; yönetici önizlemesi salt okunur. İlanlar yayımlanmış görünümden, doğrulanmış durumdan ve geçerli tarihten süzülür; özel alanlar taşınmaz.
+- Onaylı yönetici gönderimi yalnız uygulama içidir. Teslim anahtarı benzersiz indeksi ve tek işlemde bildirim kaydı tekrar gönderimini engellemek için tasarlandı. CI PostgreSQL sentetik veri testi ekli; üretime uygulanmadı.
+- Kalan: aboneliklerin yönetici RPC ile kaydı/sona ermesi, firma sahiplerinin tercih yönetimi, rol ve gerçek tarayıcı akışı. Bu commit tam modül kabulü değildir.
+
+### 2 Aralık 2026 — Abonelik yönetimi aday adımı
+
+- 7e0b36d için üç CI çalışması başarılı: 46737917604, 46737917580, 46737900682. İhale eşleştirme PostgreSQL testi geçti.
+- Yönetici abonelik listeleme ve belgeli ödeme beyanıyla aktivasyon RPC'si eklendi; özgün ekran doğrudan genel CRUD yerine bu RPC'yi çağırıyor. Firma satır kilidi tekrar aktivasyonu engeller; tarih, rol ve ödeme beyanı sunucuda kontrol edilir. Gerçek tahsilat veya ödeme entegrasyonu yapılmaz.
+- Sentetik PostgreSQL testleri ve 230591c için üç CI çalışması başarılı (46749749707, 46749749680, 46749736243). Firma tercihleri, iptal/askıya alma, gerçek Neon Auth ve tarayıcı kabulü açık. Üretime uygulanmadı.
+
+### 2 Aralık 2026 — Firma ihale bildirim tercihleri
+
+- Özgün Company şemasındaki tender_alert_opt_in ve tender_alert_interest_sectors alanları bağımsız, firma sahibiyle sınırlı RPC ve ihale bildirimleri ekranından düzenlenebilir hale getirildi. Yalnız tercih alanları değişir; ödeme, rol ve firma doğrulaması değişmez. Tercihini kapatan firma eşleşmeden çıkar.
+- Anonim, doğrulanmamış, diğer sahip, demo, geçersiz veri, tekrar eden sektör, izinli alanlar ve vazgeçme senaryoları PostgreSQL CI testine eklendi. Aday commit CI sonucu bekleniyor.
+- Aboneliği askıya alma/iptal, özel belge yönetimi, firma doğrulaması, ihale analiz fonksiyonları, gerçek Neon Auth ve 43 ekranın tam kabulü açık. Üretime uygulanmadı.

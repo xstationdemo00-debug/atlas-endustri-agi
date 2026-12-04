@@ -1,12 +1,14 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { HashRouter as Router, Route, Routes, Navigate, Link, useLocation } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes, Navigate, Link, matchPath, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import PublicAtlasNav from '@/components/PublicAtlasNav';
+import { authPagePath } from '@/lib/authReturnTo';
 import { ADMIN_ONLY_PATHS } from '@/lib/nav';
 import AppShell from '@/components/AppShell';
 import Login from '@/pages/Login';
@@ -53,13 +55,25 @@ import CompanyOnboarding from '@/pages/CompanyOnboarding';
 import CompanyVerification from '@/pages/CompanyVerification';
 // Add page imports here
 
+const publicPages = {
+  '/ilk-hizmet': FirstPaidService,
+  '/gizlilik': PrivacyNotice,
+  '/cozumler': ProjectSolutions,
+  '/destek': SupportHub,
+  '/nasil-calisir': HowItWorks,
+  '/ihaleler': TenderBoard,
+  '/calisan-haklari': WorkerRights,
+  '/esnek-kazanc': FlexibleEarnings,
+};
+
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin, user } = useAuth();
   const location = useLocation();
+  const loginPath = authPagePath('/login', location.pathname + location.search);
   // Public B2B service page is accessible before registration or sign-in.
   if (location.pathname === '/hizmetler') return (
     <div className="atlas-marketing-verification">
-      <style>{`#teklif form {display:none!important;}`}</style>
+      <PublicAtlasNav />
       <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-3 border-b border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-950 shadow-sm">
         <span className="font-semibold">Pilot tedarikçi araştırması: ilk temas için üyelik gerekmez.</span>
         <Link to="/ilk-hizmet#dogrudan-talep" className="rounded-md bg-slate-950 px-3 py-2 font-bold text-white">Üyelik olmadan ön talep gönder</Link>
@@ -72,19 +86,19 @@ const AuthenticatedApp = () => {
       <CommercialServices />
     </div>
   );
-  if (location.pathname === '/ilk-hizmet') return <FirstPaidService />;
-  if (location.pathname === '/gizlilik') return <PrivacyNotice />;
-  if (location.pathname === '/cozumler') return <ProjectSolutions />;
-  if (location.pathname === '/destek') return <SupportHub />;
-  if (location.pathname === '/nasil-calisir') return <HowItWorks />;
-  if (location.pathname === '/ihaleler') return <TenderBoard />;
-  if (location.pathname === '/calisan-haklari') return <WorkerRights />;
-  if (location.pathname === '/esnek-kazanc') return <FlexibleEarnings />;
+  const PublicPage = publicPages[location.pathname];
+  if (PublicPage) return <><PublicAtlasNav /><PublicPage /></>;
+
+  // Keep the auth form mounted while it verifies a newly established session.
+  if (matchPath('/login', location.pathname)) return <Login />;
+  if (matchPath('/register', location.pathname)) return <Register />;
+  if (matchPath('/forgot-password', location.pathname)) return <ForgotPassword />;
+  if (matchPath('/reset-password', location.pathname)) return <ResetPassword />;
 
   // UX gate only: backend auth + entity RLS must independently enforce permissions.
   if (ADMIN_ONLY_PATHS.includes(location.pathname) &&
     !isLoadingPublicSettings && !isLoadingAuth && user?.role !== 'admin') {
-    return <Navigate to={user ? '/' : '/login'} replace />;
+    return <Navigate to={user ? '/' : loginPath} replace />;
   }
 
   // Show loading spinner while checking app public settings or auth
@@ -116,11 +130,10 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate
+        to={loginPath}
+        replace
+      />} />}>
         <Route element={<AppShell />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/projeler" element={<Projects />} />

@@ -31,7 +31,7 @@ export default function FirstPaidService(){
      <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-300">Tedarikçi, fason atölye ve teknik kapsam ihtiyacını somut araştırma raporuna dönüştürmek için ön talep alıyoruz. Bu bir ön araştırma hizmetidir; doğrulanmış kapasite, fiyat, ortaklık veya satın alma sonucu garanti edilmez.</p>
      <p className="mt-3 max-w-3xl text-xs leading-6 text-amber-100">Atlas'ın çıkış noktası nitelikli insan emeğidir. Kaynakçı, imalatçı, borucu ve montaj ekiplerinin bilgi, beceri ve deneyimini görünür kılan; adil ve şeffaf sanayi iş birliklerini geliştiren bir ağ kurmayı hedefliyoruz. Bu hedef, mevcut pilot ön araştırma hizmetinden ayrı olarak aşamalı biçimde geliştirilecektir.</p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
-      <a href="#dogrudan-talep" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950">Ücretsiz ön talep gönder <ArrowRight size={17}/></a>
+      <Link to="#dogrudan-talep" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950">Ücretsiz ön talep gönder <ArrowRight size={17}/></Link>
       {!user?.email&&<Link to="/login?returnTo=%2Fguvenli-talep" className="rounded-xl border border-white/40 px-4 py-3 text-xs font-bold">Hesabım var, giriş yap</Link>}
      </div>
      <p className="mt-3 text-xs text-slate-400">Üyelik olmadan e-postayla ilk temasa geçebilirsiniz; kayıtlı kullanıcılar güvenli formu da kullanabilir.</p>
@@ -97,9 +97,9 @@ export default function FirstPaidService(){
       Bunlar bugün sağlandığı iddia edilen iş, ortaklık, garanti, çalışan yerleştirme veya kapasite değildir.
       Atlas henüz pilot girişimdir. İlgi duyan sanayi firmaları ilk çalışma alanının ve işbirliği koşullarının şekillenmesine görüşleriyle katkıda bulunabilir.
      </p>
-     <a href="#dogrudan-talep" className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-amber-800 underline">
+     <Link to="#dogrudan-talep" className="mt-4 inline-flex items-center gap-2 text-sm font-extrabold text-amber-800 underline">
       İlk pilot ihtiyacınızı paylaşın <ArrowRight size={15}/>
-     </a>
+     </Link>
     </div>
    </section>
    <PublicEmailInquiry />
@@ -109,7 +109,7 @@ export default function FirstPaidService(){
       <h2 className="mt-2 text-xl font-black">İhtiyacınızı tarif edin; kapsamı birlikte netleştirelim.</h2>
       <p className="mt-3 max-w-xl text-xs leading-6 text-slate-300">Teknik çizim, kimlik, banka bilgisi veya ticari sırları ilk talep formuna eklemeyin. Gizli dokümanların paylaşımı uygun sözleşme ve güvenli belge süreci sonrasındadır.</p>
      </div>
-     <a href="#dogrudan-talep" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950">Üyelik olmadan ön talep gönder <ArrowRight size={16}/></a>
+     <Link to="#dogrudan-talep" className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-slate-950">Üyelik olmadan ön talep gönder <ArrowRight size={16}/></Link>
     </div>
    </section>
   </main>
