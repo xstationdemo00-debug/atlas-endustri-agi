@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Yönetici firma doğrulama kuyruğunun arayüz bağlantısı
+
+- 06d67b5 için dört Actions çalışması başarılı: 46959055286, 46959055264, 46959040363, 46959040424. 46959055286 içindeki support-access ve build-original işleri başarılı; önceki PostgreSQL düzeltmesi doğrulandı.
+- Özgün firma doğrulama rotası, genel Company/CompanyDocument sorguları ve doğrulanmamış yazma paneli yerine yalnız sunucu yetkili `admin_company_verification_queue` RPC'sine bağlandı. Mevcut sayfa yerleşimi korundu; açık başvuru özeti ve belge kayıt durumları gösterilir. Dosya içeriği, onay, doğrulama, yayınlama veya depolama erişimi açılmadı.
+- Yanıt sözleşmesi izinli alanlara indirgenir; hatalı/boş yanıt ayrılır; eksik veya geri çekilmiş belge hazır sayılmaz. Oturum değişiminde eski kuyruk bileşeni kaldırılır. Başarısız sorgu boş başarı olarak gösterilmez.
+- Saf normalizasyon ve RPC yönlendirmesi için bu çalıştırmada dokuz sentetik JavaScript kontrolü başarılı. CI için dört Node test senaryosu eklendi; yeni adayın Node testleri, React derlemesi ve tarayıcı kabulü henüz doğrulanmadı. Gerçek Neon Auth, özel belge depolaması, inceleme/onay, mobil uçtan uca kabul açık. Üretime uygulanmadı.
+
 ## 2 Aralık 2026 — Faz 2 CI tetikleyicisi
 
 - 89d81d8 genel push CI (46955567112) başarılı; özgün UI/PostgreSQL akışı bu SHA için listelenmedi. Geliştirme dalı özgün önizleme workflow push filtresine eklendi; mevcut PR ve diğer dal filtreleri korundu. Test adımları ve izinler değişmedi. Yeni adayın PostgreSQL sonucu bekleniyor; üretim değişmedi.
