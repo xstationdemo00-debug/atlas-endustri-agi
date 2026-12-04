@@ -78,3 +78,4 @@ END $$;
 RESET ROLE;
 
 \ir company_verification_intake.sql
+\ir company_document_quarantine.sql

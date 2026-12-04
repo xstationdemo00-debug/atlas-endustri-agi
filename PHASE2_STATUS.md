@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Firma belgesi özel ikili karantinası
+
+- 7008c8b için dört Actions çalışması başarılı: 47272941601, 47272941641, 47272934168, 47272934148; özgün React derleme ve PostgreSQL işleri başarılı.
+- Yeni aday migrasyonu, doğrulanmış ve engellenmemiş firma sahibinin kendi demo/eski olmayan firmasına sınırlı PDF/PNG/JPEG/WEBP ikili dosya saklama RPC'si ve özel RLS tablosu ekler. Dosya başına 10 MiB, hesap başına 21 kayıt ve 40 MiB aday sınırı; eşzamanlı hesap kotası kilidi, tekrar tekilleştirme ve sessiz değiştirme yasağı. Dosya adı, URL, içerik ve depolama bilgisi yanıtta dönmez; içerik özel tabloda kalır.
+- Dosya imza kontrolü yalnız ön filtredir. Karantinadaki dosya doğrulanmış kanıt değildir ve başvuru/şirket onayı, SGK/İSG, yayın ya da belge görüntüleme yetkisi vermez. Tarayıcı bağlantısı açılmadı. Zararlı içerik taraması, denetimli geri çekme/değiştirme, indirme, global depolama/istek sınırları, saklama/silme politikası ve gerçek Neon Auth kabulü açık; üretimde etkinleştirilmemelidir.
+- Mevcut PostgreSQL 17 CI zincirine anonim/doğrudan erişim, sahiplik, engelli/doğrulanmamış üye, demo/eski kayıt, biçim/boyut, tekrar, dört imza türü, kayıt kotası ve kanıt/onay ayrımı sentetik testleri eklendi. Bu ortamda PostgreSQL çalıştırıcısı bulunmadığı için yeni adayın SQL testleri henüz yürütülmedi; CI sonucu bekleniyor. Üretime uygulanmadı.
+
 ## 4 Aralık 2026 — Yönetici firma doğrulama kuyruğunun arayüz bağlantısı
 
 - 06d67b5 için dört Actions çalışması başarılı: 46959055286, 46959055264, 46959040363, 46959040424. 46959055286 içindeki support-access ve build-original işleri başarılı; önceki PostgreSQL düzeltmesi doğrulandı.
