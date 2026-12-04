@@ -113,3 +113,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 
 - Teknik TXT / tam poz eşleştirmesi yerel önizlemeye eklendi. Kaynak satırı, tekrar ve eksikler görünür; kalıcı özel dosya ve sunucu bağlantısı halen açık.
 - Özel yönetici ihale taslağı kayıt RPC'si eklendi; kaynak doğrulaması ve kullanıcı ekranı bağlantısı bekliyor. Üretime uygulanmadı.
+- Özel ihale taslakları için ayrı salt okunur yönetici paneli ve doğrulamalı istemci eklendi; yeni CI ve gerçek Neon kabulü bekliyor.

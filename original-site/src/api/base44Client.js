@@ -1,3 +1,4 @@
+import {normalizeDraftList,normalizeDraftDetail,draftDetailArgs} from '@/lib/privateTenderDrafts';
 /**
  * Base44 compatibility adapter for the independent Atlas migration.
  *
@@ -39,6 +40,7 @@ async function requestResource(method, resource, query='', body) {
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/my_company_verification_status', 'rpc/submit_company_verification', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
+       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
@@ -227,6 +229,8 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='listPrivateTenderDrafts')return {data:normalizeDraftList(await requestResource('POST','rpc/admin_list_my_tender_analysis_drafts','',{p_limit:50}))};
+    if(name==='getPrivateTenderDraft')return {data:normalizeDraftDetail(await requestResource('POST','rpc/admin_get_my_tender_analysis_draft','',draftDetailArgs(args.id)),args.id)};
     if(name==='submitCompanyVerification') {
       const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       if(typeof args?.company_id!=='string'||!uuid.test(args.company_id))throw new Error('Geçersiz firma kimliği.');

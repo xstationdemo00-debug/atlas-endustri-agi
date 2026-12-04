@@ -1,3 +1,4 @@
+import PrivateTenderDrafts from '@/components/tender/PrivateTenderDrafts';
 import { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
@@ -386,6 +387,7 @@ export default function TenderAnalysisEngine() {
       )}
 
       <TenderCsvPreview key={user.id} />
+      <PrivateTenderDrafts key={'private-'+user.id} />
 
       <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
         <AnalysisList analyses={analyses} selectedId={selectedId} onSelect={setSelectedId} loading={loading} />

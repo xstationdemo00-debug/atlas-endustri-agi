@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Özel ihale taslağı salt okunur arayüzü
+
+- 914eab7 için dört CI başarılı: 47276007892, 47276007924, 47276013517, 47276013437.
+- Özgün yönetici rotasına ayrı özel taslak listesi ve detay paneli bağlandı. Sunucu yanıtı alan kapsamı, kimlik, miktar, sıra ve bekleyen kontrol durumu açısından doğrulanır; eski paket/onay işlemlerine aktarılmaz. Oturum anahtarı değişince panel yeniden kurulur, eski asenkron cevaplar yok sayılır.
+- Üç sentetik Node testi mevcut CI zincirine eklendi; bu çalışmada yerel Node yürütülmedi, yeni aday CI bekliyor. Taslak oluşturma ekranı, kaynak belge ve teknik tarif kalıcılığı, gerçek Neon Auth ve mobil kabul açık. Canlı sistemler değiştirilmedi.
+
 ## 4 Aralık 2026 — Özel ihale taslaklarını güvenli okuma
 
 - a35bfe4 için dört Actions çalışması başarılı: 47275792949, 47275792862, 47275786217, 47275786252.
