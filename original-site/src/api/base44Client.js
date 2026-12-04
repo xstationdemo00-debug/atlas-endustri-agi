@@ -38,7 +38,7 @@ async function requestResource(method, resource, query='', body) {
        'rpc/verified_partner_directory','rpc/tender_matches','rpc/admin_tender_subscriptions','rpc/admin_set_tender_subscription_status','rpc/my_tender_preferences',
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
-       'rpc/my_company_verification_status', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine',
+       'rpc/my_company_verification_status', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
@@ -227,6 +227,18 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='myCompanyDocumentQuarantine'||name==='withdrawCompanyDocumentQuarantine') {
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if(typeof args.company_id!=='string'||!uuid.test(args.company_id))throw new Error('Geçersiz firma kimliği.');
+      const body={p_company_id:args.company_id};
+      const withdrawal=name==='withdrawCompanyDocumentQuarantine';
+      if(withdrawal){
+        if(typeof args.upload_id!=='string'||!uuid.test(args.upload_id))throw new Error('Geçersiz belge kimliği.');
+        body.p_upload_id=args.upload_id;
+      }
+      const data=await requestResource('POST',withdrawal?'rpc/withdraw_company_document_quarantine':'rpc/my_company_document_quarantine','',body);
+      return {data};
+    }
     if(name==='adminCompanyDocumentQuarantine') {
       const data=await requestResource('POST','rpc/admin_company_document_quarantine','',{p_limit:50});
       return {data};

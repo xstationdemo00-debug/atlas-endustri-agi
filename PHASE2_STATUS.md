@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Firma sahibinin özel belge durum ekranı
+
+- b11be18 için dört Actions çalışması başarılı: 47273748711, 47273748644, 47273741350, 47273741474. Ayrı, bağlantısız statik Faz 2 test sitesi aynı SHA ile Render'da live; üretim API/Auth/Neon bağlantıları kapalıdır.
+- Firma kayıt sihirbazının belge adımı, eski desteklenmeyen Base44 yükleme/bağlantı düğmeleri yerine sahiplik korumalı karantina listesini ve açık onaylı geri çekme RPC'sini kullanır. Hatalı veya başka firmaya ait cevap reddedilir, yalnız gerekli meta veri gösterilir, eski makbuzla değiştirme yapılamaz. Karantina kaydı belge onayı veya tamamlanmış başvuru sayılmaz.
+- On sentetik JavaScript kontrolü başarılı; dört Node test senaryosu eklendi. Aday CI, gerçek oturum/mobil tarayıcı kabulü, zararlı içerik taraması, yükleme/indirme ve kanıt aktarımı açık. Özet adımındaki eski belge/başvuru akışı ayrıca uyarlanmalıdır. Üretim veya canlı test sitesi bu commit ile değiştirilmedi.
+
 ## 4 Aralık 2026 — Yönetici özel belge karantina kuyruğu
 
 - 84c56da için dört Actions çalışması başarılı: 47273463478, 47273463550, 47273458048, 47273458110; PostgreSQL geri çekme ve sahiplik testleri ile React derlemesi başarılı.

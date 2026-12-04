@@ -6,7 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
 import CompanyIdentityFields from '@/components/company/CompanyIdentityFields';
 import CompanyCapabilityFields from '@/components/company/CompanyCapabilityFields';
-import CompanyDocumentsPanel from '@/components/company/CompanyDocumentsPanel';
+import OwnerQuarantinePanel from '@/components/company/OwnerQuarantinePanel';
 import { getMyCompany } from '@/lib/tenant';
 import { VERIFICATION_COPY, verificationProgress } from '@/lib/companyVerification';
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Send } from 'lucide-react';
@@ -210,7 +210,7 @@ export default function CompanyOnboarding() {
             <p className="text-sm text-muted-foreground">
               Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Her belge yönetici tarafından tek tek kontrol edilir.
             </p>
-            <CompanyDocumentsPanel company={company} documents={documents} onChanged={() => loadDocs(company.id)} />
+            {company?.id ? <OwnerQuarantinePanel key={user.id+':'+company.id} companyId={company.id} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>
         )}
         {step === 3 && (
