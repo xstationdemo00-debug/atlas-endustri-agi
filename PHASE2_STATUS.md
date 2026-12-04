@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Yönetici özel belge karantina kuyruğu
+
+- 84c56da için dört Actions çalışması başarılı: 47273463478, 47273463550, 47273458048, 47273458110; PostgreSQL geri çekme ve sahiplik testleri ile React derlemesi başarılı.
+- Yalnız doğrulanmış, engellenmemiş ve sunucu tarafından yönetici olarak tanınan oturum, karantina iş yükünün sınırlandırılmış özetini okuyabilir. Demo/eski, başka yükleyici, engellenmiş/doğrulanmamış sahip ve kanıta aktarılmış kayıtlar dışarıda kalır. Dosya içeriği, iletişim ve yükleyici kimliği dönmez. Firma doğrulama ekranına ayrı salt okunur panel ve hata/boş durumları eklendi.
+- Dokuz sentetik JavaScript kontrolü bu çalıştırmada başarılı; üç Node testi ve PostgreSQL yetki, alan kapsamı, sıralama, limit ve değişmezlik senaryoları mevcut CI zincirine eklendi. Yeni adayın CI sonucu henüz doğrulanmadı. Zararlı içerik taraması, denetimli indirme/inceleme, kanıt aktarımı, dosya yükleme ekranı, global kota ve gerçek Neon kabulü açık. Üretime uygulanmadı.
+
 ## 4 Aralık 2026 — Özel belge karantina durumunu listeleme ve geri çekme
 
 - 77e7386 için dört Actions çalışması başarılı: 47273259029, 47273259027, 47273250968, 47273251134. PostgreSQL karantina testleri ve özgün arayüz derleme akışı başarılı.

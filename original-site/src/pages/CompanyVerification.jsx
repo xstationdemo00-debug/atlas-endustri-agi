@@ -5,6 +5,7 @@ import { loadVerificationQueue } from '@/lib/verificationQueue';
 import PageHeader from '@/components/PageHeader';
 import EmptyState from '@/components/EmptyState';
 import { ShieldAlert } from 'lucide-react';
+import AdminQuarantinePanel from '@/components/company/AdminQuarantinePanel';
 
 const documentLabels = { vergi_levhasi: 'Vergi levhası', ticaret_sicil: 'Ticaret sicili', imza_sirkuleri: 'İmza sirküleri' };
 const stateLabels = { ready: 'Kayıt hazır (onay değil)', rejected: 'Reddedilmiş', withdrawn: 'Geri çekilmiş', missing: 'Kayıt bulunamadı' };
@@ -38,6 +39,7 @@ function AdminVerificationQueue() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
       <PageHeader title="Firma doğrulama masası" description="Yetkili başvuru kuyruğu ve zorunlu belge kayıt durumları." />
+      <AdminQuarantinePanel />
       <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
         Bu ekran yalnız başvuru özetini gösterir. Özel dosya görüntüleme, belge onayı ve firma doğrulama işlemleri henüz etkin değildir.
       </p>
