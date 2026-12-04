@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Özel belge karantina durumunu listeleme ve geri çekme
+
+- 77e7386 için dört Actions çalışması başarılı: 47273259029, 47273259027, 47273250968, 47273251134. PostgreSQL karantina testleri ve özgün arayüz derleme akışı başarılı.
+- Doğrulanmış, engellenmemiş firma sahibi yalnız kendi karantina yüklemelerinin sınırlı meta verisini okuyabilir. İçerik, bağlantı ve diğer yükleyicinin kaydı dönmez. Belge kanıtı veya firma onayı oluşmaz.
+- Belirli yükleme kimliği ile geri çekme, mevcut yükleme kilit sırasını korur; içerik özel tablodan silinir, içeriksiz özel işlem makbuzu tutulur. Eski makbuz yeni yüklemeyi silemez; tekrar güvenlidir. Kanıt kaydına bağlanmış dosya reddedilir. Gelecekteki güvenilir tarama/kanıt aktarımı aynı kilitleri kullanmalıdır.
+- PostgreSQL CI zincirine anonim/doğrudan erişim, engelli ve başka kullanıcı, demo/eski, farklı firma/yükleyici, sınırlı yanıt, boş liste, kanıt koruma, fiziksel satır silme ve eski makbuz/yeniden yükleme sentetik testleri eklendi. Bu adayın test sonucu henüz doğrulanmadı. Tarayıcı bağlantısı, zararlı içerik taraması, denetimli indirme, global kota/istek sınırı, makbuz ve yedeklerin saklama/silme politikası ve gerçek Neon kabulü açık. Üretime uygulanmadı.
+
 ## 4 Aralık 2026 — Firma belgesi özel ikili karantinası
 
 - 7008c8b için dört Actions çalışması başarılı: 47272941601, 47272941641, 47272934168, 47272934148; özgün React derleme ve PostgreSQL işleri başarılı.
