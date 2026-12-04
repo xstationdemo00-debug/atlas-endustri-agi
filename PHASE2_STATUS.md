@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Firma doğrulama başvurusu bağımsız RPC bağlantısı
+
+- cc38930 için dört Actions çalışması başarılı: 47274854036, 47274854093, 47274844131, 47274844190.
+- Özgün `submitCompanyVerification` çağrısı, sahiplik ve sunucu belge kanıtı kontrolü yapan `submit_company_verification` RPC'sine bağlandı. Özet adımı eski CompanyDocument listesinden değil yalnız açık başvuru makbuzu RPC'sinden beslenir. Firma kayıt güncellemesinde sunucunun döndürdüğü güncel kayıt kullanılır. Eksik/geri çekilmiş kanıt onay sayılmaz; hata, boş liste ve gerçek makbuz ayrılır. Başvuru kaydı yayın veya doğrulanmış firma statüsü değildir.
+- 13 sentetik JavaScript kontrolü başarılı; beş Node test senaryosu CI'ya eklendi. Yeni aday CI sonucu henüz doğrulanmadı. Zararlı içerik taraması, gerçek özel dosya aktarımı ve inceleme, gerçek Neon Auth, mobil uçtan uca kabul ve diğer işlevler açık. Üretim veya canlı test sitesi değiştirilmedi.
+
 ## 4 Aralık 2026 — Firma sahibinin özel belge durum ekranı
 
 - b11be18 için dört Actions çalışması başarılı: 47273748711, 47273748644, 47273741350, 47273741474. Ayrı, bağlantısız statik Faz 2 test sitesi aynı SHA ile Render'da live; üretim API/Auth/Neon bağlantıları kapalıdır.
