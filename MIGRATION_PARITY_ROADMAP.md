@@ -104,3 +104,9 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 4. Veri aktarımı öncesi model bazında kaynak/hedef sayısını, kaynak kimliği eşleşmesini, demo ayrımını ve sahipsiz kayıtların üyelere kapalı kaldığını kaydet. Gözden geçirilen SQL listesi ve veri farklarıyla birlikte test dalı sonuçlarını PR’a ekle.
 5. Üretim geçişinden önce çalışan deploy'ların kimliklerini ve Neon geri dönüş noktasını kaydet. Şema değişikliklerinin eski uygulama sürümüyle birlikte çalışabildiğini test et. Yetki veya kayıt kaybı görülürse trafiği önceki doğrulanmış API ve React deploy’larına döndür. Şema geri alma, bir üretim geri yüklemesinin yeni müşteri işlemlerine etkisi değerlendirildikten sonra ayrıca uygulanır.
 6. Geri dönüş provasını test ortamında yap. Önceki sürümle sayfaları ve sağlık kontrolünü aç, yeni sürümde yazılan sentetik talebin kaydını koruduğunu doğrula ve tekrar aday sürüme dön. Gerçek üretim geçişi ve geri dönüş provası henüz doğrulanmadı.
+
+## 4 Aralık 2026 — Güncel işlev durumu
+- `submitCompanyVerification`: sahiplik korumalı başvuru RPC ve özgün özet ekranı bağlı; özel dosya aktarımı ve gerçek Neon kabulü açık.
+- `analyzeTenderDocument`: yönetici rotasında sınırlı yerel CSV ön analizi eklendi; kalıcı sunucu işlevi değildir.
+- `linkTenderTechnicalDocument`: güvenli özel dosya ve sunucu eşleştirmesi henüz açık.
+- Ayrı Faz 2 statik test sitesi b11be18 ile live, üretim bağlantıları kapalı. Bitiş kriterleri değişmedi.

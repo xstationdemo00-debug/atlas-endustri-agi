@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — İhale cetveli deterministik CSV ön analizi
+
+- 44b8585 için dört Actions çalışması başarılı: 47275067216, 47275067194, 47275057972, 47275058062.
+- Özgün yönetici ihale analiz rotasına yerel UTF-8 CSV önizlemesi eklendi. Açık sütun sözleşmesi, noktalı virgül/ondalık virgül ve virgül/nokta, tırnaklı alan, BOM/CRLF, poz tekrarları ve miktar sınırları doğrulanır. Geçersiz dosya kısmi başarılı sayılmaz. 1 MB/200 kalem sınırı vardır. Mevcut desteklenmeyen yükleme kartı korunmuş kaynak dosyası olarak depoda durur, bu rotada yerel önizleme gösterilir.
+- 14 sentetik JavaScript kontrolü başarılı; dört Node test senaryosu eklendi. Yeni aday CI sonucu açık. Bu yalnız yerel ön analizdir: dosya aktarımı, kalıcı analiz, `analyzeTenderDocument` ve `linkTenderTechnicalDocument` sunucu eşitliği, paketler ve teknik onay tamamlanmadı. Üretim veya canlı test sitesi değiştirilmedi.
+
 ## 4 Aralık 2026 — Firma doğrulama başvurusu bağımsız RPC bağlantısı
 
 - cc38930 için dört Actions çalışması başarılı: 47274854036, 47274854093, 47274844131, 47274844190.
