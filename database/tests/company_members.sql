@@ -81,3 +81,4 @@ RESET ROLE;
 \ir company_document_quarantine.sql
 \ir company_document_withdrawal.sql
 \ir company_document_admin_queue.sql
+\ir tender_analysis_drafts.sql

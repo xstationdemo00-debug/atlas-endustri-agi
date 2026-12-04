@@ -112,3 +112,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Ayrı Faz 2 statik test sitesi b11be18 ile live, üretim bağlantıları kapalı. Bitiş kriterleri değişmedi.
 
 - Teknik TXT / tam poz eşleştirmesi yerel önizlemeye eklendi. Kaynak satırı, tekrar ve eksikler görünür; kalıcı özel dosya ve sunucu bağlantısı halen açık.
+- Özel yönetici ihale taslağı kayıt RPC'si eklendi; kaynak doğrulaması ve kullanıcı ekranı bağlantısı bekliyor. Üretime uygulanmadı.

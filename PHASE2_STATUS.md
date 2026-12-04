@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Özel ihale analiz taslağı sunucu altyapısı
+
+- ea5c3f0 için dört Actions çalışması başarılı: 47275540989, 47275541016, 47275533995, 47275533990.
+- Yeni özel RLS taslak tablosu ve doğrulanmış, engellenmemiş yöneticiye özel `admin_create_tender_analysis_draft` RPC'si eklendi. Yapılandırılmış cetvel kalemleri sunucuda tekrar doğrulanır; poz tekrarı, geçersiz miktar, ek onay/fiyat alanları reddedilir. Tüm kalemler sunucuda kontrol bekler. Global 500, yönetici başına 50 taslak sınırı ve kilit altında istek tekilleştirme vardır; farklı içerikle aynı istek reddedilir. Genel ihale kaydı, yayın, paket ve eşleştirme oluşturmaz.
+- PostgreSQL sentetik yetki, alan kapsamı, miktar sınırı, tekrar ve çapraz hesap senaryoları mevcut CI zincirine eklendi. Bu ortamda SQL çalıştırılmadı; yeni adayın CI sonucu henüz doğrulanmadı. Kaynak dosya kanıtı, taslağı okuma ve düzenleme, tarayıcı bağlantısı, teknik şartname kaydı, silme/saklama politikası, gerçek Neon kabulü ve özgün iki fonksiyonun tam eşitliği açık. Üretim veya canlı test sitesi değiştirilmedi.
+
 ## 4 Aralık 2026 — Teknik şartname yerel poz eşleştirmesi
 
 - 4454cf1 için dört Actions çalışması başarılı: 47275302891, 47275302890, 47275295288, 47275295261.
