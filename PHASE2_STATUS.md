@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 4 Aralık 2026 — Özel ihale taslaklarını güvenli okuma
+
+- a35bfe4 için dört Actions çalışması başarılı: 47275792949, 47275792862, 47275786217, 47275786252.
+- Doğrulanmış, engellenmemiş yönetici yalnız kendi özel taslaklarının sınırlandırılmış listesini ve detayını okuyabilir. Başka yöneticinin taslağı, istek anahtarı ve oluşturan kimliği dönmez. İş kalemleri izinli alanlara indirgenir ve yalnız kontrol bekleyen taslak olarak gösterilir; herhangi bir onay veya yayın durumu değişmez.
+- PostgreSQL sentetik testleri anonim/doğrudan erişim, üye, engelli/doğrulanmamış yönetici, çapraz yönetici erişimi, sıralama, limit, alan kapsamı ve değişmezliği kapsar. Yeni SQL yerelde yürütülmedi; aday CI bekliyor. Arayüz bağlantısı, gerçek Neon kabulü, kaynak belgenin özel depolanması ve doğrulanması, teknik tarif kaydı, düzenleme/silme ve özgün iki fonksiyonun tam eşitliği açık. Canlı sistemler değiştirilmedi.
+
 ## 4 Aralık 2026 — Özel ihale analiz taslağı sunucu altyapısı
 
 - ea5c3f0 için dört Actions çalışması başarılı: 47275540989, 47275541016, 47275533995, 47275533990.
