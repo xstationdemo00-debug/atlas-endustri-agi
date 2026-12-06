@@ -129,3 +129,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Özel notlar CI başarılı; kişisel not silme, firma karantina yükleme UI ve 25 aday migration sırası envanteri eklendi. Aday CI, tarama/kanıt, kişisel dosya, saklama ve gerçek Neon kabulü açık.
 - Toplu belge işlemleri CI başarılı; oturum/JWT kimliği, eski oturum yanıtı ve hesap önbelleği izolasyonu eklendi. Aday CI, gerçek Neon SDK/JWT ve tam kabul açık.
 - Oturum izolasyonu CI başarılı. Aktarılmış kamu araştırma kayıtlarına yönelik yönetici yayın/geri çekme RPC/UI eklendi; yeni fırsat oluşturma, aday CI ve gerçek kamu görünümü kabulü açık.
+- Özel yönetici proje fırsatı ve 11 kontrol maddesi atomik RPC/UI eklendi; CI, yeni fırsatların kamu görünümüne bağlanması, eski kayıt eşitliği ve gerçek kabul açık. Neon free_v3 doğrulandı, boş test projesi oluşturma aracı reddedildi; üretim değişmedi.

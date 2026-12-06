@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel proje fırsat ve kontrol listesi
+
+- 5b61ef8 için dört Actions başarılı: 47629439716, 47629439767, 47629444187, 47629444147; iki UI ve PostgreSQL işi başarılı.
+- Proje Fırsat ve Operasyon Merkezi'nin çalışmayan ProjectOpportunity/OpportunityTask yazımları yerine ayrı, RLS korumalı, sahibi doğrulanmış yöneticiye özel araştırma kaydı ve 11 atomik kontrol maddesi oluşturma, tekrar koruması, sürüm kontrolü, aşama geçişlerinin sunucu tarafında kontrolü ve UI bağlantısı eklendi. Kontroller yönetici beyanı, yayın/ihale kazanımı değildir. Yeni kayıtlar kamu görünümüne bağlanmaz; eski kayıtlar korunur.
+- 14 sentetik JavaScript kontrolü başarılı; iki Node testi ve izole PostgreSQL izin/aşama/tekrar testleri eklendi. 27 migration sırası. Aday CI açık.
+- Neon describe_project, list_branches ve Auth konfigürasyonuna salt okunur erişim başarılı. Ücretsiz free_v3 planı, yalnız production dalı doğrulandı. Ayrı boş test projesi create_project isteği Tool not found ile reddedildi. Üretimden veri kopyalanmadı; üretimde yazım/deploy yapılmadı. Gerçek Auth, tam rol/32 model/13 işlev kabulü, eski/yeni fırsat yayın bağlantısı ve geri dönüş provası açık.
+
 ## 6 Aralık 2026 — İhale yayın yönetimi aday RPC
 
 - 07740b5 için dört Actions başarılı: 47629120327, 47629120414, 47629124466, 47629124552; özgün UI ve PostgreSQL iş akışları tamamlandı.

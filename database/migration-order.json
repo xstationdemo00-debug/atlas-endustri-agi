@@ -26,6 +26,7 @@
     "20261202_tender_subscriptions.sql",
     "20261202_tender_subscription_lifecycle.sql",
     "20261202_tender_preferences.sql",
-    "20261206_tender_publication.sql"
+    "20261206_tender_publication.sql",
+    "20261206_private_opportunity.sql"
   ]
 }
