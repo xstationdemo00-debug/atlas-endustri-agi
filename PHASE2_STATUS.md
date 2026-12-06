@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel ihale kaynak aktarımı ve eşleştirme başlatma
+
+- 410aea6 için dört Actions başarılı: 47627276826, 47627276842, 47627279986, 47627280008; iki özgün UI akışında build-original ve support-access başarılı.
+- Özel yönetici taslağında açık kullanıcı işlemiyle CSV/TXT metni kayıt RPC'sine ve kayıtlı TXT eşleştirme RPC'sine bağlandı. UTF-8, byte sınırı ve makbuz kimliği/sayısı kontrol edilir; dosya adı aktarılmaz, kaynak değişimi yok, oturum kontrolü ve işlem kilidi korunur. Başarılı makbuzdan sonra yetkili okuma yeniden yapılır; hata, kaynak doğrulaması veya teknik onay sayılmaz.
+- 23 sentetik JavaScript kontrolü başarılı; üç Node testi mevcut CI zincirine eklendi. Aday CI, tarayıcı ve gerçek Neon kabulü henüz doğrulanmadı. CSV'nin bağımsız sunucu doğrulaması, silme/saklama, kaynak doğrulama ve özgün tam işlev eşitliği açık. Canlı sistemler değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel teknik sonuç yönetici arayüzü
 
 - 267e2a4 için dört Actions başarılı: 47627047475, 47627047515, 47627052297, 47627052310; iki özgün UI akışında build-original ve support-access başarılı.
