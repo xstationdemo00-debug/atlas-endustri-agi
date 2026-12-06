@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Sunucu tarafında özel teknik TXT eşleştirmesi
+
+- 71d9a55 için dört Actions başarılı: 47626556768, 47626556773, 47626561418, 47626561373; iki özgün UI akışında build-original ve support-access başarılı.
+- Aday RPC yalnız doğrulanmış, engellenmemiş taslak sahibi yöneticinin daha önce saklanan teknik TXT metnini ayrıştırır. Açık POZ/GASKI.BO başlıkları, Türkçe I dönüşümü, satır referansı, tam kod, tekrar, eksik ve eşleşmeyen poz ayrımı uygulanır. Sonuç ayrı RLS tablosunda bekleyen inceleme olarak saklanır; içeriksiz makbuz, üst taslak kilidi ve aynı sonucun tekrarında değişmezlik sağlanır.
+- Sentetik PostgreSQL testleri yetki, çapraz yönetici, kaynak yokluğu, BOM/CRLF, Türkçe I, tekrar, eksik ve eşleşmeyen kod, hatalı başlık, boş/uzun tarif, içerik sızıntısı ve onay ayrımını kapsar. Yerel PostgreSQL çalıştırıcısı mevcut değil; yeni SQL henüz yürütülmedi, CI bekliyor.
+- Kaynak CSV'nin taslakla bağımsız sunucu doğrulaması, teknik kaynak ekranı, eşleşme sonuçlarının yetkili okuma RPC'si, tam özgün işlev eşitliği, saklama/silme ve gerçek Neon kabulü açık. Bu adım belge doğrulaması, onay veya yayın değildir. Üretim ve canlı test dağıtımı değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel ihale kaynak metni karantinası
 
 - 32d9cdf için dört CI başarılı: 47626220599, 47626220643, 47626223899, 47626223910; iki özgün UI akışında build-original ve support-access başarılı.
