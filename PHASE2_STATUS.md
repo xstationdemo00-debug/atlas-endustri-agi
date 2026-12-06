@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Gerçek sayfa yeniden açma ve fixture geri yükleme
+
+- 54282d8 push 47631336215/PR 47631341400: iki role-acceptance işinde fixture-admin rol/list/create/list RPC'leri HTTP 200; çalışan sayısı native doğrulama hatası giderildi, verimlilik kaydı gerçekten oluşturuldu. Test aynı URL'ye ikinci goto sonrası yeni rol çağrısı beklerken başarısız oldu. Genel CI push/PR başarılı, support-access iki işte başarılı; PR build-original başarılı.
+- Her gezinme benzersiz belge sorgusu kullanır, yeni rol yanıtını bekler ve rol/rota kontrollerini korur. Esnek görev güncelleme ve yeniden açma ile ikinci yönetici için her iki pilot izolasyonu eklendi.
+- İzole fixture veritabanı için pg_dump/pg_restore provası eklendi. Hem asıl hem geri yüklenen veritabanında kayıt, sürüm, içeriksiz silme makbuzu, RLS/grant ve ikinci yönetici izolasyonu doğrulanır. Bu gerçek üretim geri dönüşü veya Neon Auth provası değildir.
+- Yeni CI henüz sonuçlanmadı. 32 model/13 işlev ve gerçek Auth kabulü açık. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Verimlilik formu tam sayı doğrulaması
 
 - 2db295c: genel CI push/PR (47631029262, 47631035367) başarılı; 47631029270 ve 47631035381 içindeki build-original ve support-access başarılı. Her iki role-acceptance işi aynı noktada başarısız: fixture-admin rol RPC'si ve pilot liste RPC'si HTTP 200, fakat pilot oluşturma isteği hiç gönderilmedi.

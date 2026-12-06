@@ -110,6 +110,11 @@ jobs:
           if ! kill -0 "$atlas_vite" || ! kill -0 "$atlas_bridge"; then cat "$atlas_dir/vite.log" "$atlas_dir/bridge.log"; exit 1; fi
           if ! node tests/mobileRolePersistence.browser.mjs; then cat "$atlas_dir/vite.log" "$atlas_dir/bridge.log"; exit 1; fi
           docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_fixture -f /tmp/atlas-database/tests/browser_role_verify.sql
+          # Backup/restore rehearsal confined to the synthetic disposable container.
+          docker exec "$atlas_pg" pg_dump -U postgres -Fc -d atlas_browser_fixture -f /tmp/atlas-fixture.dump
+          docker exec "$atlas_pg" createdb -U postgres atlas_browser_restored
+          docker exec "$atlas_pg" pg_restore -U postgres --exit-on-error -d atlas_browser_restored /tmp/atlas-fixture.dump
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_restored -f /tmp/atlas-database/tests/browser_role_verify.sql
   support-access:
     runs-on: ubuntu-latest
     steps:

@@ -135,3 +135,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Tarayıcı rol kabulünün ilk push testi başarısız; ayrı Vite portu, gerçek fixture rol RPC doğrulaması, Dashboard hata görünümü ve tanı eklendi. Yeni CI ve gerçek kabul açık.
 - 19b3aa9 rol kabulü Vite başlangıcında başarısız oldu; rol kabulü ayrı runner/job'a taşındı, startup tanısı eklendi. Yeni CI ve gerçek kabul açık.
 - 2db295c genel/derleme/SQL başarılı, iki rol kabulü pilot oluşturma öncesi başarısız. Pozitif tam sayı çalışan sayısı native form min/step kusuru düzeltildi; gerçek HTTP mutasyon ve geçerlilik beklentileri eklendi. Aday CI açık.
+- 54282d8 gerçek verimlilik oluşturma HTTP 200 doğrulandı; aynı URL yeniden açma test kusuru düzeltildi. Esnek görev güncelleme/izolasyon ve sentetik PostgreSQL yedek/geri yükleme provası eklendi; aday CI ve gerçek üretim kabulü açık.

@@ -1169,13 +1169,15 @@
       "state": "candidate",
       "scope": [
         "EfficiencyPilot create/read/update",
-        "FlexibleWorkPilot create/read",
+        "FlexibleWorkPilot create/read/update",
         "Certificate private note create/read/delete",
         "member admin route rejection",
-        "second admin and member isolation"
+        "second admin and member isolation",
+        "fixture PostgreSQL backup/restore and RLS verification"
       ],
       "auth": "synthetic module; real React and disposable PostgreSQL RPCs",
-      "fullAcceptance": false
+      "fullAcceptance": false,
+      "observedEvidence": "54282d8 push and PR: verified admin role, pilot list and EfficiencyPilot create HTTP 200; later navigation test failed"
     }
   },
   "release": {

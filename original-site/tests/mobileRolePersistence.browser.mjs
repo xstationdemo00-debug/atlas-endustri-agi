@@ -4,6 +4,7 @@ const origin='http://127.0.0.1:4175',bridge='http://127.0.0.1:8769';
 const browser=await chromium.launch({executablePath:process.env.ATLAS_CHROMIUM_PATH||undefined});
 const token=id=>'e30.'+Buffer.from(JSON.stringify({sub:id})).toString('base64url')+'.Zml4dHVyZQ';
 const calls=[];
+let visitSerial=0;
 async function newPage(id){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -36,7 +37,10 @@ async function newPage(id){
 async function visit(actor,path){
  const {page,id}=actor;
  const prior=calls.filter(x=>x.id===id&&x.path==='/rpc/current_member_role').length;
- await page.goto(origin+'/?fixture='+encodeURIComponent(path)+'#'+path);
+ // A new document is required even if revisiting the identical hash route.
+ const roleResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/test-data/rpc/current_member_role'&&r.request().method()==='POST');
+ await page.goto(origin+'/?fixture='+encodeURIComponent(path)+'&visit='+String(++visitSerial)+'#'+path);
+ assert.equal((await roleResponse).status(),200,'Fresh role response failed');
  try{await page.getByRole('button',{name:'Menüyü aç'}).waitFor({timeout:20000});}catch(error){console.error('Fixture route',path,'actual',new URL(page.url()).hash,'auth intercepted',actor.authSeen(),'page errors',actor.errors);throw error;}
  assert.equal(actor.authSeen(),true,'Synthetic auth module was not intercepted');
  const role=calls.filter(x=>x.id===id&&x.path==='/rpc/current_member_role');
@@ -86,6 +90,13 @@ try{
  await visit(a,'/esnek-gorev-pilotu');
  await a.page.getByRole('button',{name:'İncele / düzenle'}).click();
  assert.equal(await a.page.getByLabel('Görev adı *',{exact:true}).inputValue(),'CI flexible draft');
+ await a.page.getByLabel('Görev adı *',{exact:true}).fill('CI flexible updated');
+ await submitValid(a.page,'Taslağı güncelle','Pilot görev kaydı saklandı','/test-data/rpc/admin_private_pilot');
+ await visit(a,'/esnek-gorev-pilotu');
+ await visible(a.page,'CI flexible updated');
+ await visit(b,'/esnek-gorev-pilotu');
+ await b.page.getByText('Henüz görev taslağı yok.',{exact:false}).waitFor();
+ assert.equal(await b.page.getByText('CI flexible updated',{exact:true}).count(),0);
  await visit(b,'/verimlilik-pilotu');
  await b.page.getByText('Henüz kayıtlı senaryo yok.',{exact:false}).waitFor();
  assert.ok(calls.some(x=>x.id==='fixture-admin-b'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='list'&&x.status===200));
@@ -110,7 +121,9 @@ try{
  await visible(m.page,'Silme makbuzu doğrulandı.');await emptyNotes(m.page);
  await visit(m,'/belgeler');await emptyNotes(m.page);
  for(const x of [a,b,m,other])assert.deepEqual(x.errors,[]);
- assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='update'&&x.status===200));
+ for(const kind of ['EfficiencyPilot','FlexibleWorkPilot']){
+  assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_kind===kind&&x.body.p_action==='update'&&x.status===200),'Missing update evidence for '+kind);
+ }
  assert.ok(calls.some(x=>x.id==='fixture-admin-b'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='list'&&x.status===200));
  assert.ok(calls.some(x=>x.id==='fixture-member'&&x.path==='/rpc/delete_private_certificate_note'&&x.status===200));
  console.log('Pilot and certificate browser-to-PostgreSQL journeys passed with synthetic Auth only.');

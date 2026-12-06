@@ -2,8 +2,35 @@
 DO $$ BEGIN
  IF (SELECT count(*) FROM atlas_app.private_pilot_drafts)<>2
  OR NOT EXISTS(SELECT 1 FROM atlas_app.private_pilot_drafts WHERE owner_auth_user_id='fixture-admin' AND kind='EfficiencyPilot' AND revision=2 AND payload->>'title'='CI efficiency updated' AND payload->>'status'='draft')
- OR NOT EXISTS(SELECT 1 FROM atlas_app.private_pilot_drafts WHERE owner_auth_user_id='fixture-admin' AND kind='FlexibleWorkPilot' AND revision=1 AND payload->>'title'='CI flexible draft' AND payload->'public_visible'='false'::jsonb)
+ OR NOT EXISTS(SELECT 1 FROM atlas_app.private_pilot_drafts WHERE owner_auth_user_id='fixture-admin' AND kind='FlexibleWorkPilot' AND revision=2 AND payload->>'title'='CI flexible updated' AND payload->'public_visible'='false'::jsonb)
  OR EXISTS(SELECT 1 FROM atlas_app.private_certificate_notes)
  OR (SELECT count(*) FROM atlas_app.private_certificate_deletions WHERE owner_auth_user_id='fixture-member')<>1
  THEN RAISE EXCEPTION 'Browser mutation evidence incorrect'; END IF;
 END $$;
+
+-- Repeat these checks on both the original fixture and its restored backup.
+DO $$ BEGIN
+ IF has_table_privilege('authenticated','atlas_app.private_pilot_drafts','SELECT')
+ OR has_table_privilege('authenticated','atlas_app.private_certificate_notes','SELECT')
+ OR has_function_privilege('anonymous','atlas_app.admin_private_pilot(text,text,uuid,uuid,integer,jsonb)','EXECUTE')
+ OR has_function_privilege('anonymous','atlas_app.my_private_certificate_notes()','EXECUTE')
+ THEN RAISE EXCEPTION 'Restored grants unsafe'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='atlas_app' AND c.relname='private_pilot_drafts' AND c.relrowsecurity)
+ OR NOT EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='atlas_app' AND c.relname='private_certificate_notes' AND c.relrowsecurity)
+ THEN RAISE EXCEPTION 'Restored RLS unsafe'; END IF;
+END $$;
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('atlas_test.user_id','fixture-admin-b',true);
+DO $$ BEGIN
+ IF atlas_app.admin_private_pilot('EfficiencyPilot','list') IS DISTINCT FROM '{"ok":true,"items":[]}'::jsonb
+ OR atlas_app.admin_private_pilot('FlexibleWorkPilot','list') IS DISTINCT FROM '{"ok":true,"items":[]}'::jsonb
+ THEN RAISE EXCEPTION 'Restored isolation failed'; END IF;
+END $$;
+SELECT set_config('atlas_test.user_id','fixture-admin',true);
+DO $$ BEGIN
+ IF jsonb_array_length(atlas_app.admin_private_pilot('EfficiencyPilot','list')->'items')<>1
+ OR jsonb_array_length(atlas_app.admin_private_pilot('FlexibleWorkPilot','list')->'items')<>1
+ THEN RAISE EXCEPTION 'Restored owner records unavailable'; END IF;
+END $$;
+ROLLBACK;
