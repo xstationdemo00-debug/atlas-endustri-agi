@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel CSV karşılaştırma yönetici ekranı
+
+- b5351d5 için dört Actions başarılı: 47627664051, 47627664055, 47627669917, 47627669930; iki özgün UI akışında build-original ve support-access başarılı.
+- Kayıtlı CSV sunucu karşılaştırması açık yönetici işlemiyle özel taslak paneline bağlandı. Kaynak yok, fark var, tutarlı ve hata ayrılır. Yanıt kimliği, kalem sayıları, durum ve alan kapsamı doğrulanır; eski sonuç yenilemede ve diğer işlemlerde temizlenir. Bu işlem resmî kaynak doğrulaması, teknik onay veya yayın değildir.
+- 14 sentetik JavaScript kontrolü başarılı; iki Node testi CI zincirine eklendi. Aday CI, gerçek Neon ve tarayıcı kabulü açık. Kaynak saklama/silme, özgün 13 işlev ve 32 model/43 ekran uçtan uca eşitliği, gerçek izole Neon Auth ve geri dönüş provası açık. Canlı sistemler değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel CSV kaynak/taslak tutarlılık kontrolü
 
 - e1986ea için dört Actions başarılı: 47627483984, 47627483993, 47627488765, 47627488780; iki özgün UI akışında build-original ve support-access başarılı.

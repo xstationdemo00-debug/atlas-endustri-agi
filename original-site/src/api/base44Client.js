@@ -1,4 +1,4 @@
-import {sourceByteCount,sourceArgs,sourceReceipt,matchReceipt} from '@/lib/privateTenderSourceActions';
+import {sourceByteCount,sourceArgs,sourceReceipt,matchReceipt,csvCompareReceipt} from '@/lib/privateTenderSourceActions';
 import {normalizePrivateTechnical} from '@/lib/privateTenderTechnical';
 import {normalizeDraftList,normalizeDraftDetail,draftDetailArgs,draftCreateArgs,normalizeDraftReceipt} from '@/lib/privateTenderDrafts';
 /**
@@ -42,7 +42,7 @@ async function requestResource(method, resource, query='', body, expectedUserId)
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/my_company_verification_status', 'rpc/submit_company_verification', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
-       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft','rpc/admin_get_tender_draft_technical','rpc/admin_stage_tender_draft_source','rpc/admin_match_tender_draft_technical',
+       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft','rpc/admin_get_tender_draft_technical','rpc/admin_stage_tender_draft_source','rpc/admin_match_tender_draft_technical','rpc/admin_compare_tender_draft_csv',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
@@ -243,6 +243,13 @@ export const base44={
       const body=sourceArgs(args.id,args.kind,args.text);
       const value=await requestResource('POST','rpc/admin_stage_tender_draft_source','',body,args.userId);
       return {data:sourceReceipt(value,args.id,args.kind,sourceByteCount(args.text))};
+    }
+    if(name==='comparePrivateTenderCsv'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      if(!Number.isInteger(args.itemCount)||args.itemCount<1||args.itemCount>200)throw new Error('Geçersiz taslak kalem sayısı.');
+      const value=await requestResource('POST','rpc/admin_compare_tender_draft_csv','',{p_draft_id:p_id},args.userId);
+      return {data:csvCompareReceipt(value,args.id,args.itemCount)};
     }
     if(name==='matchPrivateTenderTechnical'){
       if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');

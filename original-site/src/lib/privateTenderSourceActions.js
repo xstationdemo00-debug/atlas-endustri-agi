@@ -21,3 +21,8 @@ export function matchReceipt(v,id,itemCount){
  if(!exact(v,keys)||v.ok!==true||!uuid(id)||v.draft_id!==id||v.state!=='pending_review'||typeof v.changed!=='boolean'||!Number.isInteger(itemCount)||itemCount<1||itemCount>200||counts.some(k=>!Number.isInteger(v[k])||v[k]<0||v[k]>200)||v.clauses_found<1||v.matched_to_items+v.missing_count!==itemCount||v.matched_to_items+v.unmatched_count+2*v.duplicate_count>v.clauses_found)throw new Error('Eşleştirme makbuzu doğrulanamadı.');
  return Object.fromEntries(keys.filter(k=>k!=='ok').map(k=>[k,v[k]]));
 }
+export function csvCompareReceipt(v,id,itemCount){
+ if(!exact(v,['ok','draft_id','state','source_count','draft_count'])||v.ok!==true||!uuid(id)||v.draft_id!==id||!Number.isInteger(itemCount)||itemCount<1||itemCount>200||v.draft_count!==itemCount||!['no_source','consistent','different'].includes(v.state))throw new Error('CSV karşılaştırma sonucu doğrulanamadı.');
+ if(v.state==='no_source'?v.source_count!==null:(!Number.isInteger(v.source_count)||v.source_count<1||v.source_count>200||(v.state==='consistent'&&v.source_count!==itemCount)))throw new Error('CSV kalem sayısı doğrulanamadı.');
+ return {state:v.state,source_count:v.source_count,draft_count:v.draft_count};
+}
