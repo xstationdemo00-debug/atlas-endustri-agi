@@ -123,3 +123,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Özel teknik sonuç UI CI başarılı. Kaynak CSV/TXT metni için açık yükleme ve kayıtlı TXT eşleştirme başlatma UI/RPC bağlantısı eklendi; aday CI, bağımsız CSV doğrulaması, saklama/silme ve gerçek Neon kabulü açık.
 - Özel kaynak yükleme ve eşleştirme UI CI başarılı. Kayıtlı CSV ile taslak kalemlerinin bağımsız sunucu karşılaştırması eklendi; yeni CI, UI, saklama/silme ve gerçek Neon kabulü açık.
 - Özel CSV karşılaştırma SQL CI başarılı; doğrulamalı yönetici UI bağlantısı eklendi. Aday CI, kaynak silme/saklama ve tam kabul açık.
+- Özel CSV karşılaştırma UI CI başarılı. Özel taslak ve kaynaklarının açık onaylı atomik silme RPC/UI ve içeriksiz tekrar makbuzu eklendi; aday CI, saklama süresi, yedek politikası, diğer belge türleri ve gerçek Neon kabulü açık.

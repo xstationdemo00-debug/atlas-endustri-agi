@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel taslak ve kaynak silme
+
+- eac95bc için dört Actions başarılı: 47627918148, 47627918151, 47627921764, 47627921679; iki özgün UI akışında build-original ve support-access başarılı.
+- Yalnız doğrulanmış, engellenmemiş taslak sahibi yönetici açık silme onayıyla özel taslak, kaynak metinleri ve teknik sonuçlarını tek işlemde kaldırabilir. İçeriksiz işlem makbuzu yeniden denemede aynı sonucu verir; silinen oluşturma isteği yeniden kullanılamaz. Doğrudan tablo izinleri kapalı. UI açık SİL onayı ve makbuz doğrulamasıyla bağlandı.
+- 10 sentetik JavaScript kontrolü başarılı; iki Node testi ve PostgreSQL yetki, atomik silme, tekrar ve çapraz hesap testleri eklendi. Aday CI henüz yürütülmedi. Saklama süresi, yedeklerden fiziksel silme, diğer belge türleri ve gerçek Neon kabulü açık. Neon proje listeleme bağlantısı INVALID_ARGUMENT/Tool not found döndürdü; üretimde işlem yapılmadı.
+
 ## 6 Aralık 2026 — Özel CSV karşılaştırma yönetici ekranı
 
 - b5351d5 için dört Actions başarılı: 47627664051, 47627664055, 47627669917, 47627669930; iki özgün UI akışında build-original ve support-access başarılı.

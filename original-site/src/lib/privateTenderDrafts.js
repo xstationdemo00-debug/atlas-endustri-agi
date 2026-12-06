@@ -39,3 +39,7 @@ export function normalizeDraftReceipt(v,count){
  if(!exact(v,['ok','id','state','item_count','changed'])||v.ok!==true||typeof v.id!=='string'||!uuid.test(v.id)||v.state!=='draft'||!Number.isInteger(count)||count<1||count>200||v.item_count!==count||typeof v.changed!=='boolean')throw new Error('Özel taslak makbuzu doğrulanamadı.');
  return {id:v.id,state:v.state,item_count:v.item_count,changed:v.changed};
 }
+export function normalizeDraftDeletion(v,id){
+ if(typeof id!=='string'||!uuid.test(id)||!exact(v,['ok','draft_id','state','removed_sources','removed_technical','changed'])||v.ok!==true||v.draft_id!==id||v.state!=='deleted'||!Number.isInteger(v.removed_sources)||v.removed_sources<0||v.removed_sources>2||typeof v.removed_technical!=='boolean'||typeof v.changed!=='boolean')throw new Error('Silme makbuzu doğrulanamadı.');
+ return {draft_id:id,state:v.state,removed_sources:v.removed_sources,removed_technical:v.removed_technical,changed:v.changed};
+}
