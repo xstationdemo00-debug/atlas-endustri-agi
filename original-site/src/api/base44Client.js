@@ -1,4 +1,4 @@
-import {normalizeDraftList,normalizeDraftDetail,draftDetailArgs} from '@/lib/privateTenderDrafts';
+import {normalizeDraftList,normalizeDraftDetail,draftDetailArgs,draftCreateArgs,normalizeDraftReceipt} from '@/lib/privateTenderDrafts';
 /**
  * Base44 compatibility adapter for the independent Atlas migration.
  *
@@ -32,7 +32,7 @@ async function credentials() {
   return { token, userId: user.id };
 }
 
-async function requestResource(method, resource, query='', body) {
+async function requestResource(method, resource, query='', body, expectedUserId) {
   if (!['entity_records','published_work_requests','incoming_offers',
        'rpc/submit_work_request_offer','rpc/decide_work_request_offer',
        'rpc/current_member_role','rpc/admin_review_queue','rpc/admin_moderate_record',
@@ -40,11 +40,12 @@ async function requestResource(method, resource, query='', body) {
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/my_company_verification_status', 'rpc/submit_company_verification', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
-       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft',
+       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
-  const {token} = await credentials();
+  const {token,userId} = await credentials();
+  if(expectedUserId!==undefined && userId!==expectedUserId) throw new Error('Oturum değişti; işlemi yeniden başlatın.');
   const headers = {
     Authorization: `Bearer ${token}`,
     'Accept-Profile': 'atlas_app',
@@ -229,6 +230,12 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='createPrivateTenderDraft'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const body=draftCreateArgs(args.requestId,args.title,args.rows);
+      const value=await requestResource('POST','rpc/admin_create_tender_analysis_draft','',body,args.userId);
+      return {data:normalizeDraftReceipt(value,body.p_items.length)};
+    }
     if(name==='listPrivateTenderDrafts')return {data:normalizeDraftList(await requestResource('POST','rpc/admin_list_my_tender_analysis_drafts','',{p_limit:50}))};
     if(name==='getPrivateTenderDraft')return {data:normalizeDraftDetail(await requestResource('POST','rpc/admin_get_my_tender_analysis_draft','',draftDetailArgs(args.id)),args.id)};
     if(name==='submitCompanyVerification') {

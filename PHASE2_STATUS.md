@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel ihale taslağı oluşturma arayüzü
+
+- b6d46b11 için dört Actions çalışması başarılı: 47345082964, 47345083092, 47345096469, 47345096473. Özgün UI akışlarında build-original ve support-access başarılı.
+- CSV önizlemesinden açık kullanıcı işlemiyle yalnız başlık ve dört izinli kalem alanı özel taslak RPC'sine aktarılır. Sunucu makbuzu doğrulanır; aynı içerikle hata sonrası yeniden denemede istek kimliği korunur. Oturum kimliği istemci çağrısında kontrol edilir; gerçek yetki sunucudadır. Kaynak dosya, teknik tarif, onay, fiyat, paket ve yayın aktarılmaz.
+- 18 sentetik JavaScript kontrolü başarılı; üç Node test senaryosu mevcut CI zincirine eklendi. Yerel git DNS erişimi yok; aday React derlemesi, Node CI, tarayıcı ve gerçek Neon kabulü henüz doğrulanmadı. Kaynak belge ve teknik tarif kalıcılığı, saklama/silme ve özgün fonksiyon eşitliği açık. Canlı sistemler değiştirilmedi.
+
 ## 4 Aralık 2026 — Özel ihale taslağı salt okunur arayüzü
 
 - 914eab7 için dört CI başarılı: 47276007892, 47276007924, 47276013517, 47276013437.

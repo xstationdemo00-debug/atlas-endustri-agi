@@ -23,3 +23,19 @@ export function normalizeDraftDetail(v,id){
  return {...row,items};
 }
 export function draftDetailArgs(id){if(typeof id!=='string'||!uuid.test(id))fail();return {p_id:id};}
+
+export function draftCreateArgs(requestId,title,rows){
+ const bad=()=>{throw new Error('Özel taslak girdisi geçersiz.');};
+ if(typeof requestId!=='string'||!uuid.test(requestId)||typeof title!=='string'||/[\x00-\x1f\x7f-\x9f]/.test(title)||!title.trim()||title.trim().length>180||!Array.isArray(rows)||rows.length<1||rows.length>200)bad();
+ const seen=new Set();
+ const items=rows.map((x,i)=>{
+  if(!exact(x,['position_no','code','description','unit','quantity','review_status'])||x.position_no!==i+1||x.review_status!=='pending'||typeof x.code!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,59}$/.test(x.code)||typeof x.description!=='string'||!x.description.trim()||x.description.length>1000||/[\x00-\x08\x0b-\x1f\x7f-\x9f]/.test(x.description)||typeof x.unit!=='string'||!x.unit.trim()||x.unit.length>12||/[\x00-\x1f\x7f-\x9f]/.test(x.unit)||typeof x.quantity!=='number'||!Number.isFinite(x.quantity)||x.quantity<=0||x.quantity>=1e9||Number(x.quantity.toFixed(6))!==x.quantity)bad();
+  const key=x.code.toUpperCase();if(seen.has(key))bad();seen.add(key);
+  return {code:x.code,description:x.description.trim(),unit:x.unit.trim(),quantity:x.quantity};
+ });
+ return {p_request_id:requestId,p_title:title.trim(),p_items:items};
+}
+export function normalizeDraftReceipt(v,count){
+ if(!exact(v,['ok','id','state','item_count','changed'])||v.ok!==true||typeof v.id!=='string'||!uuid.test(v.id)||v.state!=='draft'||!Number.isInteger(count)||count<1||count>200||v.item_count!==count||typeof v.changed!=='boolean')throw new Error('Özel taslak makbuzu doğrulanamadı.');
+ return {id:v.id,state:v.state,item_count:v.item_count,changed:v.changed};
+}

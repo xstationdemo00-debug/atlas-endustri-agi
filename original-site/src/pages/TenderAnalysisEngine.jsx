@@ -386,7 +386,7 @@ export default function TenderAnalysisEngine() {
         </p>
       )}
 
-      <TenderCsvPreview key={user.id} />
+      <TenderCsvPreview key={user.id} userId={user.id} />
       <PrivateTenderDrafts key={'private-'+user.id} />
 
       <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
