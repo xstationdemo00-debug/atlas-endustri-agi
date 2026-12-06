@@ -1,3 +1,4 @@
+import {legalReadinessRows} from '@/lib/legalReadiness';
 import {pilotArgs,pilotList,pilotReceipt} from '@/lib/privatePilot';
 import {privateOpportunityList,opportunityArgs,opportunityReceipt} from '@/lib/privateOpportunity';
 import {publicationList,publicationArgs,publicationReceipt} from '@/lib/tenderPublication';
@@ -234,6 +235,12 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='legalReadinessPreview'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      const role=await requestResource('POST','rpc/current_member_role','',{},args.userId);
+      if(role?.role!=='admin')throw Error('Yönetici yetkisi gerekli.');
+      return {data:legalReadinessRows(await ownedRecords('LaunchComplianceTask',args.userId))};
+    }
     if(name==='privatePilot'){
       if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
       const body=pilotArgs(args);

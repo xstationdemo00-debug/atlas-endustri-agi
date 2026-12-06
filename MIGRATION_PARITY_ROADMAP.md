@@ -139,3 +139,5 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - 33178af dört CI başarılı; iki pilot ve belge notu için mobil PostgreSQL rol kabulü ve fixture geri yükleme kanıtlandı. Proje fırsatı 9 aşama/11 madde kabulü ve geri yükleme kontrolü eklendi; aday CI ve gerçek Neon kabulü açık.
 - b0a199e proje kabulü kaynak doğrulaması seçimi adımında başarısız; açık kontrol adları ve eşzamanlı seçim/RPC tanısı eklendi. Tam kabul yok.
 - 6f97172 kaynak/teklif mutasyonları HTTP 200; asenkron kontrollü kutu kabulü gerçek sunucu yanıtı ve yeniden açılış durumuna bağlandı. Aday CI açık.
+
+- Yasal hazırlık salt okunur, oturum bağlı önizleme adayı; yazma ve belge doğrulama açık.

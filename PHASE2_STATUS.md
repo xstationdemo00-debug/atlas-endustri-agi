@@ -1,5 +1,10 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Yasal hazırlık salt okunur güvenlik adımı
+
+- 74825e7 dört CI başarılı (47633399897, 47633399882, 47633405045, 47633404990); dokuz aşamalı proje ve sentetik geri yükleme geçti.
+- LaunchComplianceTask önizlemesi oturum kimliğine bağlandı, yönetici rolü sunucu yanıtından kontrol edilir, eski oturum yanıtları atılır. Desteklenmeyen yazma kontrolleri kaldırıldı; bildirilen tamamlanma kritik incelemeyi kaldırmaz. Güvensiz bağlantılar reddedilir. Sentetik birim testleri eklendi; yeni CI bekleniyor. Gerçek yönetici yazma/kanıt doğrulaması ve Neon kabulü açık.
+
 ## 6 Aralık 2026 — Kalıcı proje onay kutuları
 
 - 6f97172: genel CI push/PR 47632544522/47632551099 başarılı; iki özgün işte build-original ve support-access başarılı. 47632544548/47632551139 role-acceptance başarısız. Kaynak doğrulaması ve teklif kararı HTTP 200 ile kaydedildi. İlk asenkron kontrollü onay kutusunda Playwright check() sunucu kaydı tamamlanmadan durum değişikliği bekledi; yapışkan önizleme uyarısı da ilk tıklamayı engelledi.
