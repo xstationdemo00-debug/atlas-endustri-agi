@@ -15,3 +15,4 @@ export function noteReceipt(v){
  if(!exact(v,['ok','id','status','changed'])||v.ok!==true||!uuid(v.id)||v.status!=='pending'||typeof v.changed!=='boolean')throw new Error('Belge notu makbuzu doğrulanamadı.');
  return {id:v.id,status:v.status,changed:v.changed};
 }
+export function noteDeleteReceipt(v,id){if(!uuid(id)||!exact(v,['ok','id','state','changed'])||v.ok!==true||v.id!==id||v.state!=='deleted'||typeof v.changed!=='boolean')throw Error('Silme makbuzu doğrulanamadı.');return {id,state:v.state,changed:v.changed};}

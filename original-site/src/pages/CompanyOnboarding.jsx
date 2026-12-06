@@ -181,7 +181,7 @@ export default function CompanyOnboarding() {
             <p className="text-sm text-muted-foreground">
               Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Her belge yönetici tarafından tek tek kontrol edilir.
             </p>
-            {company?.id ? <OwnerQuarantinePanel key={user.id+':'+company.id} companyId={company.id} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
+            {company?.id ? <OwnerQuarantinePanel key={user.id+':'+company.id} companyId={company.id} userId={user.id} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>
         )}
         {step === 3 && (

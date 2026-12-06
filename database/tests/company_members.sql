@@ -89,3 +89,4 @@ RESET ROLE;
 \ir tender_draft_csv_compare.sql
 \ir tender_draft_delete.sql
 \ir private_certificate_notes.sql
+\ir private_certificate_delete.sql

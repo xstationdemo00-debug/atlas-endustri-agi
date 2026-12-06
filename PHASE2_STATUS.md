@@ -1,5 +1,13 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Toplu belge işlemleri ve migration sırası
+
+- f1ddcf4 için dört Actions başarılı: 47628704194, 47628704183, 47628707695, 47628707685; özgün UI ve PostgreSQL iş akışları tamamlandı.
+- Belgeler & İSG özel notları için sahiplik korumalı, açık onaylı silme ve eski istek tekrarını engelleyen içeriksiz makbuz RPC/UI eklendi.
+- Firma kayıt panelinde mevcut karantina RPC'sine açık yetki onaylı PDF/PNG/JPEG/WEBP yükleme, boyut ve imza ön filtresi, base64 aktarımı, oturum ve makbuz kontrolü bağlandı. Dosya adı aktarılmaz. Yükleme tarama, kanıt, doğrulama veya erişim onayı değildir. Tarama/kanıta aktarma ve gerçek kullanıcı kabulü halen açık.
+- 25 aday migration için bağımlılık sırası envanteri ve statik CI testi eklendi; bu bir bağımsız boş veritabanı bootstrap'ı değildir. Temel şema ve gerçek Auth ön koşulları hâlâ gerekli.
+- 14 sentetik JavaScript kontrolü başarılı; üç Node testi, migration envanter testi ve PostgreSQL silme testleri eklendi. Aday CI henüz yürütülmedi. Sağlık belgeleri, kişisel dosya ve işveren paylaşımı kapalı; saklama/yedek politikası, gerçek Neon Auth, 32 model/13 işlev ve tam kabul açık. Üretim veya canlı test dağıtımı değiştirilmedi.
+
 ## 6 Aralık 2026 — Belgeler ve İSG bağımsız özel not altyapısı
 
 - c54a04c için dört Actions başarılı: 47628339593, 47628339616, 47628344391, 47628344384; iki özgün UI ve PostgreSQL akışı başarılı, 41 etkin rotanın anonim mobil kontrolü geçti.
