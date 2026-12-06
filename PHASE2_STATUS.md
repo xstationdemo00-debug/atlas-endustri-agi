@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel teknik eşleşme salt okunur RPC
+
+- 1065ae6 için dört Actions başarılı: 47626815982, 47626815969, 47626820985, 47626821010; iki özgün UI akışında build-original ve support-access başarılı.
+- Yalnız doğrulanmış, engellenmemiş taslak sahibi yönetici kaynak türü/byte sayısını ve kayıtlı teknik eşleşme sonucunu okuyabilir. Kaynak yok, kaynak var ama eşleştirme yapılmadı ve inceleme bekleyen sonuç ayrıdır. Tam kaynak metni, eşleşmeyen tarif metni ve iç alanlar dönmez; sadece eşleşmiş tarif ve satır referansı okunur. Onay/yayın veya yazma yok.
+- Sentetik PostgreSQL testleri doğrudan erişim, rol, sahiplik, boş durum, kaynak metadata, eşleşme alan kapsamı, iç alan sızıntısı ve salt okunur davranış için mevcut CI zincirine eklendi. Bu ortamda SQL çalıştırılmadı; yeni adayın CI sonucu bekliyor.
+- UI bağlantısı, kaynak yükleme, CSV sunucu doğrulaması, saklama/silme ve gerçek Neon kabulü açık. Canlı sistemler değiştirilmedi.
+
 ## 6 Aralık 2026 — Sunucu tarafında özel teknik TXT eşleştirmesi
 
 - 71d9a55 için dört Actions başarılı: 47626556768, 47626556773, 47626561418, 47626561373; iki özgün UI akışında build-original ve support-access başarılı.

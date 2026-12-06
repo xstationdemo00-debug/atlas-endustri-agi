@@ -118,3 +118,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 ## 6 Aralık 2026 — Özel taslak kaynak metni
 - CSV önizlemesinden özel taslak oluşturma UI/RPC bağlantısı için dört CI başarılı. Kaynak CSV/TXT metni için sahiplik korumalı, içeriksiz makbuzlu aday karantina RPC'si eklendi; yeni PostgreSQL CI, kaynak doğrulaması, eşleştirme, silme ve gerçek Neon kabulü açık. Üretime uygulanmadı.
 - Özel kaynak metni CI başarılı; kayıtlı teknik TXT için deterministik özel sunucu eşleştirme ve bekleyen inceleme kaydı aday SQL olarak eklendi. Yeni CI, kaynak CSV karşılaştırması, okuma/UI, saklama/silme ve gerçek Neon kabulü açık.
+- Özel teknik eşleştirme CI başarılı; sahiplik korumalı, sınırlı sonuç okuma RPC'si eklendi. Yeni CI, arayüz ve gerçek kabul açık.
