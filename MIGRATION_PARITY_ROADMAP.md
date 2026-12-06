@@ -114,3 +114,6 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Teknik TXT / tam poz eşleştirmesi yerel önizlemeye eklendi. Kaynak satırı, tekrar ve eksikler görünür; kalıcı özel dosya ve sunucu bağlantısı halen açık.
 - Özel yönetici ihale taslağı kayıt RPC'si eklendi; kaynak doğrulaması ve kullanıcı ekranı bağlantısı bekliyor. Üretime uygulanmadı.
 - Özel ihale taslakları için ayrı salt okunur yönetici paneli ve doğrulamalı istemci eklendi; yeni CI ve gerçek Neon kabulü bekliyor.
+
+## 6 Aralık 2026 — Özel taslak kaynak metni
+- CSV önizlemesinden özel taslak oluşturma UI/RPC bağlantısı için dört CI başarılı. Kaynak CSV/TXT metni için sahiplik korumalı, içeriksiz makbuzlu aday karantina RPC'si eklendi; yeni PostgreSQL CI, kaynak doğrulaması, eşleştirme, silme ve gerçek Neon kabulü açık. Üretime uygulanmadı.

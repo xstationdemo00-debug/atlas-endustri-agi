@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel ihale kaynak metni karantinası
+
+- 32d9cdf için dört CI başarılı: 47626220599, 47626220643, 47626223899, 47626223910; iki özgün UI akışında build-original ve support-access başarılı.
+- Aday SQL, yalnız doğrulanmış ve engellenmemiş yöneticiye kendi özel taslağına bir CSV ve bir TXT kaynak metni ekleme olanağı sağlar. Her tür 1 MB UTF-8 metinle sınırlıdır; üst taslak kilidi altında aynı metin tekrarında kayıt değişmez, farklı içerikle sessiz değiştirme reddedilir. Doğrudan tablo izinleri kapalı, makbuz içeriksizdir. Taslak başına en fazla iki kayıt ve önceki 500 taslak kotası toplam hacmi sınırlar.
+- Kaynak metni doğrulanmış belge, kalem eşitliği, teknik onay veya yayın değildir. Arayüz, içerik okuma, güvenilir kaynak doğrulaması, sunucu ayrıştırma/eşleştirme ve silme/saklama politikası açık; üretimde etkinleştirilmedi.
+- Mevcut PostgreSQL CI zincirine sentetik rol, sahiplik, doğrudan erişim, tür, byte kotası, kontrol karakteri, tekrar, çapraz yönetici ve onay ayrımı senaryoları eklendi. Bu ortamda PostgreSQL yürütücüsü bulunmadığından yeni SQL testi çalıştırılmadı; aday CI ve gerçek Neon kabulü bekliyor. Üretim veya canlı test sitesi değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel ihale taslağı oluşturma arayüzü
 
 - b6d46b11 için dört Actions çalışması başarılı: 47345082964, 47345083092, 47345096469, 47345096473. Özgün UI akışlarında build-original ve support-access başarılı.

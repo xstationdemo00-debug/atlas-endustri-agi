@@ -83,3 +83,4 @@ RESET ROLE;
 \ir company_document_admin_queue.sql
 \ir tender_analysis_drafts.sql
 \ir tender_analysis_draft_read.sql
+\ir tender_draft_sources.sql
