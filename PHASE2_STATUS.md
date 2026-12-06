@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Proje kabulü kontrol adı ve yanıt tanısı
+
+- b0a199e genel CI push/PR 47631927705/47631933566 başarılı. Orijinal UI iş akışları 47631927626/47631933557 başarısız; push build-original ve support-access başarılı. Genişletilmiş role-acceptance, proje oluşturma ve erken/diğer yönetici/üye reddinden sonra kaynak doğrulaması seçimi sırasında yanıt zaman aşımı verdi (test satır 136). Bekleyen promise asıl seçim hatasını gizleyebilir; kesin kök neden kanıtlanmadı.
+- Kaynak doğrulaması, teklif kararı ve çözüm modeli için açık erişilebilir kontrol adları eklendi. Aşama metni için test kimliği, seçim ve RPC bekleme işlemlerinin Promise.all ile birlikte ele alınması, başarılı kayıt sonrası yenileme ve gerçek liste yanıtı kontrolü eklendi. Test şartları gevşetilmedi.
+- Aday CI açık. Faz 2 tam kabul ilanı yok: gerçek Neon, özgün model/işlev eşitliği ve kalan kabul koşulları sağlanmadı. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Rol kabulü ve yedek geri yükleme başarılı; proje yaşam döngüsü genişletmesi
 
 - 33178af için dört Actions başarılı: 47631559461, 47631559517, 47631565507, 47631565497. Push/PR build-original, support-access ve role-acceptance ayrı ayrı başarılı. Gerçek React + geçici PostgreSQL üzerinde iki pilot oluşturma/güncelleme/yeniden açma, iki yönetici/iki üye izolasyonu, belge notu oluşturma/silme, üye yönetici rota reddi, pg_dump/pg_restore ve geri yükleme sonrası RLS/grant/izolasyon kanıtlandı. Kimlik sentetiktir, gerçek Neon değildir.

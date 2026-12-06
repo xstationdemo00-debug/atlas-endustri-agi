@@ -65,16 +65,18 @@ async function submitValid(page,buttonName,notice,expectedPath){
 }
 async function opportunityMutation(page,action,perform){
  const url='/test-data/rpc/admin_private_opportunity';
- const response=page.waitForResponse(r=>new URL(r.url()).pathname===url&&r.request().method()==='POST'&&r.request().postDataJSON()?.p_action===action);
- const refreshed=page.waitForResponse(r=>new URL(r.url()).pathname===url&&r.request().method()==='POST'&&r.request().postDataJSON()?.p_action==='list');
- await perform();
- const receipt=await response;
+ const prior=calls.filter(x=>x.path==='/rpc/admin_private_opportunity'&&x.id==='fixture-admin'&&x.body?.p_action==='list').length;
+ const [receipt]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname===url&&r.request().method()==='POST'&&r.request().postDataJSON()?.p_action===action),
+  Promise.resolve().then(perform)
+ ]);
  assert.equal(receipt.status(),200,'Opportunity '+action+' rejected');
  const result=await receipt.json();
  assert.equal(result.ok,true);
- assert.equal((await refreshed).status(),200,'Opportunity refresh failed');
- await page.getByText('Yükleniyor...',{exact:true}).waitFor({state:'hidden'});
- await page.getByRole('button',{name:'Sonraki aşama'}).waitFor();
+ await page.waitForFunction(()=>!document.body.textContent.includes('Yükleniyor...')&&!!document.querySelector('[data-testid="current-opportunity-stage"]')&&Array.from(document.querySelectorAll('select[aria-label="Kaynak doğrulaması"]')).some(x=>!x.disabled));
+ const lists=calls.filter(x=>x.path==='/rpc/admin_private_opportunity'&&x.id==='fixture-admin'&&x.body?.p_action==='list');
+ assert.ok(lists.length>prior,'Opportunity refresh missing after '+action);
+ assert.equal(lists.at(-1).status,200,'Opportunity refresh failed');
  return result;
 }
 async function directOpportunity(id,data,status){
@@ -133,7 +135,7 @@ try{
  await directOpportunity(a.id,{p_action:'advance',p_id:created.id,p_revision:created.revision,p_data:{}},409);
  await directOpportunity(b.id,{p_action:'update',p_id:created.id,p_revision:created.revision,p_data:{verification_status:'source_checked'}},403);
  await directOpportunity(m.id,{p_action:'list'},403);
- await opportunityMutation(a.page,'update',()=>a.page.getByLabel('Kaynak doğrulaması',{exact:true}).selectOption('source_checked'));
+ await opportunityMutation(a.page,'update',()=>a.page.getByRole('combobox',{name:'Kaynak doğrulaması',exact:true}).selectOption('source_checked'));
  await a.page.getByRole('button',{name:'Sonraki aşama'}).click();
  await a.page.getByRole('alert').filter({hasText:'Mevcut aşamada tamamlanmamış 1 kontrol maddesi var.'}).waitFor();
  await directOpportunity(a.id,{p_action:'update',p_id:created.id,p_revision:created.revision,p_data:{bid_decision:'pursue'}},409);
@@ -148,13 +150,13 @@ try{
   ['Teslim ve kabul',['Teslim tutanağını ve kabulü doğrula'],'Kapanış'],
   ['Kapanış',['Hakediş, garanti ve tahsilat kapanışı'],null]
  ];
- await opportunityMutation(a.page,'update',()=>a.page.getByLabel('İhale/teklif kararı',{exact:true}).selectOption('pursue'));
+ await opportunityMutation(a.page,'update',()=>a.page.getByRole('combobox',{name:'İhale/teklif kararı',exact:true}).selectOption('pursue'));
  for(const label of ['İhale/ticari yeterlik','Şirket/temsil yetkisi','Karşı taraf doğrulaması','Yazılı sözleşme','Hukuki inceleme','İSG/kalite planı','Teslim ve kabul belgesi']){
   await opportunityMutation(a.page,'update',()=>a.page.getByRole('checkbox',{name:label,exact:true}).check());
  }
  let completed=0;
  for(const [stage,tasks,next] of groups){
-  await a.page.getByLabel('Mevcut proje aşaması',{exact:true}).filter({hasText:stage}).waitFor();
+  await a.page.getByTestId('current-opportunity-stage').filter({hasText:stage}).waitFor();
   for(const name of tasks){
    await opportunityMutation(a.page,'task',()=>a.page.getByRole('combobox',{name,exact:true}).selectOption('done'));
    await visible(a.page,String(++completed)+'/11 tamamlandı');
@@ -165,7 +167,7 @@ try{
  assert.equal(await a.page.getByRole('button',{name:'Sonraki aşama'}).isDisabled(),true);
  await visit(a,'/proje-merkezi');
  await visible(a.page,'11/11 tamamlandı');
- await a.page.getByLabel('Mevcut proje aşaması',{exact:true}).filter({hasText:'Kapanış'}).waitFor();
+ await a.page.getByTestId('current-opportunity-stage').filter({hasText:'Kapanış'}).waitFor();
  await visit(b,'/proje-merkezi');
  await b.page.getByText('Yükleniyor...',{exact:true}).waitFor({state:'hidden'});
  await visible(b.page,'Fırsat kaydı seçin');
