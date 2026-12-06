@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel teknik sonuç yönetici arayüzü
+
+- 267e2a4 için dört Actions başarılı: 47627047475, 47627047515, 47627052297, 47627052310; iki özgün UI akışında build-original ve support-access başarılı.
+- Özel taslak detayına salt okunur teknik sonuç paneli bağlandı. Kaynak metadata, eşleşmiş tarif/satır, eksik, tekrar ve cetvel dışı kodlar ayrı gösterilir; boş durum ve hata ayrılır. Yanıt kimliği, alan kapsamı, bekleyen inceleme, taslak kodları ve sonuç tutarlılığı istemcide doğrulanır. İstek oturumu kontrol edilir, eski asenkron cevaplar kullanılmaz.
+- 14 sentetik JavaScript kontrolü başarılı; üç Node testi mevcut CI zincirine eklendi. Aday CI, tarayıcı ve gerçek Neon kabulü henüz doğrulanmadı. Kaynak yükleme, sunucu CSV doğrulaması, eşleştirme başlatma UI, saklama/silme ve özgün tam eşitlik açık. Üretim veya canlı test dağıtımı değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel teknik eşleşme salt okunur RPC
 
 - 1065ae6 için dört Actions başarılı: 47626815982, 47626815969, 47626820985, 47626821010; iki özgün UI akışında build-original ve support-access başarılı.

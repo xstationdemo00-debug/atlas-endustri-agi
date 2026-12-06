@@ -387,7 +387,7 @@ export default function TenderAnalysisEngine() {
       )}
 
       <TenderCsvPreview key={user.id} userId={user.id} />
-      <PrivateTenderDrafts key={'private-'+user.id} />
+      <PrivateTenderDrafts key={'private-'+user.id} userId={user.id} />
 
       <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
         <AnalysisList analyses={analyses} selectedId={selectedId} onSelect={setSelectedId} loading={loading} />

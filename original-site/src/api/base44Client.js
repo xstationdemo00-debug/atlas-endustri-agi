@@ -1,3 +1,4 @@
+import {normalizePrivateTechnical} from '@/lib/privateTenderTechnical';
 import {normalizeDraftList,normalizeDraftDetail,draftDetailArgs,draftCreateArgs,normalizeDraftReceipt} from '@/lib/privateTenderDrafts';
 /**
  * Base44 compatibility adapter for the independent Atlas migration.
@@ -40,7 +41,7 @@ async function requestResource(method, resource, query='', body, expectedUserId)
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/my_company_verification_status', 'rpc/submit_company_verification', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
-       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft',
+       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft','rpc/admin_get_tender_draft_technical',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
@@ -236,8 +237,14 @@ export const base44={
       const value=await requestResource('POST','rpc/admin_create_tender_analysis_draft','',body,args.userId);
       return {data:normalizeDraftReceipt(value,body.p_items.length)};
     }
-    if(name==='listPrivateTenderDrafts')return {data:normalizeDraftList(await requestResource('POST','rpc/admin_list_my_tender_analysis_drafts','',{p_limit:50}))};
-    if(name==='getPrivateTenderDraft')return {data:normalizeDraftDetail(await requestResource('POST','rpc/admin_get_my_tender_analysis_draft','',draftDetailArgs(args.id)),args.id)};
+    if(name==='getPrivateTenderTechnical'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      const value=await requestResource('POST','rpc/admin_get_tender_draft_technical','',{p_draft_id:p_id},args.userId);
+      return {data:normalizePrivateTechnical(value,args.id,args.items)};
+    }
+    if(name==='listPrivateTenderDrafts')return {data:normalizeDraftList(await requestResource('POST','rpc/admin_list_my_tender_analysis_drafts','',{p_limit:50},args.userId))};
+    if(name==='getPrivateTenderDraft')return {data:normalizeDraftDetail(await requestResource('POST','rpc/admin_get_my_tender_analysis_draft','',draftDetailArgs(args.id),args.userId),args.id)};
     if(name==='submitCompanyVerification') {
       const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       if(typeof args?.company_id!=='string'||!uuid.test(args.company_id))throw new Error('Geçersiz firma kimliği.');
