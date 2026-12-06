@@ -133,3 +133,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Özel fırsat CI başarılı. İki özel pilot kayıt altyapısı ve 32 kaynak model/13 işlev kabul envanteri eklendi. Aday CI, gerçek kullanıcı/rol ve tam eşitlik açık.
 - İki özel pilot CI başarılı. Mobil React → geçici PostgreSQL kabul testi (pilotlar, kişisel belge notu, dört sentetik hesap) eklendi. Aday CI ve gerçek Neon/Render kabulü açık.
 - Tarayıcı rol kabulünün ilk push testi başarısız; ayrı Vite portu, gerçek fixture rol RPC doğrulaması, Dashboard hata görünümü ve tanı eklendi. Yeni CI ve gerçek kabul açık.
+- 19b3aa9 rol kabulü Vite başlangıcında başarısız oldu; rol kabulü ayrı runner/job'a taşındı, startup tanısı eklendi. Yeni CI ve gerçek kabul açık.

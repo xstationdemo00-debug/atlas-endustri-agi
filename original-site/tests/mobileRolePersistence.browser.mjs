@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-const origin='http://127.0.0.1:4176',bridge='http://127.0.0.1:8769';
+const origin='http://127.0.0.1:4175',bridge='http://127.0.0.1:8769';
 const browser=await chromium.launch({executablePath:process.env.ATLAS_CHROMIUM_PATH||undefined});
 const token=id=>'e30.'+Buffer.from(JSON.stringify({sub:id})).toString('base64url')+'.Zml4dHVyZQ';
 const calls=[];
@@ -8,6 +8,7 @@ async function newPage(id){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  let authModuleSeen=false;
+ page.on('requestfailed',request=>{if(request.url().startsWith(origin))console.error('Fixture request failed',new URL(request.url()).pathname,request.failure()?.errorText);});
  await page.route('**/*',async route=>{
   const request=route.request(),u=new URL(request.url());
   if(u.origin!==origin)return route.abort();
@@ -36,7 +37,7 @@ async function visit(actor,path){
  const {page,id}=actor;
  const prior=calls.filter(x=>x.id===id&&x.path==='/rpc/current_member_role').length;
  await page.goto(origin+'/?fixture='+encodeURIComponent(path)+'#'+path);
- await page.getByRole('button',{name:'Menüyü aç'}).waitFor();
+ try{await page.getByRole('button',{name:'Menüyü aç'}).waitFor({timeout:20000});}catch(error){console.error('Fixture route',path,'actual',new URL(page.url()).hash,'auth intercepted',actor.authSeen(),'page errors',actor.errors);throw error;}
  assert.equal(actor.authSeen(),true,'Synthetic auth module was not intercepted');
  const role=calls.filter(x=>x.id===id&&x.path==='/rpc/current_member_role');
  assert.ok(role.length>prior,'No fresh role RPC for '+id+' / '+path);

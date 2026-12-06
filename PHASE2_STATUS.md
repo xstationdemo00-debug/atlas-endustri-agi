@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Rol kabulü bağımsız CI işi
+
+- 19b3aa9 push 47630790152: support-access, derleme, Node ve önceki anonim mobil/şifre/ticari testler başarılı; yeni rol testi Vite 4176 bağlantısı kurulmadan başarısız oldu. Kök neden loglanmadığı için kesinleşmedi. PostgreSQL fixture ve HTTP köprüsü başladı.
+- Rol kabulü artık ayrı runner/job (role-acceptance); önceki doğrulanmış npm run dev ve 4175 kullanılıyor. Sunucu başlatma hatalarında loglar ve kaynak adaptöründe fixture Data API yapılandırması kontrolü var. Rol, kayıt, izolasyon ve silme beklentileri kaldırılmadı.
+- Yeni CI henüz sonuçlanmadı; gerçek Neon kimlik doğrulaması ve tam eşitlik açık. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Tarayıcı kabul CI düzeltmesi
 
 - 0a0930d push 47630543915 build-original yeni rol testinde başarısız: yönetici örnek yükleme düğmesi 30 saniyede bulunamadı. Aynı çalışmada önceki anonim mobil/şifre/ticari testler, React derlemesi ve support-access başarılı. Genel CI push/PR başarılı. PR tarayıcı sonucu düzeltme anında henüz tamamlanmamış.
