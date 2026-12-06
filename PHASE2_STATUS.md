@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Tarayıcı kabul CI düzeltmesi
+
+- 0a0930d push 47630543915 build-original yeni rol testinde başarısız: yönetici örnek yükleme düğmesi 30 saniyede bulunamadı. Aynı çalışmada önceki anonim mobil/şifre/ticari testler, React derlemesi ve support-access başarılı. Genel CI push/PR başarılı. PR tarayıcı sonucu düzeltme anında henüz tamamlanmamış.
+- İkinci Vite sunucusu ayrı 4176 portunda doğrudan süreç olarak başlatılır; önceki npm alt sürecinin aynı portu kullanma ihtimali kaldırıldı. Bu olası kök neden, yeni CI ile doğrulanmalıdır. Test artık her gezinmede sentetik modül, başarılı gerçek rol RPC yanıtı ve beklenen rotayı kontrol eder; hata halinde yalnız sentetik RPC özetini ve test sunucu loglarını verir. İzolasyon testi gerçekten boş listeyi bekler.
+- Üye yönetici rotasından döndüğünde Dashboard veri API hatasını yakalar, sahte sıfır/boş kayıt göstermek yerine hata ve tekrar deneme sunar. Fixture kapsam dışı veri yolları kapalı kalır ve bu hata arayüzü de test edilir.
+- Aday CI açık; gerçek Neon Auth, tam rol kabulü ve diğer işlevler açık. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Tarayıcıdan PostgreSQL'e rol kabulü
 
 - bcffc25 için dört Actions başarılı: 47630297716, 47630297658, 47630301445, 47630301500; özgün UI ve PostgreSQL iş akışları tamamlandı.

@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-const origin='http://127.0.0.1:4175',bridge='http://127.0.0.1:8769';
+const origin='http://127.0.0.1:4176',bridge='http://127.0.0.1:8769';
 const browser=await chromium.launch({executablePath:process.env.ATLAS_CHROMIUM_PATH||undefined});
 const token=id=>'e30.'+Buffer.from(JSON.stringify({sub:id})).toString('base64url')+'.Zml4dHVyZQ';
 const calls=[];
 async function newPage(id){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,serviceWorkers:'block'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ let authModuleSeen=false;
  await page.route('**/*',async route=>{
   const request=route.request(),u=new URL(request.url());
   if(u.origin!==origin)return route.abort();
   // Substitute only the authentication module, never the application adapter or SQL.
   if(u.pathname==='/src/lib/neonAuthClient.js'){
+   authModuleSeen=true;
    const user={id,email:id+'@example.invalid',name:id,emailVerified:true};
    return route.fulfill({contentType:'application/javascript',body:
     'export const neonAuth={getSession:async()=>({data:{user:'+JSON.stringify(user)+'}}),getJWTToken:async()=>({data:{token:'+JSON.stringify(token(id))+'}}),signOut:async()=>({data:{success:true}})};export function authFailure(r){if(r?.error)throw Error("fixture");return r?.data??r;}'});
@@ -22,63 +24,82 @@ async function newPage(id){
    const authorization=request.headers()['authorization']||'';
    assert.equal(authorization,'Bearer '+token(id));
    const response=await fetch(bridge+path,{method:request.method(),headers:{authorization,'content-type':'application/json'},body:request.postData()});
-   calls.push({id,path,status:response.status,body:request.postDataJSON()});
-   return route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});
+   const raw=await response.text();
+   calls.push({id,path,status:response.status,body:request.postDataJSON(),result:path==='/rpc/current_member_role'?JSON.parse(raw):undefined});
+   return route.fulfill({status:response.status,contentType:'application/json',body:raw});
   }
   return route.continue();
  });
- return {page,errors};
+ return {page,errors,id,authSeen:()=>authModuleSeen};
 }
-async function visit(page,path){await page.goto(origin+'/?fixture='+encodeURIComponent(path)+'#'+path);await page.getByRole('button',{name:'Menüyü aç'}).waitFor();}
+async function visit(actor,path){
+ const {page,id}=actor;
+ const prior=calls.filter(x=>x.id===id&&x.path==='/rpc/current_member_role').length;
+ await page.goto(origin+'/?fixture='+encodeURIComponent(path)+'#'+path);
+ await page.getByRole('button',{name:'Menüyü aç'}).waitFor();
+ assert.equal(actor.authSeen(),true,'Synthetic auth module was not intercepted');
+ const role=calls.filter(x=>x.id===id&&x.path==='/rpc/current_member_role');
+ assert.ok(role.length>prior,'No fresh role RPC for '+id+' / '+path);
+ assert.equal(role.at(-1).status,200,'Role RPC rejected');
+ const expected=id.startsWith('fixture-admin')?'admin':'member';
+ assert.equal(role.at(-1).result?.role,expected,'Wrong fixture role');
+ const adminPaths=['/verimlilik-pilotu','/esnek-gorev-pilotu'];
+ const target=expected==='member'&&adminPaths.includes(path)?'/':path;
+ assert.equal(new URL(page.url()).hash,'#'+target,'Wrong route after role check');
+}
 async function visible(page,text){await page.getByText(text,{exact:true}).waitFor();}
 async function emptyNotes(page){await visible(page,'Özel belge notu yok');}
 try{
  const a=await newPage('fixture-admin'),b=await newPage('fixture-admin-b'),m=await newPage('fixture-member'),other=await newPage('fixture-member-b');
- await visit(a.page,'/verimlilik-pilotu');
+ await visit(a,'/verimlilik-pilotu');
  await a.page.getByRole('button',{name:'Örnek yükle'}).click();
  await a.page.getByLabel('Proje / pilot adı *',{exact:true}).fill('CI efficiency draft');
  await a.page.getByRole('button',{name:'Pilot taslağı kaydet'}).click();
  await a.page.getByRole('status').filter({hasText:'Pilot taslağı kaydedildi'}).waitFor();
- await visit(a.page,'/verimlilik-pilotu');
+ await visit(a,'/verimlilik-pilotu');
  await a.page.getByRole('button',{name:'Kaydı incele / düzenle'}).waitFor();
  await a.page.getByRole('button',{name:'Kaydı incele / düzenle'}).click();
  assert.equal(await a.page.getByLabel('Proje / pilot adı *',{exact:true}).inputValue(),'CI efficiency draft');
  await a.page.getByLabel('Proje / pilot adı *',{exact:true}).fill('CI efficiency updated');
  await a.page.getByRole('button',{name:'Pilot kaydını güncelle'}).click();
  await a.page.getByRole('status').filter({hasText:'Pilot taslağı kaydedildi'}).waitFor();
- await visit(a.page,'/esnek-gorev-pilotu');
+ await visit(a,'/esnek-gorev-pilotu');
  await a.page.getByRole('button',{name:'Örnek doldur'}).click();
  await a.page.getByLabel('Görev adı *',{exact:true}).fill('CI flexible draft');
  await a.page.getByRole('button',{name:'Pilot görev taslağını kaydet'}).click();
  await a.page.getByRole('status').filter({hasText:'Pilot görev kaydı saklandı'}).waitFor();
- await visit(a.page,'/esnek-gorev-pilotu');
+ await visit(a,'/esnek-gorev-pilotu');
  await a.page.getByRole('button',{name:'İncele / düzenle'}).click();
  assert.equal(await a.page.getByLabel('Görev adı *',{exact:true}).inputValue(),'CI flexible draft');
- await visit(b.page,'/verimlilik-pilotu');
- await b.page.getByText('Kayıtlar yükleniyor…',{exact:true}).waitFor({state:'hidden'});
- await b.page.waitForFunction(()=>!document.body.textContent.includes('Kayıtlar yükleniyor'));
+ await visit(b,'/verimlilik-pilotu');
+ await b.page.getByText('Henüz kayıtlı senaryo yok.',{exact:false}).waitFor();
+ assert.ok(calls.some(x=>x.id==='fixture-admin-b'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='list'&&x.status===200));
  assert.equal(await b.page.getByRole('button',{name:'Kaydı incele / düzenle'}).count(),0);
- await visit(m.page,'/verimlilik-pilotu');
+ await visit(m,'/verimlilik-pilotu');
  await m.page.waitForFunction(()=>location.hash==='#/');
+ await m.page.getByRole('alert').filter({hasText:'Panel verileri alınamadı'}).waitFor();
  assert.equal(await m.page.getByRole('button',{name:'Pilot taslağı kaydet'}).count(),0);
  assert.equal(calls.filter(x=>x.id==='fixture-member'&&x.path==='/rpc/admin_private_pilot').length,0);
- await visit(m.page,'/belgeler');await emptyNotes(m.page);
+ await visit(m,'/belgeler');await emptyNotes(m.page);
  await m.page.getByRole('button',{name:'Belge notu ekle'}).click();
  await m.page.getByLabel('Belge adı',{exact:true}).fill('CI private note');
  await m.page.getByRole('button',{name:'Özel notu kaydet'}).click();
  await visible(m.page,'CI private note');
- await visit(m.page,'/belgeler');await visible(m.page,'CI private note');
- await visit(other.page,'/belgeler');await emptyNotes(other.page);
+ await visit(m,'/belgeler');await visible(m.page,'CI private note');
+ await visit(other,'/belgeler');await emptyNotes(other.page);
  assert.equal(await other.page.getByText('CI private note',{exact:true}).count(),0);
  await m.page.getByRole('button',{name:'Notu sil'}).click();
  assert.equal(await m.page.getByRole('button',{name:'Silmeyi onayla'}).isEnabled(),false);
  await m.page.getByLabel('Onay için SİL yazın').fill('SİL');
  await m.page.getByRole('button',{name:'Silmeyi onayla'}).click();
  await visible(m.page,'Silme makbuzu doğrulandı.');await emptyNotes(m.page);
- await visit(m.page,'/belgeler');await emptyNotes(m.page);
+ await visit(m,'/belgeler');await emptyNotes(m.page);
  for(const x of [a,b,m,other])assert.deepEqual(x.errors,[]);
  assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='update'&&x.status===200));
  assert.ok(calls.some(x=>x.id==='fixture-admin-b'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='list'&&x.status===200));
  assert.ok(calls.some(x=>x.id==='fixture-member'&&x.path==='/rpc/delete_private_certificate_note'&&x.status===200));
  console.log('Pilot and certificate browser-to-PostgreSQL journeys passed with synthetic Auth only.');
+}catch(error){
+ console.error('Fixture RPC summary:',JSON.stringify(calls.map(x=>({id:x.id,path:x.path,status:x.status,action:x.body?.p_action,role:x.result?.role}))));
+ throw error;
 }finally{await browser.close();}

@@ -83,12 +83,13 @@ jobs:
           atlas_port=$(docker port "$atlas_pg" 5432/tcp)
           ATLAS_FIXTURE_PG_PORT="${atlas_port##*:}" python ../database/tests/browser_role_bridge.py >"$atlas_dir/bridge.log" 2>&1 &
           atlas_bridge=$!
-          VITE_ATLAS_API_BASE='' VITE_NEON_AUTH_URL=http://127.0.0.1:4175/test-auth VITE_NEON_DATA_API_URL=http://127.0.0.1:4175/test-data npm run dev -- --host 127.0.0.1 --port 4175 --strictPort >"$atlas_dir/vite.log" 2>&1 &
+          VITE_ATLAS_API_BASE='' VITE_NEON_AUTH_URL=http://127.0.0.1:4176/test-auth VITE_NEON_DATA_API_URL=http://127.0.0.1:4176/test-data node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4176 --strictPort >"$atlas_dir/vite.log" 2>&1 &
           atlas_vite=$!
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8769/health >/dev/null
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4176/ >/dev/null
           export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
-          node tests/mobileRolePersistence.browser.mjs
+          if ! kill -0 "$atlas_vite" || ! kill -0 "$atlas_bridge"; then cat "$atlas_dir/vite.log" "$atlas_dir/bridge.log"; exit 1; fi
+          if ! node tests/mobileRolePersistence.browser.mjs; then cat "$atlas_dir/vite.log" "$atlas_dir/bridge.log"; exit 1; fi
           docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_fixture -f /tmp/atlas-database/tests/browser_role_verify.sql
   support-access:
     runs-on: ubuntu-latest
