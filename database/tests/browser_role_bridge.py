@@ -25,6 +25,7 @@ functions = {
     "create_private_certificate_note": {"p_request_id":"uuid","p_type":"text","p_name":"text","p_issuer":"text","p_valid_until":"date"},
     "delete_private_certificate_note":{"p_id":"uuid","p_confirm":"boolean"},
     "admin_private_pilot":{"p_kind":"text","p_action":"text","p_id":"uuid","p_request_id":"uuid","p_revision":"integer","p_data":"jsonb"},
+    "admin_private_opportunity":{"p_action":"text","p_id":"uuid","p_request_id":"uuid","p_revision":"integer","p_data":"jsonb"},
 }
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):

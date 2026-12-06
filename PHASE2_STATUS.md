@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Rol kabulü ve yedek geri yükleme başarılı; proje yaşam döngüsü genişletmesi
+
+- 33178af için dört Actions başarılı: 47631559461, 47631559517, 47631565507, 47631565497. Push/PR build-original, support-access ve role-acceptance ayrı ayrı başarılı. Gerçek React + geçici PostgreSQL üzerinde iki pilot oluşturma/güncelleme/yeniden açma, iki yönetici/iki üye izolasyonu, belge notu oluşturma/silme, üye yönetici rota reddi, pg_dump/pg_restore ve geri yükleme sonrası RLS/grant/izolasyon kanıtlandı. Kimlik sentetiktir, gerçek Neon değildir.
+- Proje fırsat merkezi kabulü genişletildi: yeni özel kayıt, 11 kontrol maddesi, 9 aşama ve 8 sıralı geçiş, kaynak kontrolü, erken geçiş/stale revision/diğer yönetici/üye reddi, gerçek yeniden açma, yedekten dönüş sonrası kayıt ve izin denetimi. Kontrol maddelerine erişilebilir ad eklendi. Kapsam yeni özel araştırma kaydıdır; yayın veya ihale kazanımı değildir.
+- Yeni test adaydır, CI henüz sonuçlanmadı. 32 özgün model, 13 özgün fonksiyon, gerçek Neon Auth/Render ve tam eşitlik açık. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Gerçek sayfa yeniden açma ve fixture geri yükleme
 
 - 54282d8 push 47631336215/PR 47631341400: iki role-acceptance işinde fixture-admin rol/list/create/list RPC'leri HTTP 200; çalışan sayısı native doğrulama hatası giderildi, verimlilik kaydı gerçekten oluşturuldu. Test aynı URL'ye ikinci goto sonrası yeni rol çağrısı beklerken başarısız oldu. Genel CI push/PR başarılı, support-access iki işte başarılı; PR build-original başarılı.

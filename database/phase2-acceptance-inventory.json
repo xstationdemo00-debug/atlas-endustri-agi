@@ -1166,18 +1166,20 @@
     "anonymousMobile": "passed at 2709978",
     "realRoleAcceptance": "not_accepted",
     "syntheticRoleJourneys": {
-      "state": "candidate",
+      "state": "extended_candidate",
       "scope": [
         "EfficiencyPilot create/read/update",
         "FlexibleWorkPilot create/read/update",
         "Certificate private note create/read/delete",
         "member admin route rejection",
         "second admin and member isolation",
-        "fixture PostgreSQL backup/restore and RLS verification"
+        "fixture PostgreSQL backup/restore and RLS verification",
+        "Private opportunity creation, 11 tasks, 9 stages, authorization, stale revision, restored state"
       ],
       "auth": "synthetic module; real React and disposable PostgreSQL RPCs",
       "fullAcceptance": false,
-      "observedEvidence": "54282d8 push and PR: verified admin role, pilot list and EfficiencyPilot create HTTP 200; later navigation test failed"
+      "observedEvidence": "33178af: push/PR role-acceptance successful, including both pilots, certificate private notes, role isolation and fixture restore",
+      "verifiedCommit": "33178af63a85b7bba67bd30389d2c0a14e30620d"
     }
   },
   "release": {

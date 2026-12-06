@@ -136,3 +136,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - 19b3aa9 rol kabulü Vite başlangıcında başarısız oldu; rol kabulü ayrı runner/job'a taşındı, startup tanısı eklendi. Yeni CI ve gerçek kabul açık.
 - 2db295c genel/derleme/SQL başarılı, iki rol kabulü pilot oluşturma öncesi başarısız. Pozitif tam sayı çalışan sayısı native form min/step kusuru düzeltildi; gerçek HTTP mutasyon ve geçerlilik beklentileri eklendi. Aday CI açık.
 - 54282d8 gerçek verimlilik oluşturma HTTP 200 doğrulandı; aynı URL yeniden açma test kusuru düzeltildi. Esnek görev güncelleme/izolasyon ve sentetik PostgreSQL yedek/geri yükleme provası eklendi; aday CI ve gerçek üretim kabulü açık.
+- 33178af dört CI başarılı; iki pilot ve belge notu için mobil PostgreSQL rol kabulü ve fixture geri yükleme kanıtlandı. Proje fırsatı 9 aşama/11 madde kabulü ve geri yükleme kontrolü eklendi; aday CI ve gerçek Neon kabulü açık.

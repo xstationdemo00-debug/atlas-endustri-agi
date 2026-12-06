@@ -20,3 +20,4 @@ GRANT EXECUTE ON FUNCTION atlas_app.current_member_role() TO authenticated;
 \ir ../migrations/20261206_private_certificate_notes.sql
 \ir ../migrations/20261206_private_certificate_delete.sql
 \ir ../migrations/20261206_private_pilot_drafts.sql
+\ir ../migrations/20261206_private_opportunity.sql
