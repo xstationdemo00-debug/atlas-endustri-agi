@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Kalıcı proje onay kutuları
+
+- 6f97172: genel CI push/PR 47632544522/47632551099 başarılı; iki özgün işte build-original ve support-access başarılı. 47632544548/47632551139 role-acceptance başarısız. Kaynak doğrulaması ve teklif kararı HTTP 200 ile kaydedildi. İlk asenkron kontrollü onay kutusunda Playwright check() sunucu kaydı tamamlanmadan durum değişikliği bekledi; yapışkan önizleme uyarısı da ilk tıklamayı engelledi.
+- Kontrol görünür alanın ortasına kaydırılır, normal tıklanır, gerçek RPC makbuzu ve liste yenileme beklendikten sonra işaretli durum doğrulanır. Yedi kontrol yeniden açılışta tekrar doğrulanır. Arayüzde erişilebilir kontrol adları ve yükleme sırasında değişiklik engeli var.
+- Yeni CI adaydır. Önceki 33178af rol/geri yükleme kabulü kanıtı korunur; genişletilmiş proje yaşam döngüsü, gerçek Neon Auth ve özgün model/işlev eşitliği tam kabul değildir. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Proje kabulü kontrol adı ve yanıt tanısı
 
 - b0a199e genel CI push/PR 47631927705/47631933566 başarılı. Orijinal UI iş akışları 47631927626/47631933557 başarısız; push build-original ve support-access başarılı. Genişletilmiş role-acceptance, proje oluşturma ve erken/diğer yönetici/üye reddinden sonra kaynak doğrulaması seçimi sırasında yanıt zaman aşımı verdi (test satır 136). Bekleyen promise asıl seçim hatasını gizleyebilir; kesin kök neden kanıtlanmadı.

@@ -151,8 +151,16 @@ try{
   ['Kapanış',['Hakediş, garanti ve tahsilat kapanışı'],null]
  ];
  await opportunityMutation(a.page,'update',()=>a.page.getByRole('combobox',{name:'İhale/teklif kararı',exact:true}).selectOption('pursue'));
- for(const label of ['İhale/ticari yeterlik','Şirket/temsil yetkisi','Karşı taraf doğrulaması','Yazılı sözleşme','Hukuki inceleme','İSG/kalite planı','Teslim ve kabul belgesi']){
-  await opportunityMutation(a.page,'update',()=>a.page.getByRole('checkbox',{name:label,exact:true}).check());
+ const gateLabels=['İhale/ticari yeterlik','Şirket/temsil yetkisi','Karşı taraf doğrulaması','Yazılı sözleşme','Hukuki inceleme','İSG/kalite planı','Teslim ve kabul belgesi'];
+ for(const label of gateLabels){
+  const checkbox=a.page.getByRole('checkbox',{name:label,exact:true});
+  assert.equal(await checkbox.isChecked(),false,'Gate must start unchecked: '+label);
+  // Controlled React checkbox reflects persisted state, not an optimistic local toggle.
+  await opportunityMutation(a.page,'update',async()=>{
+   await checkbox.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+   await checkbox.click();
+  });
+  assert.equal(await checkbox.isChecked(),true,'Persisted gate is not checked: '+label);
  }
  let completed=0;
  for(const [stage,tasks,next] of groups){
@@ -168,6 +176,7 @@ try{
  await visit(a,'/proje-merkezi');
  await visible(a.page,'11/11 tamamlandı');
  await a.page.getByTestId('current-opportunity-stage').filter({hasText:'Kapanış'}).waitFor();
+ for(const label of gateLabels)assert.equal(await a.page.getByRole('checkbox',{name:label,exact:true}).isChecked(),true,'Gate lost after reload: '+label);
  await visit(b,'/proje-merkezi');
  await b.page.getByText('Yükleniyor...',{exact:true}).waitFor({state:'hidden'});
  await visible(b.page,'Fırsat kaydı seçin');

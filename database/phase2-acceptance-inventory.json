@@ -1178,7 +1178,7 @@
       ],
       "auth": "synthetic module; real React and disposable PostgreSQL RPCs",
       "fullAcceptance": false,
-      "observedEvidence": "33178af: push/PR role-acceptance successful, including both pilots, certificate private notes, role isolation and fixture restore",
+      "observedEvidence": "33178af full synthetic role/restore CI passed; 6f97172 opportunity create, source and bid updates HTTP 200, checkbox acceptance failed before all stages",
       "verifiedCommit": "33178af63a85b7bba67bd30389d2c0a14e30620d"
     }
   },
