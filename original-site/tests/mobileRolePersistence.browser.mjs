@@ -46,7 +46,18 @@ async function visit(actor,path){
  assert.equal(role.at(-1).result?.role,expected,'Wrong fixture role');
  const adminPaths=['/verimlilik-pilotu','/esnek-gorev-pilotu'];
  const target=expected==='member'&&adminPaths.includes(path)?'/':path;
+ await page.waitForFunction(expectedHash=>location.hash===expectedHash,'#'+target);
  assert.equal(new URL(page.url()).hash,'#'+target,'Wrong route after role check');
+}
+async function submitValid(page,buttonName,notice,expectedPath){
+ const button=page.getByRole('button',{name:buttonName,exact:true});
+ const invalid=await button.evaluate(el=>Array.from(el.form.elements).filter(x=>x.willValidate&&!x.validity.valid).map(x=>({label:x.labels?.[0]?.textContent?.trim().slice(0,100),reason:x.validationMessage,stepMismatch:x.validity.stepMismatch})));
+ assert.deepEqual(invalid,[],'Native form validation prevented '+buttonName);
+ const responsePromise=page.waitForResponse(r=>new URL(r.url()).pathname===expectedPath&&r.request().method()==='POST'&&['create','update'].includes(r.request().postDataJSON()?.p_action));
+ await button.click();
+ const result=await responsePromise;
+ assert.equal(result.status(),200,'Mutation rejected for '+buttonName);
+ await page.getByRole('status').filter({hasText:notice}).waitFor();
 }
 async function visible(page,text){await page.getByText(text,{exact:true}).waitFor();}
 async function emptyNotes(page){await visible(page,'Özel belge notu yok');}
@@ -55,20 +66,23 @@ try{
  await visit(a,'/verimlilik-pilotu');
  await a.page.getByRole('button',{name:'Örnek yükle'}).click();
  await a.page.getByLabel('Proje / pilot adı *',{exact:true}).fill('CI efficiency draft');
- await a.page.getByRole('button',{name:'Pilot taslağı kaydet'}).click();
- await a.page.getByRole('status').filter({hasText:'Pilot taslağı kaydedildi'}).waitFor();
+ const worker=a.page.getByRole('spinbutton',{name:/Çalışan sayısı/});
+ assert.equal(await worker.inputValue(),'10');
+ assert.equal(await worker.evaluate(x=>x.validity.valid),true,'Example integer worker count must pass native validity');
+ await worker.fill('10.5');
+ assert.equal(await worker.evaluate(x=>x.validity.stepMismatch),true,'Fractional worker count must fail native validity');
+ await worker.fill('10');
+ await submitValid(a.page,'Pilot taslağı kaydet','Pilot taslağı kaydedildi','/test-data/rpc/admin_private_pilot');
  await visit(a,'/verimlilik-pilotu');
  await a.page.getByRole('button',{name:'Kaydı incele / düzenle'}).waitFor();
  await a.page.getByRole('button',{name:'Kaydı incele / düzenle'}).click();
  assert.equal(await a.page.getByLabel('Proje / pilot adı *',{exact:true}).inputValue(),'CI efficiency draft');
  await a.page.getByLabel('Proje / pilot adı *',{exact:true}).fill('CI efficiency updated');
- await a.page.getByRole('button',{name:'Pilot kaydını güncelle'}).click();
- await a.page.getByRole('status').filter({hasText:'Pilot taslağı kaydedildi'}).waitFor();
+ await submitValid(a.page,'Pilot kaydını güncelle','Pilot taslağı kaydedildi','/test-data/rpc/admin_private_pilot');
  await visit(a,'/esnek-gorev-pilotu');
  await a.page.getByRole('button',{name:'Örnek doldur'}).click();
  await a.page.getByLabel('Görev adı *',{exact:true}).fill('CI flexible draft');
- await a.page.getByRole('button',{name:'Pilot görev taslağını kaydet'}).click();
- await a.page.getByRole('status').filter({hasText:'Pilot görev kaydı saklandı'}).waitFor();
+ await submitValid(a.page,'Pilot görev taslağını kaydet','Pilot görev kaydı saklandı','/test-data/rpc/admin_private_pilot');
  await visit(a,'/esnek-gorev-pilotu');
  await a.page.getByRole('button',{name:'İncele / düzenle'}).click();
  assert.equal(await a.page.getByLabel('Görev adı *',{exact:true}).inputValue(),'CI flexible draft');

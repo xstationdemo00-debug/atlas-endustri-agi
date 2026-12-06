@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Verimlilik formu tam sayı doğrulaması
+
+- 2db295c: genel CI push/PR (47631029262, 47631035367) başarılı; 47631029270 ve 47631035381 içindeki build-original ve support-access başarılı. Her iki role-acceptance işi aynı noktada başarısız: fixture-admin rol RPC'si ve pilot liste RPC'si HTTP 200, fakat pilot oluşturma isteği hiç gönderilmedi.
+- Somut form kusuru düzeltildi: worker_count için min=0.01 ve step=1, 10 gibi pozitif tam sayılarda HTML stepMismatch üretir. Minimum 1 yapıldı; kesirli çalışan sayısı hâlâ geçersiz. Kayıt kontrolleri gevşetilmedi.
+- Mobil kabul testi örnek 10 çalışanı, 10.5 reddini, formun native validity'sini ve her pilot mutasyonunun HTTP 200 yanıtını açıkça doğrular. Yönlendirme tamamlanması beklenir. Başarısız koşulda alan/yanıt düzeyinde tanı sağlanır.
+- Aday CI açık; tam gerçek Neon Auth, veri modeli/fonksiyon eşitliği ve geri dönüş kabulü tamamlanmadı. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — Rol kabulü bağımsız CI işi
 
 - 19b3aa9 push 47630790152: support-access, derleme, Node ve önceki anonim mobil/şifre/ticari testler başarılı; yeni rol testi Vite 4176 bağlantısı kurulmadan başarısız oldu. Kök neden loglanmadığı için kesinleşmedi. PostgreSQL fixture ve HTTP köprüsü başladı.

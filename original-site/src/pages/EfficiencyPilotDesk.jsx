@@ -209,7 +209,7 @@ export default function EfficiencyPilotDesk() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {FIELD_NAMES.map(([key,label,help])=>(
               <label key={key} className="block text-xs font-bold text-foreground">{label}
-                <input type="number" min={key==='accepted_work_units'?'0':'0.01'}
+                <input type="number" min={key==='worker_count'?'1':key==='accepted_work_units'?'0':'0.01'}
                   step={key==='worker_count'?'1':'any'}
                   value={form[key]} onChange={event=>set(key,event.target.value)}
                   className="mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm font-normal"/>
