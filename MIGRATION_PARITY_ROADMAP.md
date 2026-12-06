@@ -128,3 +128,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - 41 etkin rota anonim mobil CI başarılı. Belgeler & İSG için yalnız mesleki yeterlilik/İSG eğitim özel metadata notları aday RPC/UI olarak eklendi; dosya, sağlık, doğrulama, silme/saklama ve gerçek kabul açık.
 - Özel notlar CI başarılı; kişisel not silme, firma karantina yükleme UI ve 25 aday migration sırası envanteri eklendi. Aday CI, tarama/kanıt, kişisel dosya, saklama ve gerçek Neon kabulü açık.
 - Toplu belge işlemleri CI başarılı; oturum/JWT kimliği, eski oturum yanıtı ve hesap önbelleği izolasyonu eklendi. Aday CI, gerçek Neon SDK/JWT ve tam kabul açık.
+- Oturum izolasyonu CI başarılı. Aktarılmış kamu araştırma kayıtlarına yönelik yönetici yayın/geri çekme RPC/UI eklendi; yeni fırsat oluşturma, aday CI ve gerçek kamu görünümü kabulü açık.

@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — İhale yayın yönetimi aday RPC
+
+- 07740b5 için dört Actions başarılı: 47629120327, 47629120414, 47629124466, 47629124552; özgün UI ve PostgreSQL iş akışları tamamlandı.
+- Eski çalışmayan ProjectOpportunity güncelleme çağrısı yerine yalnız doğrulanmış ve engellenmemiş yöneticiye, mevcut kamu görünümünün desteklediği aktarılmış araştırma kayıtları için sınırlı liste ve taslak/yayın/geri çekme RPC'si bağlandı. Özel payload alanları listelenmez; demo ve sahipli özel kayıtlar kapsam dışı. Sunucu İKN, resmî HTTPS adresi, tarih/saat, alan sınırları, açık işlem onayı ve değişiklik sürümünü doğrular. Taslak kaydı eski yayını kaldırır; kaynak kontrolü yönetici beyanıdır, otomatik doğrulama değildir.
+- 13 sentetik JavaScript kontrolü başarılı; üç Node testi, izole PostgreSQL yayın/geri çekme ve yetki testleri eklendi. 26 aday migration sırası güncellendi. Yeni CI, gerçek görünüm/Neon ve tarayıcı kabulü açık. Yeni fırsat oluşturma, resmî kaynak doğrulaması, 32 model/13 işlev ve tam rol kabulü halen açık. Üretim veya orijinal Base44 değiştirilmedi.
+
 ## 6 Aralık 2026 — Oturum kimliği ve çoklu hesap izolasyonu
 
 - f8308d3 için dört Actions başarılı: 47628923591, 47628923622, 47628929055, 47628929083; özgün UI ve PostgreSQL iş akışları tamamlandı.
