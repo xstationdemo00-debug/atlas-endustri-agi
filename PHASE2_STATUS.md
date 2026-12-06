@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Tarayıcıdan PostgreSQL'e rol kabulü
+
+- bcffc25 için dört Actions başarılı: 47630297716, 47630297658, 47630301445, 47630301500; özgün UI ve PostgreSQL iş akışları tamamlandı.
+- Geçici PostgreSQL 17, yalnız CI'da yerel ve sabit RPC allowlist'li HTTP köprüsü, dört sentetik kimlik ve gerçek React veri adaptörüyle mobil rol testleri eklendi. Verimlilik oluştur/yeniden aç/güncelle, esnek görev oluştur/yeniden aç, ikinci yönetici izolasyonu, üyenin yönetici rotasından reddi, belge notu oluştur/yeniden aç/ikinci hesap izolasyonu/sil ve son SQL kayıt doğrulaması aday CI'ya bağlandı.
+- Kimlik modülü sentetik; Neon SDK, gerçek e-posta, imzalı JWT, canlı Render veya tam işlev eşitliği kabulü değildir. Yeni test henüz çalıştırılmadı. Üretim veya özgün kaynak değişmedi.
+
 ## 6 Aralık 2026 — İki özel pilot ve kaynak kabul envanteri
 
 - 2709978 için dört Actions başarılı: 47629942613, 47629942610, 47629948316, 47629948368; özgün UI ve PostgreSQL işleri başarılı.

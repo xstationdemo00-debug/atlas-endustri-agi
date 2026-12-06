@@ -1164,7 +1164,19 @@
       "OAuthConsent"
     ],
     "anonymousMobile": "passed at 2709978",
-    "realRoleAcceptance": "not_accepted"
+    "realRoleAcceptance": "not_accepted",
+    "syntheticRoleJourneys": {
+      "state": "candidate",
+      "scope": [
+        "EfficiencyPilot create/read/update",
+        "FlexibleWorkPilot create/read",
+        "Certificate private note create/read/delete",
+        "member admin route rejection",
+        "second admin and member isolation"
+      ],
+      "auth": "synthetic module; real React and disposable PostgreSQL RPCs",
+      "fullAcceptance": false
+    }
   },
   "release": {
     "ready": false,

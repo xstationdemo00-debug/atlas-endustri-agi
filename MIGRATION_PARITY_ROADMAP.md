@@ -131,3 +131,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Oturum izolasyonu CI başarılı. Aktarılmış kamu araştırma kayıtlarına yönelik yönetici yayın/geri çekme RPC/UI eklendi; yeni fırsat oluşturma, aday CI ve gerçek kamu görünümü kabulü açık.
 - Özel yönetici proje fırsatı ve 11 kontrol maddesi atomik RPC/UI eklendi; CI, yeni fırsatların kamu görünümüne bağlanması, eski kayıt eşitliği ve gerçek kabul açık. Neon free_v3 doğrulandı, boş test projesi oluşturma aracı reddedildi; üretim değişmedi.
 - Özel fırsat CI başarılı. İki özel pilot kayıt altyapısı ve 32 kaynak model/13 işlev kabul envanteri eklendi. Aday CI, gerçek kullanıcı/rol ve tam eşitlik açık.
+- İki özel pilot CI başarılı. Mobil React → geçici PostgreSQL kabul testi (pilotlar, kişisel belge notu, dört sentetik hesap) eklendi. Aday CI ve gerçek Neon/Render kabulü açık.

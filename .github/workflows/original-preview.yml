@@ -66,6 +66,30 @@ jobs:
           assert rows[0][:3] == (sys.argv[2], "technical_review", 1)
           assert "2026/12345" in rows[0][3]
           PY
+      - name: Verify mobile role journeys with disposable PostgreSQL and synthetic Auth
+        working-directory: original-site
+        run: |
+          atlas_dir=$(mktemp -d)
+          atlas_pg=$(docker run --detach --rm --publish 127.0.0.1::5432 --env POSTGRES_PASSWORD=fixture-only-admin --env POSTGRES_DB=atlas_browser_fixture postgres:17-alpine)
+          atlas_bridge=""
+          atlas_vite=""
+          trap 'if [ -n "$atlas_bridge" ]; then kill "$atlas_bridge" 2>/dev/null || true; fi; if [ -n "$atlas_vite" ]; then kill "$atlas_vite" 2>/dev/null || true; fi; docker stop "$atlas_pg" >/dev/null; rm -rf "$atlas_dir"' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$atlas_pg" pg_isready -h 127.0.0.1 -U postgres -d atlas_browser_fixture; then break; fi
+            sleep 1
+          done
+          docker cp ../database "$atlas_pg:/tmp/atlas-database"
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_fixture -f /tmp/atlas-database/tests/browser_role_fixture.sql
+          atlas_port=$(docker port "$atlas_pg" 5432/tcp)
+          ATLAS_FIXTURE_PG_PORT="${atlas_port##*:}" python ../database/tests/browser_role_bridge.py >"$atlas_dir/bridge.log" 2>&1 &
+          atlas_bridge=$!
+          VITE_ATLAS_API_BASE='' VITE_NEON_AUTH_URL=http://127.0.0.1:4175/test-auth VITE_NEON_DATA_API_URL=http://127.0.0.1:4175/test-data npm run dev -- --host 127.0.0.1 --port 4175 --strictPort >"$atlas_dir/vite.log" 2>&1 &
+          atlas_vite=$!
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8769/health >/dev/null
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null
+          export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
+          node tests/mobileRolePersistence.browser.mjs
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_fixture -f /tmp/atlas-database/tests/browser_role_verify.sql
   support-access:
     runs-on: ubuntu-latest
     steps:
