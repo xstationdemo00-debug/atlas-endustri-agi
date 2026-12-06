@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Oturum kimliği ve çoklu hesap izolasyonu
+
+- f8308d3 için dört Actions başarılı: 47628923591, 47628923622, 47628929055, 47628929083; özgün UI ve PostgreSQL iş akışları tamamlandı.
+- Veri API erişiminde doğrulanmış, engellenmemiş oturum ve JWT subject eşleşmesi zorunlu. Bu istemci tutarlılık kontrolüdür, imza doğrulaması sunucuya aittir. Çok sayfalı okuma, sahip olunan kayıt güncelleme ve destek güncelleme aynı oturuma bağlandı.
+- AuthContext eski eşzamansız oturum sonuçlarını geçersiz kılar; çıkışta ve kimlik/rol değişiminde sorgu önbelleği temizlenir, korumalı ekran yeniden bağlanır. Rol sorgusu aday oturuma bağlanır ve oturum tekrar kontrol edilir.
+- 19 sentetik JavaScript kontrolü başarılı; üç Node testi eklendi. Aday CI ve gerçek Neon Auth SDK/JWT kabulü henüz yürütülmedi. Neon listeleme aracı tekrar Tool not found döndürdü. 32 model/13 işlev ve tam rol kabulü, dosya tarama ve politika, MFA/OAuth ve geri dönüş provası açık. Üretim değiştirilmedi.
+
 ## 6 Aralık 2026 — Toplu belge işlemleri ve migration sırası
 
 - f1ddcf4 için dört Actions başarılı: 47628704194, 47628704183, 47628707695, 47628707685; özgün UI ve PostgreSQL iş akışları tamamlandı.

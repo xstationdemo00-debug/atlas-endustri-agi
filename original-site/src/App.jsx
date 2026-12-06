@@ -134,7 +134,7 @@ const AuthenticatedApp = () => {
         to={loginPath}
         replace
       />} />}>
-        <Route element={<AppShell />}>
+        <Route element={<AppShell key={user?.id+':'+user?.role} />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/projeler" element={<Projects />} />
           <Route path="/guvenli-talep" element={<SecureServiceInquiry />} />

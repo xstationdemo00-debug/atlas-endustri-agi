@@ -127,3 +127,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Özel taslak silme CI başarılı. 41 etkin rota için menü tutarlılığı ve izole anonim mobil erişim testi CI'ya eklendi. Aday CI, gerçek kullanıcı/rol işlevleri ve tam kabul açık. MFA/OAuth etkin değil.
 - 41 etkin rota anonim mobil CI başarılı. Belgeler & İSG için yalnız mesleki yeterlilik/İSG eğitim özel metadata notları aday RPC/UI olarak eklendi; dosya, sağlık, doğrulama, silme/saklama ve gerçek kabul açık.
 - Özel notlar CI başarılı; kişisel not silme, firma karantina yükleme UI ve 25 aday migration sırası envanteri eklendi. Aday CI, tarama/kanıt, kişisel dosya, saklama ve gerçek Neon kabulü açık.
+- Toplu belge işlemleri CI başarılı; oturum/JWT kimliği, eski oturum yanıtı ve hesap önbelleği izolasyonu eklendi. Aday CI, gerçek Neon SDK/JWT ve tam kabul açık.

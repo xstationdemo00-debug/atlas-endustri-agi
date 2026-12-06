@@ -1,3 +1,4 @@
+import {boundCredentials} from '@/lib/sessionIdentity';
 import {quarantineUploadArgs,quarantineUploadReceipt} from '@/lib/companyQuarantineUpload';
 import {noteArgs,noteList,noteReceipt,noteDeleteReceipt} from '@/lib/privateCertificateNotes';
 import {sourceByteCount,sourceArgs,sourceReceipt,matchReceipt,csvCompareReceipt} from '@/lib/privateTenderSourceActions';
@@ -24,16 +25,9 @@ const WRITABLE_ENTITY_TYPES = new Set(['Project', 'WorkRequest', 'Offer', 'Worke
 const DENY_MESSAGE = 'Bu işlemin Base44 → Render/Neon aktarımı henüz tamamlanmadı.';
 const unavailable = async () => { throw new Error(DENY_MESSAGE); };
 
-async function credentials() {
-  if (!neonAuth || !DATA_API) throw new Error('Bağımsız veri API bağlantısı kurulamadı.');
-  const session = await neonAuth.getSession();
-  const user = session?.data?.user || session?.user;
-  if (session?.error || !user?.id) throw new Error('Devam etmek için doğrulanmış hesabınızla giriş yapın.');
-  if (typeof neonAuth.getJWTToken !== 'function') throw new Error('Neon Auth JWT desteklenmiyor.');
-  const result = await neonAuth.getJWTToken();
-  const token = typeof result === 'string' ? result : result?.data?.token || result?.token;
-  if (!token || typeof token !== 'string') throw new Error('Güvenli erişim belirteci alınamadı.');
-  return { token, userId: user.id };
+async function credentials(expectedUserId) {
+  if (!DATA_API) throw new Error('Bağımsız veri API bağlantısı kurulamadı.');
+  return boundCredentials(neonAuth,expectedUserId);
 }
 
 async function requestResource(method, resource, query='', body, expectedUserId) {
@@ -48,8 +42,7 @@ async function requestResource(method, resource, query='', body, expectedUserId)
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
-  const {token,userId} = await credentials();
-  if(expectedUserId!==undefined && userId!==expectedUserId) throw new Error('Oturum değişti; işlemi yeniden başlatın.');
+  const {token} = await credentials(expectedUserId);
   const headers = {
     Authorization: `Bearer ${token}`,
     'Accept-Profile': 'atlas_app',
@@ -74,7 +67,7 @@ async function requestResource(method, resource, query='', body, expectedUserId)
   }
   return value;
 }
-const request = (method,query,body) => requestResource(method,'entity_records',query,body);
+const request = (method,query,body,userId) => requestResource(method,'entity_records',query,body,userId);
 
 function record(row) {
   if (!row || typeof row !== 'object') return null;
@@ -89,11 +82,12 @@ function record(row) {
   };
 }
 
-async function ownedRecords(type) {
+async function ownedRecords(type,userId) {
+  if(userId===undefined)({userId}=await credentials());
   const result=[];
   for (let offset=0; offset<2000; offset+=100) {
     const q=`?select=id,payload,created_at,updated_at,owner_auth_user_id&entity_type=eq.${encodeURIComponent(type)}&order=created_at.desc&limit=100&offset=${offset}`;
-    const page=await request('GET',q);
+    const page=await request('GET',q,undefined,userId);
     if (!Array.isArray(page)) throw new Error('Beklenmeyen veri yanıtı.');
     result.push(...page.map(record));
     if(page.length<100)break;
@@ -104,14 +98,15 @@ async function ownedRecords(type) {
 
 
 async function visibleRecords(type) {
-  const owned = await ownedRecords(type);
+  const {userId}=await credentials();
+  const owned = await ownedRecords(type,userId);
   if (type === 'WorkRequest') {
-    const publicRows = await requestResource('GET','published_work_requests','?select=*&limit=100');
+    const publicRows = await requestResource('GET','published_work_requests','?select=*&limit=100',undefined,userId);
     if (!Array.isArray(publicRows)) throw new Error('Yayımlanmış iş talepleri alınamadı.');
     return mergeById(owned, publicRows.map(normalizePublicWorkRequest));
   }
   if (type === 'Offer') {
-    const incoming = await requestResource('GET','incoming_offers','?select=*&limit=200');
+    const incoming = await requestResource('GET','incoming_offers','?select=*&limit=200',undefined,userId);
     if (!Array.isArray(incoming)) throw new Error('Gelen teklifler alınamadı.');
     return mergeById(owned, incoming.map(normalizeIncomingOffer));
   }
@@ -155,10 +150,11 @@ function entity(type) {
       return asLegacyCollection(rows.map(normalizeSupportTicket));
     },
     update:async(id,patch={})=>{
-      const rows=await requestResource('POST','rpc/admin_list_support_tickets','',{p_limit:200});
+      const {userId}=await credentials();
+      const rows=await requestResource('POST','rpc/admin_list_support_tickets','',{p_limit:200},userId);
       const current=Array.isArray(rows)?rows.find(x=>x.id===id):null;
       if(!current)throw new Error('Destek kaydı bulunamadı veya yönetici yetkisi yok.');
-      const result=await requestResource('POST','rpc/admin_update_support_ticket','',adminSupportArgs(current,patch));
+      const result=await requestResource('POST','rpc/admin_update_support_ticket','',adminSupportArgs(current,patch),userId);
       if(!result?.ok)throw new Error('Destek kaydı güncellenemedi.');
       return normalizeSupportTicket({...current,...patch});
     },
@@ -196,7 +192,7 @@ function entity(type) {
       const {userId}=await credentials();
       const payload={...data};
       for(const key of ['id','created_date','updated_date','created_by'])delete payload[key];
-      const rows=await request('POST','?select=*',[{entity_type:type,owner_auth_user_id:userId,payload}]);
+      const rows=await request('POST','?select=*',[{entity_type:type,owner_auth_user_id:userId,payload}],userId);
       const result=Array.isArray(rows)?rows[0]:rows;
       if(!result?.id)throw new Error('Kayıt doğrulanamadı.');
       return record(result);
@@ -209,12 +205,13 @@ function entity(type) {
         return {id,is_read:true};
       }
       if(!WRITABLE_ENTITY_TYPES.has(type))throw new Error(DENY_MESSAGE);
-      const existing=await ownedRecords(type);
+      const {userId}=await credentials();
+      const existing=await ownedRecords(type,userId);
       const source=existing.find(x=>x.id===id);
       if(!source)throw new Error('Kayıt size ait değil veya bulunamadı.');
       const merged={...source,...data};
       for(const key of ['id','created_date','updated_date','created_by'])delete merged[key];
-      const rows=await request('PATCH',`?id=eq.${encodeURIComponent(id)}&entity_type=eq.${encodeURIComponent(type)}&select=*`,{payload:merged});
+      const rows=await request('PATCH',`?id=eq.${encodeURIComponent(id)}&entity_type=eq.${encodeURIComponent(type)}&select=*`,{payload:merged},userId);
       const result=Array.isArray(rows)?rows[0]:rows;
       if(!result?.id)throw new Error('Güncelleme reddedildi veya kayıt bulunamadı.');
       return record(result);
@@ -377,7 +374,7 @@ export const base44={
       return {data:result};
     }
     if(name==='currentMemberRole')
-      return requestResource('POST','rpc/current_member_role','',{});
+      return requestResource('POST','rpc/current_member_role','',{},args.userId);
     if(name==='adminReviewQueue')
       return requestResource('POST','rpc/admin_review_queue','',{});
     if(name==='adminModerateRecord') {
