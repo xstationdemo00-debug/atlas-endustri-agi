@@ -1,0 +1,1173 @@
+{
+  "source": "Base44 Atlas Endüstri Ağı, read-only schema listing, 2026-12-06; metadata only, no records",
+  "models": [
+    {
+      "name": "AssistantUsage",
+      "fields": [
+        "day",
+        "message_length",
+        "mode",
+        "status",
+        "user_id"
+      ],
+      "required": [
+        "day",
+        "user_id"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: usage audit and ownership",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "B2BProspect",
+      "fields": [
+        "capability_tags",
+        "city",
+        "company_name",
+        "contact_email",
+        "contact_legal_basis_note",
+        "cooperation_opt_in",
+        "evidence_checked_at",
+        "industry_tags",
+        "is_demo",
+        "iys_check_status",
+        "iys_checked_at",
+        "iys_evidence_ref",
+        "last_contacted_at",
+        "last_reply_at",
+        "last_reply_summary",
+        "manufacturing_family",
+        "match_notes",
+        "material_tags",
+        "next_action",
+        "next_action_date",
+        "notes",
+        "onboarded",
+        "opportunity_fit",
+        "opt_out",
+        "opt_out_at",
+        "opt_out_source",
+        "outreach_channel",
+        "outreach_message_id",
+        "phone",
+        "recipient_business_type",
+        "reply_evidence_ref",
+        "reply_kind",
+        "sector",
+        "source_url",
+        "stage",
+        "verification_level",
+        "website"
+      ],
+      "required": [
+        "company_name"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: admin prospect workflow",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Certificate",
+      "fields": [
+        "company_id",
+        "document_number",
+        "file_name",
+        "file_uri",
+        "is_demo",
+        "issuer",
+        "name",
+        "note",
+        "owner_name",
+        "status",
+        "type",
+        "user_email",
+        "valid_until"
+      ],
+      "required": [
+        "name"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: private non-medical note only",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Company",
+      "fields": [
+        "about",
+        "address",
+        "capability_tags",
+        "city",
+        "cooperation_opt_in",
+        "country",
+        "currency",
+        "district",
+        "email",
+        "employee_count",
+        "industry_tags",
+        "is_demo",
+        "legal_name",
+        "logo_url",
+        "manufacturing_family",
+        "material_tags",
+        "name",
+        "owner_email",
+        "phone",
+        "tax_number",
+        "tax_office",
+        "tender_alert_channels",
+        "tender_alert_interest_sectors",
+        "tender_alert_opt_in",
+        "trades",
+        "type",
+        "verification_note",
+        "verification_status",
+        "verification_submitted_at",
+        "verified_capacity",
+        "website"
+      ],
+      "required": [
+        "name"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: owner CRUD and verification",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "CompanyDocument",
+      "fields": [
+        "company_id",
+        "company_name",
+        "file_name",
+        "file_uri",
+        "is_demo",
+        "name",
+        "note",
+        "owner_email",
+        "status",
+        "type"
+      ],
+      "required": [
+        "company_id",
+        "file_uri",
+        "type"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: quarantine, no scan or authorized download",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "CompanyMember",
+      "fields": [
+        "company_id",
+        "company_name",
+        "email",
+        "full_name",
+        "role",
+        "status",
+        "title"
+      ],
+      "required": [
+        "company_id",
+        "email"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: invitation and membership RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "EfficiencyPilot",
+      "fields": [
+        "accepted_work_units",
+        "actual_days",
+        "actual_total_cost",
+        "agreement_verified",
+        "atlas_share_pct",
+        "baseline_total_cost",
+        "contractor_share_pct",
+        "created_at_local",
+        "employer_share_pct",
+        "employer_type",
+        "evidence_verified",
+        "hse_verified",
+        "is_demo",
+        "overtime_paid_verified",
+        "planned_days",
+        "project_reference",
+        "public_legal_clearance",
+        "quality_accepted",
+        "region",
+        "review_note",
+        "reviewed_by",
+        "scope",
+        "scope_verified",
+        "status",
+        "title",
+        "wages_paid_verified",
+        "worker_count",
+        "workers_share_pct"
+      ],
+      "required": [
+        "employer_type",
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "candidate: private pilot draft RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "FlexibleWorkPilot",
+      "fields": [
+        "acceptance_criteria",
+        "approved_payer",
+        "budget_verified",
+        "category",
+        "complaint_route_defined",
+        "contractual_model_reviewed",
+        "created_from",
+        "currency",
+        "deadline_note",
+        "delivery_mode",
+        "estimated_hours",
+        "is_demo",
+        "legal_model",
+        "offered_gross_budget",
+        "output_definition",
+        "payment_route_verified",
+        "privacy_reviewed",
+        "public_visible",
+        "requesting_company",
+        "required_skills",
+        "review_note",
+        "scope",
+        "status",
+        "tasks_quantity",
+        "title",
+        "work_scope_verified"
+      ],
+      "required": [
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "candidate: private pilot draft RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "IntegrationSetting",
+      "fields": [
+        "description",
+        "endpoint_url",
+        "key",
+        "last_sync",
+        "name",
+        "status"
+      ],
+      "required": [
+        "key",
+        "name"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: admin setting workflow",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "LaunchComplianceTask",
+      "fields": [
+        "blocks_paid_operations",
+        "category",
+        "description",
+        "is_demo",
+        "last_checked_at",
+        "notes",
+        "official_url",
+        "priority",
+        "responsible",
+        "status",
+        "title"
+      ],
+      "required": [
+        "category",
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: admin compliance workflow",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Notification",
+      "fields": [
+        "body",
+        "is_read",
+        "link",
+        "title",
+        "type",
+        "user_email"
+      ],
+      "required": [
+        "title",
+        "user_email"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: owner read and read marking",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Offer",
+      "fields": [
+        "amount",
+        "applicant_email",
+        "applicant_name",
+        "applicant_type",
+        "company_id",
+        "company_name",
+        "currency",
+        "duration_days",
+        "is_demo",
+        "notes",
+        "owner_email",
+        "project_id",
+        "project_title",
+        "status",
+        "team_size",
+        "work_request_id"
+      ],
+      "required": [
+        "amount",
+        "work_request_id"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: submit and decide RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "OpportunityTask",
+      "fields": [
+        "description",
+        "due_date",
+        "evidence_url",
+        "is_demo",
+        "opportunity_id",
+        "phase",
+        "responsible_role",
+        "risk_flag",
+        "status",
+        "title"
+      ],
+      "required": [
+        "opportunity_id",
+        "phase",
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: private opportunity embedded checklist",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "PilotQualification",
+      "fields": [
+        "acceptance_checked",
+        "baseline_duration_days",
+        "budget_confirmed",
+        "budget_note",
+        "buyer_confirmed",
+        "company_name",
+        "desired_duration_days",
+        "inquiry_id",
+        "internal_note",
+        "is_demo",
+        "legal_checked",
+        "location_note",
+        "needed_capabilities",
+        "next_action",
+        "next_action_date",
+        "safety_checked",
+        "scope",
+        "scope_confirmed",
+        "status",
+        "technical_deliverable"
+      ],
+      "required": [
+        "company_name",
+        "inquiry_id"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: commercial qualification",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Project",
+      "fields": [
+        "accommodation",
+        "bid_deadline",
+        "budget_amount",
+        "certifications_required",
+        "city",
+        "company_id",
+        "company_name",
+        "contact_name",
+        "contact_phone",
+        "country",
+        "currency",
+        "delivery_terms",
+        "description",
+        "document_review_required",
+        "eligible_supplier_types",
+        "end_date",
+        "headcount_filled",
+        "headcount_needed",
+        "is_demo",
+        "isg_requirements",
+        "matching_priority",
+        "owner_email",
+        "quantity",
+        "region",
+        "sector",
+        "start_date",
+        "status",
+        "technical_scope",
+        "technical_standards",
+        "title",
+        "trade",
+        "transport",
+        "work_package_type"
+      ],
+      "required": [
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: owner CRUD",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "ProjectOpportunity",
+      "fields": [
+        "acceptance_evidence_url",
+        "bid_decision",
+        "buyer_name",
+        "buyer_type",
+        "city",
+        "commercial_entity_ready",
+        "commercial_owner",
+        "completion_accepted",
+        "counterparty_verified",
+        "country",
+        "currency",
+        "deadline",
+        "deadline_time",
+        "delivery_model_notes",
+        "description",
+        "estimated_value",
+        "hse_qa_plan_verified",
+        "industry",
+        "internal_notes",
+        "is_demo",
+        "last_reviewed_at",
+        "legal_review_verified",
+        "notice_reference",
+        "official_source_url",
+        "opportunity_type",
+        "pilot_eligible",
+        "process_stage",
+        "procurement_eligibility_verified",
+        "public_summary",
+        "public_visible",
+        "publication_checked_at",
+        "readiness",
+        "related_sectors",
+        "required_capabilities",
+        "risk_level",
+        "solution_mode",
+        "source_platform",
+        "source_url",
+        "status_note",
+        "title",
+        "validated_at",
+        "verification_status",
+        "written_agreement_verified"
+      ],
+      "required": [
+        "source_platform",
+        "source_url",
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: private lifecycle and legacy publication separate",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Region",
+      "fields": [
+        "city",
+        "country",
+        "country_code",
+        "currency",
+        "currency_code",
+        "is_active",
+        "language",
+        "timezone"
+      ],
+      "required": [
+        "country"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: region management",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "RevenuePilotQuote",
+      "fields": [
+        "agreed_delivery_date",
+        "agreement_evidence_confirmed",
+        "buyer_identity_checked",
+        "buyer_scope_confirmed",
+        "company_name",
+        "currency",
+        "deliverables",
+        "delivery_evidence_confirmed",
+        "estimated_hours",
+        "evidence_note",
+        "exclusions",
+        "fair_labor_cost",
+        "fair_pay_checked",
+        "inquiry_id",
+        "invoice_reference",
+        "invoicing_route_confirmed",
+        "is_demo",
+        "legal_seller_checked",
+        "legal_seller_note",
+        "next_step",
+        "next_step_date",
+        "offer_valid_until",
+        "out_of_pocket_cost",
+        "payment_evidence_confirmed",
+        "payment_reference",
+        "quote_shared_reference",
+        "quoted_gross_amount",
+        "scope",
+        "service_type",
+        "signed_scope_evidence_confirmed",
+        "status",
+        "target_candidate_count",
+        "verification_method"
+      ],
+      "required": [
+        "company_name",
+        "inquiry_id"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: commercial quote workflow",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "SecurityAuditEvent",
+      "fields": [
+        "action",
+        "actor_user_id",
+        "note",
+        "occurred_at",
+        "outcome",
+        "resource_id",
+        "resource_type"
+      ],
+      "required": [
+        "action",
+        "actor_user_id",
+        "outcome",
+        "resource_type"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: full audit model",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "ServiceInquiry",
+      "fields": [
+        "city",
+        "collected_amount",
+        "company_name",
+        "contact_email",
+        "contact_name",
+        "currency",
+        "description",
+        "is_demo",
+        "notes",
+        "phone",
+        "quoted_amount",
+        "service_type",
+        "status",
+        "trade"
+      ],
+      "required": [
+        "company_name",
+        "contact_email",
+        "description",
+        "service_type"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: public FastAPI intake",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "SupportTicket",
+      "fields": [
+        "assigned_group",
+        "callback_requested",
+        "category",
+        "company_name",
+        "consent_confirmed",
+        "contact_email",
+        "description",
+        "internal_note",
+        "is_demo",
+        "last_contacted_at",
+        "name",
+        "phone",
+        "priority",
+        "source",
+        "status",
+        "subject",
+        "ticket_code"
+      ],
+      "required": [
+        "category",
+        "contact_email",
+        "description",
+        "name",
+        "subject"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: authenticated submit and admin management",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "Team",
+      "fields": [
+        "city",
+        "company_id",
+        "is_demo",
+        "leader_email",
+        "leader_name",
+        "member_names",
+        "name",
+        "owner_email",
+        "project_id",
+        "project_title",
+        "required_size",
+        "size",
+        "start_date",
+        "status",
+        "trade",
+        "work_request_id"
+      ],
+      "required": [
+        "name"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: owner CRUD",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "TenderAlertDelivery",
+      "fields": [
+        "channel",
+        "company_id",
+        "delivery_key",
+        "is_demo",
+        "member_email",
+        "opportunity_id",
+        "reasons",
+        "score",
+        "sent_at",
+        "status"
+      ],
+      "required": [
+        "channel",
+        "company_id",
+        "delivery_key",
+        "opportunity_id"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: in-app dispatch",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "TenderAlertSubscription",
+      "fields": [
+        "admin_note",
+        "company_id",
+        "invoice_reference",
+        "is_demo",
+        "payment_verified",
+        "payment_verified_at",
+        "plan_name",
+        "status",
+        "valid_until"
+      ],
+      "required": [
+        "company_id",
+        "status"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: admin lifecycle",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "TenderAnalysis",
+      "fields": [
+        "admin_note",
+        "approved_at",
+        "approved_by_email",
+        "buyer_name",
+        "city",
+        "currency",
+        "document_file_name",
+        "document_file_uri",
+        "extracted_at",
+        "extraction_note",
+        "is_demo",
+        "item_count",
+        "opportunity_id",
+        "package_count",
+        "reference_no",
+        "status",
+        "summary",
+        "technical_file_name",
+        "technical_file_uri",
+        "technical_uploaded_at",
+        "title",
+        "total_estimated"
+      ],
+      "required": [
+        "document_file_uri",
+        "title"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: private CSV/TXT draft",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "TenderTechnicalClause",
+      "fields": [
+        "analysis_id",
+        "code",
+        "extracted_at",
+        "match_method",
+        "review_note",
+        "review_status",
+        "source_file_name",
+        "source_page",
+        "source_section",
+        "source_status",
+        "source_text",
+        "work_item_id"
+      ],
+      "required": [
+        "analysis_id",
+        "code",
+        "source_file_name",
+        "work_item_id"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: private deterministic matching",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "TenderWorkItem",
+      "fields": [
+        "analysis_id",
+        "category",
+        "code",
+        "description",
+        "is_demo",
+        "line_total",
+        "notes",
+        "position_no",
+        "quantity",
+        "review_status",
+        "sort_order",
+        "unit",
+        "unit_price"
+      ],
+      "required": [
+        "analysis_id",
+        "description"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: CSV items",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "TenderWorkPackage",
+      "fields": [
+        "admin_note",
+        "analysis_id",
+        "approved_at",
+        "approved_by_email",
+        "currency",
+        "discipline",
+        "estimated_value",
+        "is_demo",
+        "item_count",
+        "item_ids",
+        "matching_priority",
+        "name",
+        "quantity_summary",
+        "required_capabilities",
+        "scope_description",
+        "status",
+        "work_package_type"
+      ],
+      "required": [
+        "analysis_id",
+        "name"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: package workflow",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "WorkRequest",
+      "fields": [
+        "certificates_required",
+        "city",
+        "company_id",
+        "company_name",
+        "country",
+        "currency",
+        "daily_rate",
+        "description",
+        "end_date",
+        "filled_count",
+        "headcount",
+        "is_demo",
+        "owner_email",
+        "project_id",
+        "project_title",
+        "start_date",
+        "status",
+        "trade"
+      ],
+      "required": [
+        "project_id",
+        "trade"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: owner CRUD, published view",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "WorkerProfile",
+      "fields": [
+        "availability",
+        "bio",
+        "city",
+        "country",
+        "currency",
+        "daily_rate",
+        "experience_years",
+        "full_name",
+        "is_demo",
+        "is_team_leader",
+        "phone",
+        "team_size",
+        "trade",
+        "user_email",
+        "verified"
+      ],
+      "required": [
+        "full_name",
+        "trade"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "partial: owner CRUD",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "WorkerProtectionReview",
+      "fields": [
+        "authorized_partner_or_is_kur_checked",
+        "case_title",
+        "contracting_employer",
+        "employer_contract_evidence_checked",
+        "employer_identity_checked",
+        "equipment_and_ppe_checked",
+        "evidence_reviewed_at",
+        "is_demo",
+        "job_risk_assessment_checked",
+        "lawful_work_model_checked",
+        "legal_advice_recorded",
+        "lodging_travel_terms_checked",
+        "manager_note",
+        "min_wage_and_overtime_checked",
+        "no_worker_fee_confirmed",
+        "offer_id",
+        "project_reference",
+        "safety_training_checked",
+        "sgk_entry_confirmed",
+        "signed_contract_evidence_checked",
+        "status",
+        "wages_and_payday_written",
+        "work_model",
+        "work_request_id",
+        "worker_case_ref",
+        "worker_copy_and_grievance_checked",
+        "worker_terms_disclosed",
+        "working_hours_rest_checked"
+      ],
+      "required": [
+        "case_title",
+        "work_model"
+      ],
+      "sourceRlsActions": [
+        "create",
+        "delete",
+        "read",
+        "update"
+      ],
+      "candidate": "blocked: admin protection workflow",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "User",
+      "fields": [
+        "role"
+      ],
+      "required": [
+        "role"
+      ],
+      "sourceRlsActions": [],
+      "candidate": "partial: Neon Auth, MFA/OAuth disabled",
+      "acceptance": "not_accepted"
+    }
+  ],
+  "functions": [
+    {
+      "name": "industryGuide",
+      "candidate": "deterministic FastAPI equivalent; no LLM parity",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "publicCaptchaConfig",
+      "candidate": "public FastAPI config",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "notifyOfferSubmission",
+      "candidate": "combined submit-offer RPC; no full external delivery",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "decideOffer",
+      "candidate": "offer decision RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "analyzeTenderDocument",
+      "candidate": "CSV only, private draft and comparison",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "submitServiceInquiry",
+      "candidate": "FastAPI intake; separate commercial desk incomplete",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "verifiedPartnerDirectory",
+      "candidate": "restricted RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "tenderMatches",
+      "candidate": "restricted in-app RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "submitSupportTicket",
+      "candidate": "support RPC",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "inviteCompanyMember",
+      "candidate": "membership invitation RPC, no automatic email",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "submitCompanyVerification",
+      "candidate": "owner intake and quarantine; no scan/approval parity",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "linkTenderTechnicalDocument",
+      "candidate": "TXT exact matching; no broad format parity",
+      "acceptance": "not_accepted"
+    },
+    {
+      "name": "listPublishedTenders",
+      "candidate": "public FastAPI view",
+      "acceptance": "not_accepted"
+    }
+  ],
+  "screens": {
+    "source": 43,
+    "active": 41,
+    "disabled": [
+      "Mfa",
+      "OAuthConsent"
+    ],
+    "anonymousMobile": "passed at 2709978",
+    "realRoleAcceptance": "not_accepted"
+  },
+  "release": {
+    "ready": false,
+    "reason": "isolated real Neon Auth and full workflow/data/rollback acceptance absent"
+  }
+}

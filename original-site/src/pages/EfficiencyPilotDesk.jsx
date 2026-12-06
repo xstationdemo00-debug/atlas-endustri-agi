@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 import { base44 } from '@/api/base44Client';
@@ -57,12 +57,13 @@ export default function EfficiencyPilotDesk() {
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
+  const pending=useRef(null),lock=useRef(false);
   const calc = calculateEfficiency(form);
   const set = (key,value) => setForm(old=>({...old,[key]:value}));
   async function loadRecords() {
     if (!admin) {setLoading(false);return;}
     try {
-      const r = await base44.entities.EfficiencyPilot.list('-created_date',100);
+      const {data:r} = await base44.functions.invoke('privatePilot',{kind:'EfficiencyPilot',action:'list',userId:user.id});
       setRecords(Array.isArray(r)?r:r?.items||[]);
     } catch (e) {
       setError('Pilot kayıtları yüklenemedi. Yönetici yetkisi veya veri modeli kontrol edilmeli.');
@@ -85,7 +86,7 @@ export default function EfficiencyPilotDesk() {
   };
   async function save(event) {
     event.preventDefault();
-    if (!admin || busy) return;
+    if (!admin || busy || lock.current) return;
     setError('');setNotice('');
     if (!form.title.trim() || !calc.validCosts || !calc.validDays || !calc.validWorkerCount || !calc.shareValid) {
       setError('Proje adı, geçerli maliyet ve süre, pozitif tam sayı çalışan sayısı ve toplamı %100 olan pay oranları gerekli.');
@@ -113,15 +114,22 @@ export default function EfficiencyPilotDesk() {
       atlas_share_pct:Number(form.atlas_share_pct),
       status:calc.reviewEligible?'review_pending':'draft',
     };
-    setBusy(true);
+    lock.current=true;setBusy(true);
     try {
-      if (editingId) await base44.entities.EfficiencyPilot.update(editingId,values);
-      else await base44.entities.EfficiencyPilot.create(values);
+      if(editingId){
+        const row=records.find(x=>x.id===editingId);
+        await base44.functions.invoke('privatePilot',{kind:'EfficiencyPilot',action:'update',userId:user.id,id:editingId,revision:row?.revision,data:values});
+      }else{
+        const key=JSON.stringify(values);
+        if(pending.current?.key!==key)pending.current={key,id:crypto.randomUUID()};
+        await base44.functions.invoke('privatePilot',{kind:'EfficiencyPilot',action:'create',userId:user.id,requestId:pending.current.id,data:values});
+        pending.current=null;
+      }
       await loadRecords();
       setEditingId('');
       setNotice('Pilot taslağı kaydedildi. Tasarruf doğrulanmış gelir, çalışan primi veya ödeme yetkisi değildir.');
     } catch (e) {setError('Kayıt kaydedilemedi. Lütfen bağlantıyı ve yönetici erişimini kontrol edin.');}
-    finally {setBusy(false);}
+    finally {lock.current=false;setBusy(false);}
   }
   const real = records.filter(x=>!x.is_demo);
   const pendingReview = real.filter(x=>x.status==='review_pending');
@@ -155,7 +163,7 @@ export default function EfficiencyPilotDesk() {
 
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-950">
         <ShieldAlert size={16} className="mr-2 inline" />
-        <strong>Yönetici pilotu — herhangi bir ödeme talimatı değildir.</strong>
+        <strong>Yalnız yeni, kendi özel pilot taslaklarınız — eski kayıtlar otomatik taşınmaz. Herhangi bir ödeme talimatı değildir.</strong>
         Hesaplamalar yalnızca tahmini karşılaştırmadır. İşçilik, SGK, fazla mesai, İSG, kalite ve garanti
         giderlerini azaltmak veya eksik ödemek tasarruf değildir. Kamu projelerinde özel sektör pay
         dağıtımı uygulanmaz; önce sözleşme ve mevzuat incelemesi gerekir.

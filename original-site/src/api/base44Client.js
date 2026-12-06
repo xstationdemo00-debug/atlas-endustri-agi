@@ -1,3 +1,4 @@
+import {pilotArgs,pilotList,pilotReceipt} from '@/lib/privatePilot';
 import {privateOpportunityList,opportunityArgs,opportunityReceipt} from '@/lib/privateOpportunity';
 import {publicationList,publicationArgs,publicationReceipt} from '@/lib/tenderPublication';
 import {boundCredentials} from '@/lib/sessionIdentity';
@@ -40,7 +41,7 @@ async function requestResource(method, resource, query='', body, expectedUserId)
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
        'rpc/my_company_verification_status', 'rpc/submit_company_verification', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
-       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft','rpc/admin_get_tender_draft_technical','rpc/admin_stage_tender_draft_source','rpc/admin_match_tender_draft_technical','rpc/admin_compare_tender_draft_csv','rpc/admin_delete_private_tender_draft','rpc/my_private_certificate_notes','rpc/create_private_certificate_note','rpc/delete_private_certificate_note','rpc/quarantine_company_document','rpc/admin_tender_publication_list','rpc/admin_set_tender_publication','rpc/admin_private_opportunity',
+       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft','rpc/admin_get_tender_draft_technical','rpc/admin_stage_tender_draft_source','rpc/admin_match_tender_draft_technical','rpc/admin_compare_tender_draft_csv','rpc/admin_delete_private_tender_draft','rpc/my_private_certificate_notes','rpc/create_private_certificate_note','rpc/delete_private_certificate_note','rpc/quarantine_company_document','rpc/admin_tender_publication_list','rpc/admin_set_tender_publication','rpc/admin_private_opportunity','rpc/admin_private_pilot',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
@@ -233,6 +234,12 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='privatePilot'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      const body=pilotArgs(args);
+      const data=await requestResource('POST','rpc/admin_private_pilot','',body,args.userId);
+      return {data:args.action==='list'?pilotList(args.kind,data):pilotReceipt(data,args.action==='create'?undefined:args.id)};
+    }
     if(name==='privateOpportunity'){
       if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
       const body=opportunityArgs(args);

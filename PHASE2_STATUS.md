@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — İki özel pilot ve kaynak kabul envanteri
+
+- 2709978 için dört Actions başarılı: 47629942613, 47629942610, 47629948316, 47629948368; özgün UI ve PostgreSQL işleri başarılı.
+- EfficiencyPilot ve FlexibleWorkPilot ekranlarının çalışmayan kayıt çağrıları yerine doğrulanmış yöneticiye özel RLS tablosu ve sınırlı liste/oluşturma/güncelleme RPC'si bağlandı. Sunucu alan, sayı, pay ve inceleme koşullarını doğrular; yalnız taslak veya inceleme bekleyen, yayın ve ödeme yok. Eski kayıtlar otomatik taşınmaz. Tekrar ve sürüm kontrolü var.
+- 16 sentetik JavaScript kontrolü başarılı; iki Node testi, izole PostgreSQL izin/tekrar/sürüm/inceleme testi ve 28. migration eklendi. Aday CI açık.
+- Base44 salt okunur şema listesi ile 32 özgün modelin adları, alanları, zorunlu alanları ve RLS işlem adları doğrulandı. 13 işlev ve 43 ekran için açık kabul envanteri oluşturuldu; gerçek kabul PASS değildir. Base44 dosya erişimi ücretli plan istiyor; boş Neon proje oluşturma aracı önceki turda reddedildi. Üretim veya özgün kaynak değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel proje fırsat ve kontrol listesi
 
 - 5b61ef8 için dört Actions başarılı: 47629439716, 47629439767, 47629444187, 47629444147; iki UI ve PostgreSQL işi başarılı.
