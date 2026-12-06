@@ -54,6 +54,7 @@ jobs:
           fi
           export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
           node tests/passwordRecovery.browser.mjs
+          node tests/mobileRouteAccess.browser.mjs
           reference=$(node tests/commercialIntake.browser.mjs)
           python - "$atlas_db" "$reference" <<'PY'
           import sqlite3

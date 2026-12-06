@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Etkin rotaların mobil anonim kabul kapsamı
+
+- a14c2f5 için dört Actions başarılı: 47628169450, 47628169528, 47628174277, 47628174329; özgün UI ve PostgreSQL iş akışları tamamlandı.
+- App.jsx ve menü kaynaklarından 41 etkin rota (9 genel, 4 kimlik, 28 korumalı, bunların 15'i yöneticiye özel) doğrulandı. MFA ve OAuthConsent etkin değil; kapsam listesi ve statik tutarlılık testi eklendi.
+- İzole yerel Chromium koşusunda anonim mobil erişim testi, korumalı rotalarda oturum ekranı, genel ve kimlik rotalarında görünür arayüz ve dış ağ engeli için mevcut CI'ya bağlandı. Bu yalnız anonim erişim ve görünürlük testidir; gerçek rollerle işlevsel kabul değildir. Yeni CI henüz yürütülmedi.
+- Neon proje/organizasyon listeleme ve arama araçları Tool not found döndürüyor. Üretim veya canlı test ortamı değiştirilmedi. Gerçek Neon Auth, 32 model/13 işlev işlevsel kabul, MFA/OAuth ve geri dönüş provası açık. Saklama süresi/yedek politikası için ürün sahibi kararı ve uygulama öncesi doğrulama gerekir; mevcut içeriksiz silme makbuzları korunur, otomatik silme etkinleştirilmedi.
+
 ## 6 Aralık 2026 — Özel taslak ve kaynak silme
 
 - eac95bc için dört Actions başarılı: 47627918148, 47627918151, 47627921764, 47627921679; iki özgün UI akışında build-original ve support-access başarılı.

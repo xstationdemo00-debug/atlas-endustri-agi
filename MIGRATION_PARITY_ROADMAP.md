@@ -124,3 +124,4 @@ yardımcı olur, bütün modüllerin tamamlandığını göstermez.
 - Özel kaynak yükleme ve eşleştirme UI CI başarılı. Kayıtlı CSV ile taslak kalemlerinin bağımsız sunucu karşılaştırması eklendi; yeni CI, UI, saklama/silme ve gerçek Neon kabulü açık.
 - Özel CSV karşılaştırma SQL CI başarılı; doğrulamalı yönetici UI bağlantısı eklendi. Aday CI, kaynak silme/saklama ve tam kabul açık.
 - Özel CSV karşılaştırma UI CI başarılı. Özel taslak ve kaynaklarının açık onaylı atomik silme RPC/UI ve içeriksiz tekrar makbuzu eklendi; aday CI, saklama süresi, yedek politikası, diğer belge türleri ve gerçek Neon kabulü açık.
+- Özel taslak silme CI başarılı. 41 etkin rota için menü tutarlılığı ve izole anonim mobil erişim testi CI'ya eklendi. Aday CI, gerçek kullanıcı/rol işlevleri ve tam kabul açık. MFA/OAuth etkin değil.
