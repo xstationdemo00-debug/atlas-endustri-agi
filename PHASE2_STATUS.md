@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Belgeler ve İSG bağımsız özel not altyapısı
+
+- c54a04c için dört Actions başarılı: 47628339593, 47628339616, 47628344391, 47628344384; iki özgün UI ve PostgreSQL akışı başarılı, 41 etkin rotanın anonim mobil kontrolü geçti.
+- Eski çalışmayan Base44 Certificate yükleme/indirme çağrıları yerine mesleki yeterlilik ve İSG eğitim notu için sahiplik korumalı, ayrı RLS tablosu ve sınırlı liste/oluşturma RPC'si eklendi. Kimlik doğrulanmış, engellenmemiş hesap şartı; tekrar isteği, kota, yanıt kapsamı ve tarih kontrolü var. Özel not, belge veya saha uygunluğu doğrulaması değildir.
+- Sağlık türü, belge numarası, dosya içeriği ve işveren paylaşımı etkinleştirilmedi. Özgün ekranın bu özellikleri, silme/saklama, tarama ve gerçek kabul açık. 13 sentetik JavaScript kontrolü başarılı; iki Node testi ve PostgreSQL yetki testleri eklendi. Aday CI henüz yürütülmedi. Üretim değiştirilmedi.
+
 ## 6 Aralık 2026 — Etkin rotaların mobil anonim kabul kapsamı
 
 - a14c2f5 için dört Actions başarılı: 47628169450, 47628169528, 47628174277, 47628174329; özgün UI ve PostgreSQL iş akışları tamamlandı.
