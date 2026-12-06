@@ -86,3 +86,4 @@ RESET ROLE;
 \ir tender_draft_sources.sql
 \ir tender_draft_technical_matches.sql
 \ir tender_draft_technical_read.sql
+\ir tender_draft_csv_compare.sql

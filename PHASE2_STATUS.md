@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 6 Aralık 2026 — Özel CSV kaynak/taslak tutarlılık kontrolü
+
+- e1986ea için dört Actions başarılı: 47627483984, 47627483993, 47627488765, 47627488780; iki özgün UI akışında build-original ve support-access başarılı.
+- Kayıtlı CSV metni bağımsız sunucu ayrıştırıcısıyla poz, açıklama, birim, miktar ve sıra bazında özel taslakla karşılaştırılır. UTF-8 BOM, CRLF, tırnak, iki ayraç ve ondalık biçimleri, alan ve satır sınırları ile tekrar kontrolü uygulanır. Sahiplik ve yönetici kontrolü sunucudadır; kaynak yok/tutarlı/farklı durumları yalnız sınırlı makbuzla döner. Hatalı kaynak reddedilir. Bu işlem kaynak özgünlüğü, teknik onay veya yayın değildir.
+- Sentetik PostgreSQL parser, rol, sahiplik, eşitlik/fark, hatalı kaynak, veri sızıntısı ve değişmezlik testleri mevcut CI zincirine eklendi. Yerelde SQL yürütülmedi; aday CI bekliyor. İstemci bağlantısı, saklama/silme, resmî kaynak doğrulaması ve gerçek Neon kabulü açık. Üretim veya canlı test dağıtımı değiştirilmedi.
+
 ## 6 Aralık 2026 — Özel ihale kaynak aktarımı ve eşleştirme başlatma
 
 - 410aea6 için dört Actions başarılı: 47627276826, 47627276842, 47627279986, 47627280008; iki özgün UI akışında build-original ve support-access başarılı.
