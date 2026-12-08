@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 9 Aralık 2026 — Yasal hazırlık önizleme güvenlik düzeltmesi
+
+- b0fcb7c push/PR dört CI başarılı (47652401787, 47652401778, 47652410359, 47652410345).
+- Önizlemenin alanları açık izin listesine indirildi; bilinmeyen öncelik kritik, bilinmeyen durum yapılacak sayılır. Kritik veya belirsiz ücretli operasyon ön koşulu korunur; boş ve tekrar kimlikleri reddedilir. Bu istemci korumasıdır, sunucu yetkisi yerine geçmez.
+- Beyan edilen tamamlanma ve muafiyet doğrulanmış belge gibi gösterilmez; yükleme boş sonuçtan ayrılır. Resmî onay, tahsilat veya yeni yazma yolu açılmaz.
+- Node 22.16.0 ile beş sentetik legalReadiness testi yerelde geçti. Yeni React derlemesi ve tam CI henüz sonuçlanmadı. Yerel git DNS erişimi yok; izinli GitHub bağlayıcısı kullanılır. Sunucu yazma, belge doğrulaması, gerçek Neon Auth ve tam kabul açık. Üretim değiştirilmedi.
+
 ## 6 Aralık 2026 — Yasal hazırlık salt okunur güvenlik adımı
 
 - 74825e7 dört CI başarılı (47633399897, 47633399882, 47633405045, 47633404990); dokuz aşamalı proje ve sentetik geri yükleme geçti.
