@@ -1,10 +1,16 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 11 Aralık 2026 — Yasal inceleme ekranı bağlantısı
+
+- d95cf45 dört CI başarılı (48718310907, 48718310970, 48718317118, 48718317138). Geçici PostgreSQL support-access 149758217656 ve özgün arayüz birim testi/derleme adımları başarılı; gerçek Neon Auth değil.
+- Yöneticiye özel okuma isteği sahiplik, demo/eski kayıt dışlama ve yanıt metadata kontrolleri ile daraltıldı. Yalnız geçerli sürümü olan üç çalışma aşaması için düzenleme formu; açık onay, çift gönderim engeli, hesap bazında yeniden bağlama, sunucu makbuzu ve kalıcı yeniden okuma eşleşmesi eklendi. Kritik engeller, resmî onay/muafiyet ve ödeme güvenliği değişmedi.
+- Sürüm ve makbuz eşleşmesi için iki yeni sentetik birim testi eklendi; bu adayın CI sonucu henüz yok. Gerçek mobil tarayıcı→PostgreSQL yasal inceleme akışı, gerçek Neon Auth, belge/not doğrulaması ve tam kabul açık. Önceki yerel test beyanları kanıtlanamadığından düzeltildi; CI kanıtları korunur. Üretim veya özgün kaynak değiştirilmedi.
+
 ## 11 Aralık 2026 — Yetkili yasal hazırlık inceleme aşaması
 
 - 5154255 için dört push/PR CI başarılı (48164095035, 48164094911, 48164105242, 48164105249). Özgün ekranın durum düzenleme sözleşmesi salt okunur incelendi.
 - Sahibi doğrulanmış, engellenmemiş yöneticiye özel, demo/eski kayıt dışı `LaunchComplianceTask` için yalnız todo/in_review/in_progress geçişleri, açık onay, satır kilidi ve sürüm kontrolü olan aday RPC eklendi. Önceki terminal durum, belge, ödeme, muafiyet ve kritik alanlar değişmez. İşlem başına özel audit kaydı; aynı durum tekrarında yazım yok. Genel CRUD yetkisi genişletilmedi.
-- İstemci adaptörü ve dar makbuz doğrulaması eklendi; Node 22.16.0 ile üç sentetik birim testi yerelde geçti (test import yolu yerel dizine uyarlanmış). PostgreSQL sentetik yetki, sahiplik, sürüm, korunan alan ve audit testleri mevcut CI'ya eklendi; yerel PostgreSQL bulunmadığından yeni SQL testi çalıştırılmadı. Yeni CI henüz sonuçlanmadı.
+- İstemci adaptörü ve dar makbuz doğrulaması eklendi; Üç sentetik birim testi eklendi; yerel çalıştırma kanıtı mevcut değil. PostgreSQL sentetik yetki, sahiplik, sürüm, korunan alan ve audit testleri mevcut CI'ya eklendi; yerel PostgreSQL bulunmadığından yeni SQL testi çalıştırılmadı. Yeni CI henüz sonuçlanmadı.
 - UI düzenleme bağlantısı, gerçek Neon Auth, belge doğrulama, not/kanıt saklama ve tam kabul açık. Üretim veya özgün kaynak değiştirilmedi.
 
 ## 9 Aralık 2026 — Yasal hazırlık önizleme güvenlik düzeltmesi
@@ -12,7 +18,7 @@
 - b0fcb7c push/PR dört CI başarılı (47652401787, 47652401778, 47652410359, 47652410345).
 - Önizlemenin alanları açık izin listesine indirildi; bilinmeyen öncelik kritik, bilinmeyen durum yapılacak sayılır. Kritik veya belirsiz ücretli operasyon ön koşulu korunur; boş ve tekrar kimlikleri reddedilir. Bu istemci korumasıdır, sunucu yetkisi yerine geçmez.
 - Beyan edilen tamamlanma ve muafiyet doğrulanmış belge gibi gösterilmez; yükleme boş sonuçtan ayrılır. Resmî onay, tahsilat veya yeni yazma yolu açılmaz.
-- Node 22.16.0 ile beş sentetik legalReadiness testi yerelde geçti. Yeni React derlemesi ve tam CI henüz sonuçlanmadı. Yerel git DNS erişimi yok; izinli GitHub bağlayıcısı kullanılır. Sunucu yazma, belge doğrulaması, gerçek Neon Auth ve tam kabul açık. Üretim değiştirilmedi.
+- Beş sentetik legalReadiness testi eklendi; yerel çalıştırma kanıtı mevcut değil. Yeni React derlemesi ve tam CI henüz sonuçlanmadı. Yerel git DNS erişimi yok; izinli GitHub bağlayıcısı kullanılır. Sunucu yazma, belge doğrulaması, gerçek Neon Auth ve tam kabul açık. Üretim değiştirilmedi.
 
 ## 6 Aralık 2026 — Yasal hazırlık salt okunur güvenlik adımı
 

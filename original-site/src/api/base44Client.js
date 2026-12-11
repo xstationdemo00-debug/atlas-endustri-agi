@@ -245,7 +245,16 @@ export const base44={
       if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
       const role=await requestResource('POST','rpc/current_member_role','',{},args.userId);
       if(role?.role!=='admin')throw Error('Yönetici yetkisi gerekli.');
-      return {data:legalReadinessRows(await ownedRecords('LaunchComplianceTask',args.userId))};
+      const rows=[];
+      for(let offset=0;offset<2000;offset+=100){
+        const query='?select=id,payload,updated_at,owner_auth_user_id,is_demo,legacy_source_id&entity_type=eq.LaunchComplianceTask&owner_auth_user_id=eq.'+encodeURIComponent(args.userId)+'&is_demo=eq.false&legacy_source_id=is.null&order=id.asc&limit=100&offset='+offset;
+        const batch=await request('GET',query,undefined,args.userId);
+        if(!Array.isArray(batch)||batch.some(row=>!row||row.owner_auth_user_id!==args.userId||row.is_demo!==false||row.legacy_source_id!==null))throw Error('Yasal hazırlık sahiplik yanıtı doğrulanamadı.');
+        rows.push(...batch.map(record));
+        if(batch.length<100)break;
+        if(offset>=1900)throw Error('Yasal hazırlık kayıt sınırı aşıldı.');
+      }
+      return {data:legalReadinessRows(rows)};
     }
     if(name==='privatePilot'){
       if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
