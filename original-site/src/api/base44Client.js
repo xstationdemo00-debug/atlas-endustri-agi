@@ -1,3 +1,14 @@
+import {legalReviewArgs,legalReviewReceipt} from '@/lib/legalReadinessMutation';
+import {legalReadinessRows} from '@/lib/legalReadiness';
+import {pilotArgs,pilotList,pilotReceipt} from '@/lib/privatePilot';
+import {privateOpportunityList,opportunityArgs,opportunityReceipt} from '@/lib/privateOpportunity';
+import {publicationList,publicationArgs,publicationReceipt} from '@/lib/tenderPublication';
+import {boundCredentials} from '@/lib/sessionIdentity';
+import {quarantineUploadArgs,quarantineUploadReceipt} from '@/lib/companyQuarantineUpload';
+import {noteArgs,noteList,noteReceipt,noteDeleteReceipt} from '@/lib/privateCertificateNotes';
+import {sourceByteCount,sourceArgs,sourceReceipt,matchReceipt,csvCompareReceipt} from '@/lib/privateTenderSourceActions';
+import {normalizePrivateTechnical} from '@/lib/privateTenderTechnical';
+import {normalizeDraftList,normalizeDraftDetail,draftDetailArgs,draftCreateArgs,normalizeDraftReceipt,normalizeDraftDeletion} from '@/lib/privateTenderDrafts';
 /**
  * Base44 compatibility adapter for the independent Atlas migration.
  *
@@ -19,28 +30,24 @@ const WRITABLE_ENTITY_TYPES = new Set(['Project', 'WorkRequest', 'Offer', 'Worke
 const DENY_MESSAGE = 'Bu işlemin Base44 → Render/Neon aktarımı henüz tamamlanmadı.';
 const unavailable = async () => { throw new Error(DENY_MESSAGE); };
 
-async function credentials() {
-  if (!neonAuth || !DATA_API) throw new Error('Bağımsız veri API bağlantısı kurulamadı.');
-  const session = await neonAuth.getSession();
-  const user = session?.data?.user || session?.user;
-  if (session?.error || !user?.id) throw new Error('Devam etmek için doğrulanmış hesabınızla giriş yapın.');
-  if (typeof neonAuth.getJWTToken !== 'function') throw new Error('Neon Auth JWT desteklenmiyor.');
-  const result = await neonAuth.getJWTToken();
-  const token = typeof result === 'string' ? result : result?.data?.token || result?.token;
-  if (!token || typeof token !== 'string') throw new Error('Güvenli erişim belirteci alınamadı.');
-  return { token, userId: user.id };
+async function credentials(expectedUserId) {
+  if (!DATA_API) throw new Error('Bağımsız veri API bağlantısı kurulamadı.');
+  return boundCredentials(neonAuth,expectedUserId);
 }
 
-async function requestResource(method, resource, query='', body) {
+async function requestResource(method, resource, query='', body, expectedUserId) {
   if (!['entity_records','published_work_requests','incoming_offers',
        'rpc/submit_work_request_offer','rpc/decide_work_request_offer',
        'rpc/current_member_role','rpc/admin_review_queue','rpc/admin_moderate_record',
+       'rpc/verified_partner_directory','rpc/tender_matches','rpc/admin_tender_subscriptions','rpc/admin_set_tender_subscription_status','rpc/my_tender_preferences',
        'rpc/invite_company_member','rpc/list_company_members',
        'rpc/my_company_invitations','rpc/accept_company_invitation','rpc/mark_my_notifications',
+       'rpc/my_company_verification_status', 'rpc/submit_company_verification', 'rpc/admin_company_verification_queue', 'rpc/admin_company_document_quarantine', 'rpc/my_company_document_quarantine', 'rpc/withdraw_company_document_quarantine',
+       'rpc/admin_list_my_tender_analysis_drafts','rpc/admin_get_my_tender_analysis_draft','rpc/admin_create_tender_analysis_draft','rpc/admin_get_tender_draft_technical','rpc/admin_stage_tender_draft_source','rpc/admin_match_tender_draft_technical','rpc/admin_compare_tender_draft_csv','rpc/admin_delete_private_tender_draft','rpc/my_private_certificate_notes','rpc/create_private_certificate_note','rpc/delete_private_certificate_note','rpc/quarantine_company_document','rpc/admin_tender_publication_list','rpc/admin_set_tender_publication','rpc/admin_private_opportunity','rpc/admin_private_pilot','rpc/admin_set_legal_review_stage',
        'rpc/submit_my_support_ticket','rpc/admin_list_support_tickets','rpc/admin_update_support_ticket'].includes(resource)) {
     throw new Error('Desteklenmeyen Atlas veri yolu.');
   }
-  const {token} = await credentials();
+  const {token} = await credentials(expectedUserId);
   const headers = {
     Authorization: `Bearer ${token}`,
     'Accept-Profile': 'atlas_app',
@@ -65,7 +72,7 @@ async function requestResource(method, resource, query='', body) {
   }
   return value;
 }
-const request = (method,query,body) => requestResource(method,'entity_records',query,body);
+const request = (method,query,body,userId) => requestResource(method,'entity_records',query,body,userId);
 
 function record(row) {
   if (!row || typeof row !== 'object') return null;
@@ -80,11 +87,12 @@ function record(row) {
   };
 }
 
-async function ownedRecords(type) {
+async function ownedRecords(type,userId) {
+  if(userId===undefined)({userId}=await credentials());
   const result=[];
   for (let offset=0; offset<2000; offset+=100) {
     const q=`?select=id,payload,created_at,updated_at,owner_auth_user_id&entity_type=eq.${encodeURIComponent(type)}&order=created_at.desc&limit=100&offset=${offset}`;
-    const page=await request('GET',q);
+    const page=await request('GET',q,undefined,userId);
     if (!Array.isArray(page)) throw new Error('Beklenmeyen veri yanıtı.');
     result.push(...page.map(record));
     if(page.length<100)break;
@@ -95,14 +103,15 @@ async function ownedRecords(type) {
 
 
 async function visibleRecords(type) {
-  const owned = await ownedRecords(type);
+  const {userId}=await credentials();
+  const owned = await ownedRecords(type,userId);
   if (type === 'WorkRequest') {
-    const publicRows = await requestResource('GET','published_work_requests','?select=*&limit=100');
+    const publicRows = await requestResource('GET','published_work_requests','?select=*&limit=100',undefined,userId);
     if (!Array.isArray(publicRows)) throw new Error('Yayımlanmış iş talepleri alınamadı.');
     return mergeById(owned, publicRows.map(normalizePublicWorkRequest));
   }
   if (type === 'Offer') {
-    const incoming = await requestResource('GET','incoming_offers','?select=*&limit=200');
+    const incoming = await requestResource('GET','incoming_offers','?select=*&limit=200',undefined,userId);
     if (!Array.isArray(incoming)) throw new Error('Gelen teklifler alınamadı.');
     return mergeById(owned, incoming.map(normalizeIncomingOffer));
   }
@@ -146,10 +155,11 @@ function entity(type) {
       return asLegacyCollection(rows.map(normalizeSupportTicket));
     },
     update:async(id,patch={})=>{
-      const rows=await requestResource('POST','rpc/admin_list_support_tickets','',{p_limit:200});
+      const {userId}=await credentials();
+      const rows=await requestResource('POST','rpc/admin_list_support_tickets','',{p_limit:200},userId);
       const current=Array.isArray(rows)?rows.find(x=>x.id===id):null;
       if(!current)throw new Error('Destek kaydı bulunamadı veya yönetici yetkisi yok.');
-      const result=await requestResource('POST','rpc/admin_update_support_ticket','',adminSupportArgs(current,patch));
+      const result=await requestResource('POST','rpc/admin_update_support_ticket','',adminSupportArgs(current,patch),userId);
       if(!result?.ok)throw new Error('Destek kaydı güncellenemedi.');
       return normalizeSupportTicket({...current,...patch});
     },
@@ -187,7 +197,7 @@ function entity(type) {
       const {userId}=await credentials();
       const payload={...data};
       for(const key of ['id','created_date','updated_date','created_by'])delete payload[key];
-      const rows=await request('POST','?select=*',[{entity_type:type,owner_auth_user_id:userId,payload}]);
+      const rows=await request('POST','?select=*',[{entity_type:type,owner_auth_user_id:userId,payload}],userId);
       const result=Array.isArray(rows)?rows[0]:rows;
       if(!result?.id)throw new Error('Kayıt doğrulanamadı.');
       return record(result);
@@ -200,12 +210,13 @@ function entity(type) {
         return {id,is_read:true};
       }
       if(!WRITABLE_ENTITY_TYPES.has(type))throw new Error(DENY_MESSAGE);
-      const existing=await ownedRecords(type);
+      const {userId}=await credentials();
+      const existing=await ownedRecords(type,userId);
       const source=existing.find(x=>x.id===id);
       if(!source)throw new Error('Kayıt size ait değil veya bulunamadı.');
       const merged={...source,...data};
       for(const key of ['id','created_date','updated_date','created_by'])delete merged[key];
-      const rows=await request('PATCH',`?id=eq.${encodeURIComponent(id)}&entity_type=eq.${encodeURIComponent(type)}&select=*`,{payload:merged});
+      const rows=await request('PATCH',`?id=eq.${encodeURIComponent(id)}&entity_type=eq.${encodeURIComponent(type)}&select=*`,{payload:merged},userId);
       const result=Array.isArray(rows)?rows[0]:rows;
       if(!result?.id)throw new Error('Güncelleme reddedildi veya kayıt bulunamadı.');
       return record(result);
@@ -225,6 +236,167 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if(name==='legalReviewStage'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      const body=legalReviewArgs(args.id,args.updated_at,args.stage,args.confirm);
+      return {data:legalReviewReceipt(await requestResource('POST','rpc/admin_set_legal_review_stage','',body,args.userId),body)};
+    }
+    if(name==='legalReadinessPreview'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      const role=await requestResource('POST','rpc/current_member_role','',{},args.userId);
+      if(role?.role!=='admin')throw Error('Yönetici yetkisi gerekli.');
+      const rows=[];
+      for(let offset=0;offset<2000;offset+=100){
+        const query='?select=id,payload,updated_at,owner_auth_user_id,is_demo,legacy_source_id&entity_type=eq.LaunchComplianceTask&owner_auth_user_id=eq.'+encodeURIComponent(args.userId)+'&is_demo=eq.false&legacy_source_id=is.null&order=id.asc&limit=100&offset='+offset;
+        const batch=await request('GET',query,undefined,args.userId);
+        if(!Array.isArray(batch)||batch.some(row=>!row||row.owner_auth_user_id!==args.userId||row.is_demo!==false||row.legacy_source_id!==null))throw Error('Yasal hazırlık sahiplik yanıtı doğrulanamadı.');
+        rows.push(...batch.map(record));
+        if(batch.length<100)break;
+        if(offset>=1900)throw Error('Yasal hazırlık kayıt sınırı aşıldı.');
+      }
+      return {data:legalReadinessRows(rows)};
+    }
+    if(name==='privatePilot'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      const body=pilotArgs(args);
+      const data=await requestResource('POST','rpc/admin_private_pilot','',body,args.userId);
+      return {data:args.action==='list'?pilotList(args.kind,data):pilotReceipt(data,args.action==='create'?undefined:args.id)};
+    }
+    if(name==='privateOpportunity'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      const body=opportunityArgs(args);
+      const data=await requestResource('POST','rpc/admin_private_opportunity','',body,args.userId);
+      return {data:args.action==='list'?privateOpportunityList(data):opportunityReceipt(data,args.action==='create'?undefined:args.id)};
+    }
+    if(name==='adminTenderPublicationList'||name==='adminSetTenderPublication'){
+      if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
+      if(name==='adminTenderPublicationList')return {data:publicationList(await requestResource('POST','rpc/admin_tender_publication_list','',{},args.userId))};
+      const body=publicationArgs(args.id,args.updated_at,args.action,args.patch,args.confirm);
+      return {data:publicationReceipt(await requestResource('POST','rpc/admin_set_tender_publication','',body,args.userId),args.id,args.action)};
+    }
+    if(name==='deletePrivateCertificateNote'){
+      if(typeof args.userId!=='string'||!args.userId||args.confirm!=='SİL')throw Error('Açık silme onayı gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      return {data:noteDeleteReceipt(await requestResource('POST','rpc/delete_private_certificate_note','',{p_id,p_confirm:true},args.userId),args.id)};
+    }
+    if(name==='uploadCompanyQuarantine'){
+      if(typeof args.userId!=='string'||!args.userId||args.confirm!==true)throw Error('Açık yükleme onayı gerekli.');
+      const body=quarantineUploadArgs(args.company_id,args.type,args.bytes);
+      const data=await requestResource('POST','rpc/quarantine_company_document','',body,args.userId);
+      return {data:quarantineUploadReceipt(data,args.bytes.length)};
+    }
+    if(name==='myPrivateCertificateNotes'||name==='createPrivateCertificateNote'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      if(name==='myPrivateCertificateNotes')return {data:noteList(await requestResource('POST','rpc/my_private_certificate_notes','',{},args.userId))};
+      const body=noteArgs(args.requestId,args.form);
+      return {data:noteReceipt(await requestResource('POST','rpc/create_private_certificate_note','',body,args.userId))};
+    }
+    if(name==='createPrivateTenderDraft'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const body=draftCreateArgs(args.requestId,args.title,args.rows);
+      const value=await requestResource('POST','rpc/admin_create_tender_analysis_draft','',body,args.userId);
+      return {data:normalizeDraftReceipt(value,body.p_items.length)};
+    }
+    if(name==='stagePrivateTenderSource'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const body=sourceArgs(args.id,args.kind,args.text);
+      const value=await requestResource('POST','rpc/admin_stage_tender_draft_source','',body,args.userId);
+      return {data:sourceReceipt(value,args.id,args.kind,sourceByteCount(args.text))};
+    }
+    if(name==='comparePrivateTenderCsv'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      if(!Number.isInteger(args.itemCount)||args.itemCount<1||args.itemCount>200)throw new Error('Geçersiz taslak kalem sayısı.');
+      const value=await requestResource('POST','rpc/admin_compare_tender_draft_csv','',{p_draft_id:p_id},args.userId);
+      return {data:csvCompareReceipt(value,args.id,args.itemCount)};
+    }
+    if(name==='matchPrivateTenderTechnical'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      if(!Number.isInteger(args.itemCount)||args.itemCount<1||args.itemCount>200)throw new Error('Geçersiz taslak kalem sayısı.');
+      const value=await requestResource('POST','rpc/admin_match_tender_draft_technical','',{p_draft_id:p_id},args.userId);
+      return {data:matchReceipt(value,args.id,args.itemCount)};
+    }
+    if(name==='getPrivateTenderTechnical'){
+      if(typeof args.userId!=='string'||!args.userId)throw new Error('Oturum gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      const value=await requestResource('POST','rpc/admin_get_tender_draft_technical','',{p_draft_id:p_id},args.userId);
+      return {data:normalizePrivateTechnical(value,args.id,args.items)};
+    }
+    if(name==='deletePrivateTenderDraft'){
+      if(typeof args.userId!=='string'||!args.userId||args.confirm!=='SİL')throw new Error('Açık silme onayı gerekli.');
+      const {p_id}=draftDetailArgs(args.id);
+      const value=await requestResource('POST','rpc/admin_delete_private_tender_draft','',{p_draft_id:p_id,p_confirm:true},args.userId);
+      return {data:normalizeDraftDeletion(value,args.id)};
+    }
+    if(name==='listPrivateTenderDrafts')return {data:normalizeDraftList(await requestResource('POST','rpc/admin_list_my_tender_analysis_drafts','',{p_limit:50},args.userId))};
+    if(name==='getPrivateTenderDraft')return {data:normalizeDraftDetail(await requestResource('POST','rpc/admin_get_my_tender_analysis_draft','',draftDetailArgs(args.id),args.userId),args.id)};
+    if(name==='submitCompanyVerification') {
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if(typeof args?.company_id!=='string'||!uuid.test(args.company_id))throw new Error('Geçersiz firma kimliği.');
+      const data=await requestResource('POST','rpc/submit_company_verification','',{p_company_id:args.company_id});
+      return {data};
+    }
+    if(name==='myCompanyDocumentQuarantine'||name==='withdrawCompanyDocumentQuarantine') {
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if(typeof args.company_id!=='string'||!uuid.test(args.company_id))throw new Error('Geçersiz firma kimliği.');
+      const body={p_company_id:args.company_id};
+      const withdrawal=name==='withdrawCompanyDocumentQuarantine';
+      if(withdrawal){
+        if(typeof args.upload_id!=='string'||!uuid.test(args.upload_id))throw new Error('Geçersiz belge kimliği.');
+        body.p_upload_id=args.upload_id;
+      }
+      const data=await requestResource('POST',withdrawal?'rpc/withdraw_company_document_quarantine':'rpc/my_company_document_quarantine','',body,args.userId);
+      return {data};
+    }
+    if(name==='adminCompanyDocumentQuarantine') {
+      const data=await requestResource('POST','rpc/admin_company_document_quarantine','',{p_limit:50});
+      return {data};
+    }
+    if(name==='adminCompanyVerificationQueue') {
+      const data=await requestResource('POST','rpc/admin_company_verification_queue','',{p_limit:50});
+      return {data};
+    }
+    if(name==='myCompanyVerificationStatus') {
+      if(typeof args?.company_id!=='string'||!args.company_id) throw new Error('Firma kimliği gerekli.');
+      const data=await requestResource('POST','rpc/my_company_verification_status','',{p_company_id:args.company_id});
+      if(data?.ok!==true || data.company_id!==args.company_id || !['submitted','no_open_intake'].includes(data.intake_status)
+        || !Array.isArray(data.evidence)) throw new Error('Firma başvuru durumu doğrulanamadı.');
+      return {data};
+    }
+    if(name==='myTenderPreferences') {
+      const data=await requestResource('POST','rpc/my_tender_preferences','',args);
+      if(data?.ok!==true) throw new Error('Bildirim tercihleri doğrulanamadı.');
+      return {data};
+    }
+    if(name==='setTenderSubscriptionStatus') {
+      const status=args?.p_status;
+      const id=args?.p_subscription_id;
+      if(!id || !['suspended','cancelled'].includes(status)) throw new Error('Geçersiz abonelik işlemi.');
+      const data=await requestResource('POST','rpc/admin_set_tender_subscription_status','',{
+        p_subscription_id:id,p_status:status
+      });
+      if(data?.ok!==true || data?.status!==status || data?.id!==id) throw new Error('Abonelik durumu doğrulanamadı.');
+      return {data};
+    }
+    if(name==='adminTenderSubscriptions') {
+      const data=await requestResource('POST','rpc/admin_tender_subscriptions','',args);
+      if(!data?.ok) throw new Error('Abonelik işlemi doğrulanamadı.');
+      return {data};
+    }
+    if(name==='tenderMatches') {
+      const scope=args?.scope??'my';
+      if(!['my','admin'].includes(scope)) throw new Error('Geçersiz eşleştirme işlemi.');
+      const data=await requestResource('POST','rpc/tender_matches','',{
+        p_scope:scope,p_confirm_delivery:args?.confirm_delivery===true
+      });
+      if(!data?.ok) throw new Error('İhale eşleştirme işlemi doğrulanamadı.');
+      return {data};
+    }
+    if(name==='verifiedPartnerDirectory') {
+      const data=await requestResource('POST','rpc/verified_partner_directory','',{});
+      return {data};
+    }
     if(name==='submitSupportTicket'){
       const data=await requestResource('POST','rpc/submit_my_support_ticket','',supportRpcArgs(args));
       if(!data?.ok||!data?.ticket_code)throw new Error('Destek talebi kaydedilemedi.');
@@ -245,7 +417,7 @@ export const base44={
       return {data:result};
     }
     if(name==='currentMemberRole')
-      return requestResource('POST','rpc/current_member_role','',{});
+      return requestResource('POST','rpc/current_member_role','',{},args.userId);
     if(name==='adminReviewQueue')
       return requestResource('POST','rpc/admin_review_queue','',{});
     if(name==='adminModerateRecord') {

@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { CheckCircle2, ExternalLink, Filter, RefreshCw, ShieldAlert } from 'lucide-react';
 
 const allowedHosts=new Set(['ekap.kik.gov.tr','gaski.gov.tr','www.gaski.gov.tr','ted.europa.eu','ungm.org','www.ungm.org','ecepp.ebrd.com','projects.worldbank.org']);
-function safeLink(s){try{const u=new URL(s);return u.protocol==='https:'&&allowedHosts.has(u.hostname)?u.href:'';}catch{return '';}}
+function safeLink(s){try{const u=new URL(s);return u.protocol==='https:'&&allowedHosts.has(u.hostname)&&!u.username&&!u.password&&!u.port&&!/[\\\s]/.test(s)?u.href:'';}catch{return '';}}
 function initialForm(x){return {title:x.title||'',public_summary:x.public_summary||'',official_source_url:x.official_source_url||x.source_url||'',deadline:x.deadline||'',deadline_time:x.deadline_time||'',city:x.city||'',industry:x.industry||''};}
 export default function TenderModeration(){
  const {user}=useAuth();
@@ -19,8 +19,7 @@ export default function TenderModeration(){
    if(!admin){setLoading(false);return;}
    setLoading(true);setError('');
    try{
-    const r=await base44.entities.ProjectOpportunity.list('-created_date',300);
-    const rows=Array.isArray(r)?r:r?.items||[];
+    const {data:rows}=await base44.functions.invoke('adminTenderPublicationList',{userId:user.id});
     setList(rows);
     const currentId=rows.some(x=>x.id===selected)?selected:rows[0]?.id||'';
     setSelected(currentId);
@@ -39,34 +38,28 @@ export default function TenderModeration(){
   if(makeVisible&&!valid){setError('Yayın için gerçek İKN, doğrulanmış resmî HTTPS bağlantısı, son tarih/saat ve açıklama gerekli. Test kaydı yayımlanamaz.');return;}
   setBusy(true);setNotice('');setError('');
   try{
-   const patch={...form};
-   if(makeVisible){
-    patch.verification_status='source_checked';
-    patch.public_visible=true;
-    patch.publication_checked_at=new Date().toISOString();
-   }
-   await base44.entities.ProjectOpportunity.update(current.id,patch);
+   await base44.functions.invoke('adminSetTenderPublication',{userId:user.id,id:current.id,updated_at:current.updated_at,action:makeVisible?'publish':'draft',patch:{...form},confirm:true});
    await load();
-   setNotice(makeVisible?'İlan halka açık fırsat panosuna gönderildi. Resmî kaynak değişikliklerini izlemeniz gerekir.':'İlan taslağı kaydedildi.');
+   setNotice(makeVisible?'İlan halka açık fırsat panosuna gönderildi. Resmî kaynak değişikliklerini izlemeniz gerekir.':'İlan taslağı kaydedildi; varsa önceki yayın kaldırıldı.');
   }catch(e){setError('Kayıt güncellenemedi. Erişim ve alanları kontrol edin.');}
   finally{setBusy(false);}
  }
  async function unpublish(){
   if(!current||busy)return;
   setBusy(true);setNotice('');setError('');
-  try{await base44.entities.ProjectOpportunity.update(current.id,{public_visible:false});await load();setNotice('İlan halka açık panodan kaldırıldı.');}
+  try{await base44.functions.invoke('adminSetTenderPublication',{userId:user.id,id:current.id,updated_at:current.updated_at,action:'withdraw',patch:{},confirm:true});await load();setNotice('İlan halka açık panodan kaldırıldı.');}
   catch(e){setError('Yayından kaldırma başarısız.');}finally{setBusy(false);}
  }
  if(!admin)return <div className="rounded-xl border border-border bg-card p-8"><ShieldAlert/><h1 className="mt-3 text-xl font-bold">İhale yayın yönetimi</h1><p className="mt-2 text-sm text-muted-foreground">Bu alan yalnızca yetkili yöneticiye açıktır.</p></div>;
  return <div className="mx-auto max-w-7xl space-y-5 pb-10">
-  <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase text-amber-700">Atlas Endüstri Ağı · Kaynak denetimi</p><h1 className="mt-1 text-2xl font-black">İhale yayını kontrol merkezi</h1><p className="mt-2 text-sm text-muted-foreground">Fırsat Radarı'ndan gelen taslaklar önce doğrulanır. Yalnızca seçilen ilanların özet bilgileri kamuya açılır.</p></div><div className="flex gap-2"><button onClick={load} className="rounded-lg border border-border bg-card px-3 py-2 text-sm"><RefreshCw size={16} className="mr-1 inline"/>Yenile</button><a href="/#/ihaleler" target="_blank" rel="noreferrer" className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white">Canlı panoya git</a></div></div>
+  <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase text-amber-700">Atlas Endüstri Ağı · Kaynak denetimi</p><h1 className="mt-1 text-2xl font-black">İhale yayını kontrol merkezi</h1><p className="mt-2 text-sm text-muted-foreground">Aktarılmış araştırma kayıtları önce doğrulanır. Yalnızca seçilen ilanların özet bilgileri kamuya açılır. Yeni fırsat oluşturma bu panelde etkin değildir.</p></div><div className="flex gap-2"><button onClick={load} className="rounded-lg border border-border bg-card px-3 py-2 text-sm"><RefreshCw size={16} className="mr-1 inline"/>Yenile</button><a href="/#/ihaleler" target="_blank" rel="noreferrer" className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white">Canlı panoya git</a></div></div>
   <div className="grid gap-3 sm:grid-cols-3">{[['Araştırılan fırsat',list.filter(x=>!x.is_demo).length],['Yayımlanan',published],['Doğrulama bekleyen',awaiting]].map(([name,value])=><div key={name} className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{name}</p><p className="mt-2 text-3xl font-black">{value}</p></div>)}</div>
   <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><ShieldAlert size={17} className="mr-1 inline"/>Bir ilanı yayımlamak, Atlas'ın ihaleye katılmaya yetkili olduğunu veya ilanın hâlen açık kaldığını göstermez. İlan numarası, resmî metin, tarih, zeyilname/iptal ve şartnameyi yayın öncesi ve periyodik olarak kontrol edin.</div>
   {error&&<p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p>}{notice&&<p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
   <div className="grid gap-5 lg:grid-cols-3">
    <div className="space-y-2">{loading&&<p className="text-sm text-muted-foreground">Yükleniyor...</p>}{list.map(x=><button key={x.id} type="button" onClick={()=>select(x.id)} className={'block w-full rounded-xl border p-3 text-left '+(x.id===selected?'border-amber-400 bg-amber-50':'border-border bg-card')}><strong className="block text-sm">{x.title}</strong><span className="mt-2 block text-xs text-muted-foreground">{x.notice_reference||'Referans yok'} · {x.city||'Bölge belirsiz'}</span><span className={'mt-2 inline-block rounded-full px-2 py-1 text-xs font-bold '+(x.public_visible?'bg-emerald-100 text-emerald-900':'bg-slate-100 text-slate-600')}>{x.is_demo?'TEST':x.public_visible?'Yayında':'Araştırma / taslak'}</span></button>)}</div>
    <div className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
-    {!current?<p className="text-sm text-muted-foreground">Henüz fırsat kaydı yok. Proje kontrol merkezinden araştırma kaydı ekleyebilirsiniz.</p>:<>
+    {!current?<p className="text-sm text-muted-foreground">Yetkili yayın yönetiminde aktarılmış araştırma kaydı yok.</p>:<>
     <h2 className="text-lg font-bold">Halka açık ilan bilgileri</h2>
     <p className="mt-2 text-sm text-muted-foreground">İKN: {current.notice_reference||'Eksik'} · Kaynak: {current.source_platform}</p>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -79,7 +72,7 @@ export default function TenderModeration(){
       <label className="text-xs font-bold">Sektör<input className="mt-1 block w-full rounded-lg border border-border bg-background p-3 text-sm" value={form.industry||''} onChange={e=>setForm(x=>({...x,industry:e.target.value}))}/></label>
     </div>
     <p className="mt-3 text-xs text-muted-foreground">Yayın kontrolü: {valid?'Temel alanlar mevcut; resmî belgenin güncelliğini ayrıca doğrulayın.':'Yayın için İKN, tarih ve saat, resmî adres ve açıklama gereklidir.'}</p>
-    <div className="mt-5 flex flex-wrap gap-2"><button disabled={busy} onClick={()=>save(false)} className="rounded-lg border border-border px-4 py-3 text-xs font-bold">Taslağı kaydet</button><button disabled={busy||!valid} onClick={()=>save(true)} className="rounded-lg bg-emerald-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-40"><CheckCircle2 size={14} className="mr-1 inline"/>Kaynak doğrulandı — yayımla</button><button disabled={busy||!current.public_visible} onClick={unpublish} className="rounded-lg border border-red-300 px-4 py-3 text-xs font-bold text-red-700 disabled:opacity-40">Yayından kaldır</button></div>
+    <div className="mt-5 flex flex-wrap gap-2"><button disabled={busy} onClick={()=>save(false)} className="rounded-lg border border-border px-4 py-3 text-xs font-bold">Taslağı kaydet (yayını kaldır)</button><button disabled={busy||!valid} onClick={()=>save(true)} className="rounded-lg bg-emerald-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-40"><CheckCircle2 size={14} className="mr-1 inline"/>Kaynak doğrulandı — yayımla</button><button disabled={busy||!current.public_visible} onClick={unpublish} className="rounded-lg border border-red-300 px-4 py-3 text-xs font-bold text-red-700 disabled:opacity-40">Yayından kaldır</button></div>
     {safeLink(form.official_source_url)&&<a href={safeLink(form.official_source_url)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-amber-700 underline">Resmî kaynağı incele <ExternalLink size={13}/></a>}
     </>}
    </div>

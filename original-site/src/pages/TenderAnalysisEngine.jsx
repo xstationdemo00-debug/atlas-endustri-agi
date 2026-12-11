@@ -1,8 +1,9 @@
+import PrivateTenderDrafts from '@/components/tender/PrivateTenderDrafts';
 import { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import PageHeader from '@/components/PageHeader';
-import AnalysisUploadCard from '@/components/tender/AnalysisUploadCard';
+import TenderCsvPreview from '@/components/tender/TenderCsvPreview';
 import AnalysisList from '@/components/tender/AnalysisList';
 import AnalysisDetail from '@/components/tender/AnalysisDetail';
 import { getPackageReview, TECH_REVIEW_INVALID } from '@/lib/tenderReview';
@@ -342,7 +343,7 @@ export default function TenderAnalysisEngine() {
     <div className="mx-auto max-w-7xl space-y-5 pb-10">
       <PageHeader
         title="İhale analiz motoru"
-        description="İhale dokümanını yükleyin; iş kalemleri ve miktarlar çıkarılır, taslak alt iş paketleri hazırlanır. Paketler yönetici onayı olmadan eşleştirmeye açılmaz."
+        description="CSV cetvelindeki iş kalemlerini yerel olarak önizleyin. Kalıcı doküman analizi ve paket oluşturma aktarımı henüz tamamlanmadı."
         badge={
           <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
             <FileSearch size={12} className="mr-1 inline" />
@@ -385,7 +386,8 @@ export default function TenderAnalysisEngine() {
         </p>
       )}
 
-      <AnalysisUploadCard onCreated={handleCreated} />
+      <TenderCsvPreview key={user.id} userId={user.id} />
+      <PrivateTenderDrafts key={'private-'+user.id} userId={user.id} />
 
       <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
         <AnalysisList analyses={analyses} selectedId={selectedId} onSelect={setSelectedId} loading={loading} />

@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { neonAuth, authFailure } from '@/lib/neonAuthClient';
 import { useAuth } from '@/lib/AuthContext';
+import { authPagePath, safeReturnTo } from '@/lib/authReturnTo';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const returnTo = safeReturnTo(search);
+  const loginPath = authPagePath('/login', returnTo);
   const { checkUserAuth } = useAuth();
   const [name,setName] = useState(''); const [email,setEmail] = useState('');
   const [password,setPassword] = useState(''); const [confirm,setConfirm] = useState('');
@@ -23,9 +27,10 @@ export default function Register() {
   async function verify(e){e.preventDefault();setBusy(true);setError('');
     try{
       if(!neonAuth?.emailOtp?.verifyEmail)throw new Error('E-posta doğrulama özelliği etkin değil.');
-      authFailure(await neonAuth.emailOtp.verifyEmail({email:email.trim(),otp:otp.trim()}),'Doğrulama kodu geçersiz.');
-      await checkUserAuth(); navigate('/login',{replace:true});
-      setMessage('Doğrulama başarılı. Giriş yapabilirsiniz.');
+      const verified = authFailure(await neonAuth.emailOtp.verifyEmail({email:email.trim(),otp:otp.trim()}),'Doğrulama kodu geçersiz.');
+      const member = await checkUserAuth();
+      if (verified?.user?.id && verified.user.id === member?.id) navigate(returnTo, {replace:true});
+      else navigate(loginPath, {replace:true,state:{emailVerified:true}});
     }catch(err){setError(err.message||'Doğrulama başarısız.');}finally{setBusy(false);}
   }
   return <main className="max-w-md mx-auto mt-12 rounded-xl bg-white border shadow-lg p-7 text-slate-900">
@@ -44,6 +49,6 @@ export default function Register() {
     </form>}
     {message&&<p role="status" className="mt-3 text-sm text-green-800">{message}</p>}
     {error&&<p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-    <p className="mt-4 text-sm">Zaten üye misin? <Link className="underline font-semibold" to="/login">Giriş yap</Link></p>
+    <p className="mt-4 text-sm">Zaten üye misin? <Link className="underline font-semibold" to={loginPath}>Giriş yap</Link></p>
   </main>;
 }

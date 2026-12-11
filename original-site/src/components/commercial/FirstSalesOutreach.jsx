@@ -36,7 +36,7 @@ function draft(p){
   '',
   'Çalışmanın kapsamı, teslim edilecek rapor ve hizmet bedeli yazılı şekilde kararlaştırılmadan yükümlülük doğmaz. Mevcut ortaklık veya doğrulanmış kapasite iddiasında bulunmuyoruz.',
   '',
-  'Pilot hizmet: https://atlas-endustri-agi.base44.app/ilk-hizmet',
+  'Pilot hizmet: https://atlas-endustri-agi-independent.onrender.com/ilk-hizmet',
   '',
   'Uygun değilse bildirmeniz yeterlidir; tekrar ticari ileti göndermeyiz.',
   '',

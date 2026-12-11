@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Bot, MessageCircle, RotateCcw, Send, ShieldAlert, X } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { askIndustryGuide } from '@/lib/industryGuide';
 import { useAuth } from '@/lib/AuthContext';
 
 const START={role:'assistant',text:'Merhaba, Atlas Endüstri Ağı süreç asistanıyım. Benzer üretim yapan firma eşleştirmesi, proje açma, taahhüt, tedarik ve teklif süreçlerinde yardımcı olabilirim. Hangi konuda ilerleyelim?',link:'',label:''};
 const QUICK=['Sistem nasıl çalışır, nereden başlamalıyım?','Benzer imalat yapan firmaları eşleştir','Proje veya taahhüt iş paketi açmak istiyorum','Tedarikçi için teklif nasıl alınır?','İnsan desteğine nasıl ulaşabilirim?'];
 export default function IndustryAssistant(){
   const {user}=useAuth();
-  const location=useLocation();
   const [open,setOpen]=useState(false);
   const [messages,setMessages]=useState([START]);
   const [input,setInput]=useState('');
@@ -19,25 +18,14 @@ export default function IndustryAssistant(){
   async function ask(value){
     const message=String(value||'').trim();
     if(busy||message.length<2||message.length>650)return;
-    const history=messages.slice(-4).map(x=>({role:x.role,text:x.text}));
     setMessages(x=>[...x,{role:'user',text:message}]);
     setInput('');setBusy(true);
     count.current++;
     const requestNumber=count.current;
     try{
-      let result;
-      if(user?.id){
-        const raw=await base44.functions.invoke('industryGuide',{message,history});
-        result=raw?.data??raw;
-      }else{
-        const response=await fetch('/functions/industryGuide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});
-        result=await response.json();
-        if(!response.ok)throw new Error(result.error||'Yanıt alınamadı.');
-      }
+      const result=await askIndustryGuide({message,isAuthenticated:Boolean(user?.id)});
       if(requestNumber!==count.current)return;
-      if(!result?.ok||!result.answer)throw new Error(result?.error||'Asistan yanıtı yok.');
-      const link=typeof result.link==='string'&&result.link.startsWith('/')?result.link:'';
-      setMessages(x=>[...x,{role:'assistant',text:String(result.answer).slice(0,2000),link,label:String(result.label||'').slice(0,70)}]);
+      setMessages(x=>[...x,{role:'assistant',text:result.answer,link:result.link,label:result.label}]);
     }catch(error){
       if(requestNumber!==count.current)return;
       setMessages(x=>[...x,{role:'assistant',text:'Şu anda çevrimiçi yanıt alınamadı. Tekrar deneyebilir veya ilgili hizmet talebini doğrudan gönderebilirsiniz.',link:'/hizmetler#teklif',label:'Hizmet talebi'}]);

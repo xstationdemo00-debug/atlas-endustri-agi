@@ -1,8 +1,12 @@
 name: Original Base44 interface preview build
 on:
   push:
+    branches: [base44-original-preview, phase2/phone-recovery]
+  pull_request:
     branches: [base44-original-preview]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build-original:
     runs-on: ubuntu-latest
@@ -10,18 +14,139 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.5'
+          cache: npm
+          cache-dependency-path: original-site/package-lock.json
       - name: Install original interface dependencies
         working-directory: original-site
-        run: npm install --no-audit --no-fund
-      - name: Test original Base44 list/filter compatibility
-        run: node --test original-site/tests/*.test.mjs
-      - name: Verify original services and independent inquiry intake
-        run: node --test original-site/tests/commercialIntake.test.mjs
-      - name: Test independent Atlas support workflow
-        run: node --test original-site/tests/neonSupport.test.mjs
-      - name: Verify independent security configuration UI
-        run: node --test original-site/tests/captchaConfig.test.mjs
+        run: npm exec --yes --package=npm@10.9.11 -- npm ci --no-audit --no-fund
+      - name: Test original interface
+        working-directory: original-site
+        run: node --test tests/*.test.mjs
       - name: Build original React interface
         working-directory: original-site
         run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install API dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify password recovery and commercial intake in Chromium
+        working-directory: original-site
+        run: |
+          atlas_dir=$(mktemp -d)
+          atlas_db="$atlas_dir/intake.sqlite3"
+          (
+            cd ..
+            exec env -u DATABASE_URL ATLAS_DEV_SQLITE=1 ATLAS_DEV_SQLITE_PATH="$atlas_db" \
+              python -m uvicorn backend.app:app --host 127.0.0.1 --port 8768
+          ) >"$atlas_dir/api.log" 2>&1 &
+          atlas_api=$!
+          VITE_ATLAS_API_BASE='' ATLAS_DEV_API_TARGET=http://127.0.0.1:8768 \
+            VITE_NEON_AUTH_URL=http://127.0.0.1:4175/test-auth \
+            npm run dev -- --host 127.0.0.1 --port 4175 --strictPort >"$atlas_dir/vite.log" 2>&1 &
+          atlas_vite=$!
+          trap 'kill "$atlas_api" "$atlas_vite" 2>/dev/null || true; rm -rf "$atlas_dir"' EXIT
+          if ! curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/api/health >/dev/null; then
+            printf '::error::API: %s | Vite: %s\n' "$(tail -n 1 "$atlas_dir/api.log")" "$(grep -m1 -E 'Error|error' "$atlas_dir/vite.log" || tail -n 1 "$atlas_dir/vite.log")"
+            cat "$atlas_dir/api.log" "$atlas_dir/vite.log"
+            exit 1
+          fi
+          export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
+          node tests/passwordRecovery.browser.mjs
+          node tests/mobileRouteAccess.browser.mjs
+          reference=$(node tests/commercialIntake.browser.mjs)
+          python - "$atlas_db" "$reference" <<'PY'
+          import sqlite3
+          import sys
+
+          with sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True) as db:
+              rows = db.execute("SELECT id, service_type, consent_confirmed, description FROM service_inquiries").fetchall()
+          assert len(rows) == 1
+          assert rows[0][:3] == (sys.argv[2], "technical_review", 1)
+          assert "2026/12345" in rows[0][3]
+          PY
+  role-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+          cache: npm
+          cache-dependency-path: original-site/package-lock.json
+      - name: Install original interface dependencies
+        working-directory: original-site
+        run: npm exec --yes --package=npm@10.9.11 -- npm ci --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install API dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify mobile role journeys with disposable PostgreSQL and synthetic Auth
+        working-directory: original-site
+        run: |
+          atlas_dir=$(mktemp -d)
+          atlas_pg=$(docker run --detach --rm --publish 127.0.0.1::5432 --env POSTGRES_PASSWORD=fixture-only-admin --env POSTGRES_DB=atlas_browser_fixture postgres:17-alpine)
+          atlas_bridge=""
+          atlas_vite=""
+          trap 'if [ -n "$atlas_bridge" ]; then kill "$atlas_bridge" 2>/dev/null || true; fi; if [ -n "$atlas_vite" ]; then kill "$atlas_vite" 2>/dev/null || true; fi; docker stop "$atlas_pg" >/dev/null; rm -rf "$atlas_dir"' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$atlas_pg" pg_isready -h 127.0.0.1 -U postgres -d atlas_browser_fixture; then break; fi
+            sleep 1
+          done
+          docker cp ../database "$atlas_pg:/tmp/atlas-database"
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_fixture -f /tmp/atlas-database/tests/browser_role_fixture.sql
+          atlas_port=$(docker port "$atlas_pg" 5432/tcp)
+          ATLAS_FIXTURE_PG_PORT="${atlas_port##*:}" python ../database/tests/browser_role_bridge.py >"$atlas_dir/bridge.log" 2>&1 &
+          atlas_bridge=$!
+          VITE_ATLAS_API_BASE='' VITE_NEON_AUTH_URL=http://127.0.0.1:4175/test-auth VITE_NEON_DATA_API_URL=http://127.0.0.1:4175/test-data npm run dev -- --host 127.0.0.1 --port 4175 --strictPort >"$atlas_dir/vite.log" 2>&1 &
+          atlas_vite=$!
+          if ! curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8769/health >/dev/null; then cat "$atlas_dir/bridge.log"; exit 1; fi
+          if ! curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/ >/dev/null; then cat "$atlas_dir/vite.log"; exit 1; fi
+          curl --fail --silent --show-error http://127.0.0.1:4175/src/api/base44Client.js | grep -q 'test-data'
+          export ATLAS_CHROMIUM_PATH="$(command -v google-chrome)"
+          if ! kill -0 "$atlas_vite" || ! kill -0 "$atlas_bridge"; then cat "$atlas_dir/vite.log" "$atlas_dir/bridge.log"; exit 1; fi
+          if ! node tests/mobileRolePersistence.browser.mjs; then cat "$atlas_dir/vite.log" "$atlas_dir/bridge.log"; exit 1; fi
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_fixture -f /tmp/atlas-database/tests/browser_role_verify.sql
+          # Backup/restore rehearsal confined to the synthetic disposable container.
+          docker exec "$atlas_pg" pg_dump -U postgres -Fc -d atlas_browser_fixture -f /tmp/atlas-fixture.dump
+          docker exec "$atlas_pg" createdb -U postgres atlas_browser_restored
+          docker exec "$atlas_pg" pg_restore -U postgres --exit-on-error -d atlas_browser_restored /tmp/atlas-fixture.dump
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_browser_restored -f /tmp/atlas-database/tests/browser_role_verify.sql
+  support-access:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install API dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify support access and public tenders on disposable PostgreSQL
+        run: |
+          atlas_pg=$(docker run --detach --rm --publish 127.0.0.1::5432 \
+            --env POSTGRES_PASSWORD=fixture-only-admin postgres:17-alpine)
+          trap 'docker stop "$atlas_pg" >/dev/null' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$atlas_pg" pg_isready -h 127.0.0.1 -U postgres; then
+              break
+            fi
+            sleep 1
+          done
+          docker cp database "$atlas_pg:/tmp/atlas-database"
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/support_access.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/company_members.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/notification_read.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/verified_partner_directory.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/offer_workflows.sql
+          atlas_pg_port=$(docker port "$atlas_pg" 5432/tcp)
+          ATLAS_TEST_POSTGRES_PORT="${atlas_pg_port##*:}" python -m database.tests.tender_api
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/tender_matching.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/tender_subscriptions.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/tender_preferences.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/tender_publication.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/private_opportunity.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/private_pilot_drafts.sql
+          docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/legal_review_stage.sql

@@ -8,12 +8,12 @@
 // /\evil.com parses same-origin but normalizes to a protocol-relative
 // //evil.com when assigned to location.href — an open redirect. So require the
 // resolved path to be exactly one leading slash (no "//" prefix, no backslash).
-export function safeReturnTo() {
-  const raw = new URLSearchParams(window.location.search).get("returnTo");
+export function safeReturnTo(search = window.location.search, origin = window.location.origin) {
+  const raw = new URLSearchParams(search).get("returnTo");
   if (!raw) return "/";
   try {
-    const url = new URL(raw, window.location.origin);
-    if (url.origin !== window.location.origin) return "/";
+    const url = new URL(raw, origin);
+    if (url.origin !== origin) return "/";
     // Only access_token/clear_access_token are still URL-read by app-params.js, but the
     // whole bootstrap set stays stripped: one going back to a URL read must not silently
     // become injectable again. Normal app-flow params (e.g. the OAuth consent ctx) are kept.
@@ -26,4 +26,9 @@ export function safeReturnTo() {
   } catch {
     return "/";
   }
+}
+
+export function authPagePath(path, returnTo) {
+  if (returnTo === "/") return path;
+  return `${path}?${new URLSearchParams({ returnTo })}`;
 }

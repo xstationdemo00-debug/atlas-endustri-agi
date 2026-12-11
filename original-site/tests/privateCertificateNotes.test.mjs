@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {noteArgs,noteList,noteReceipt} from '../src/lib/privateCertificateNotes.js';
+const id="77200000-0000-4000-8000-000000000001",form={"type":"isg","name":"Fixture","issuer":"","valid_until":"2030-01-01"},item={"id":"77200000-0000-4000-8000-000000000001","type":"isg","name":"Fixture","issuer":"","valid_until":"2030-01-01","status":"pending"},receipt={"ok":true,"id":"77200000-0000-4000-8000-000000000001","status":"pending","changed":true};
+test('certificate note input is limited to non-medical metadata',()=>{assert.equal(noteArgs(id,form).p_type,'isg');assert.equal(noteArgs(id,{...form,valid_until:''}).p_valid_until,null);for(const v of [{...form,type:'saglik'},{...form,name:''},{...form,valid_until:'2030-02-30'},{...form,issuer:'x\nx'},{...form,file_uri:'secret'}])assert.throws(()=>noteArgs(id,v));});
+test('private note projection and receipt never imply verification',()=>{assert.equal(noteList({ok:true,items:[item]}).length,1);assert.equal(noteReceipt(receipt).changed,true);for(const v of [{ok:true,items:[item,item]},{ok:true,items:[{...item,status:'verified'}]},{ok:true,items:[{...item,owner:'secret'}]}])assert.throws(()=>noteList(v));assert.throws(()=>noteReceipt({...receipt,status:'verified'}));});

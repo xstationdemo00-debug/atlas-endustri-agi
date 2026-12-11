@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { getCaptchaConfig } from '@/lib/captchaConfig';
 
 const SCRIPT_URL='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 let captchaScriptPromise;
@@ -26,8 +27,7 @@ export default function HumanVerification({action,onToken}){
   useEffect(()=>{callback.current=onToken;},[onToken]);
   useEffect(()=>{
     let alive=true;
-    fetch('https://atlas-endustri-agi-independent.onrender.com/api/captcha-config',{method:'GET',cache:'no-store',credentials:'omit'})
-      .then(response=>{if(!response.ok)throw new Error('Bot doğrulama durumu alınamadı.');return response.json();})
+    getCaptchaConfig()
       .then(data=>{if(alive)setConfig(data);})
       .catch(()=>{if(alive)setError('Bot doğrulama kontrolü yapılamadı. Tekrar deneyin.');});
     return ()=>{alive=false;};

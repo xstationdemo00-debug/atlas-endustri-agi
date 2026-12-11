@@ -6,10 +6,10 @@ import PageHeader from '@/components/PageHeader';
 import StatusBadge from '@/components/StatusBadge';
 import CompanyIdentityFields from '@/components/company/CompanyIdentityFields';
 import CompanyCapabilityFields from '@/components/company/CompanyCapabilityFields';
-import CompanyDocumentsPanel from '@/components/company/CompanyDocumentsPanel';
+import OwnerQuarantinePanel from '@/components/company/OwnerQuarantinePanel';
 import { getMyCompany } from '@/lib/tenant';
-import { VERIFICATION_COPY, verificationProgress } from '@/lib/companyVerification';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Send } from 'lucide-react';
+import CompanyIntakePanel from '@/components/company/CompanyIntakePanel';
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 
 const STEPS = ['Firma bilgileri', 'Üretim kabiliyetleri', 'Belgeler', 'Başvuru özeti'];
 const EMPTY = {
@@ -43,30 +43,31 @@ const fillForm = (company, user) => ({
 export default function CompanyOnboarding() {
   const { user } = useAuth() || {};
   const [company, setCompany] = useState(null);
-  const [documents, setDocuments] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-
-  const loadDocs = async (companyId) => {
-    const page = await base44.entities.CompanyDocument.filter({ company_id: companyId }, { limit: 100 });
-    setDocuments(page.items || []);
-  };
 
   const load = async () => {
-    const mine = await getMyCompany(user);
-    setCompany(mine);
-    setForm(fillForm(mine, user));
-    if (mine?.id) await loadDocs(mine.id);
-    setLoading(false);
+    try {
+      const mine = await getMyCompany(user);
+      setCompany(mine);
+      setForm(fillForm(mine, user));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refresh = () => {
+    setLoading(true);
+    setLoadError(false);
+    load().catch(() => setLoadError(true));
   };
 
   useEffect(() => {
-    if (!user) return;
-    load();
+    if (user?.id) refresh();
   }, [user?.id]);
 
   const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -102,8 +103,9 @@ export default function CompanyOnboarding() {
 
   const saveDraft = async () => {
     if (company?.id) {
-      await base44.entities.Company.update(company.id, payload());
-      return company;
+      const updated = await base44.entities.Company.update(company.id, payload());
+      setCompany(updated);
+      return updated;
     }
     const created = await base44.entities.Company.create(payload());
     setCompany(created);
@@ -112,7 +114,6 @@ export default function CompanyOnboarding() {
 
   const next = async () => {
     setError('');
-    setNotice('');
     if (step === 0) {
       const missing = ['name', 'legal_name', 'tax_number', 'city', 'phone', 'email'].filter((key) => !String(form[key] || '').trim());
       if (missing.length) {
@@ -135,33 +136,17 @@ export default function CompanyOnboarding() {
     }
   };
 
-  const submit = async () => {
-    setError('');
-    setNotice('');
-    setSaving(true);
-    try {
-      const saved = await saveDraft();
-      const response = await base44.functions.invoke('submitCompanyVerification', { company_id: saved.id });
-      const result = response?.data ?? response;
-      if (!result?.ok) throw new Error(result?.error || 'Başvuru gönderilemedi.');
-      await load();
-      setNotice('Başvurunuz alındı. Belgeler Atlas ekibi tarafından inceleniyor.');
-      setStep(3);
-    } catch (err) {
-      setError(err?.response?.data?.error || err?.message || 'Başvuru gönderilemedi. Lütfen tekrar deneyin.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   if (loading) return <p className="py-12 text-center text-sm text-muted-foreground">Firma kaydı yükleniyor...</p>;
+  if (loadError) return <div className="mx-auto max-w-3xl space-y-3 rounded-xl border p-6">
+    <p role="alert">Firma bilgileri alınamadı.</p>
+    <button type="button" onClick={refresh} className="rounded-lg border px-3 py-2 text-sm font-semibold">Tekrar dene</button>
+  </div>;
   if (company?.is_member_view) return <div className="mx-auto max-w-3xl rounded-xl border p-6 space-y-3">
     <h1 className="font-bold">Firma üyeliği</h1>
     <p className="text-sm">Bu firmada üyelik erişiminiz var. Firma tescil ve doğrulama bilgilerini yalnızca doğrulanmış firma sahibi değiştirebilir.</p>
     <Link to="/firmalar" className="underline">Firma sayfasına dön</Link>
   </div>;
 
-  const progress = verificationProgress(company, documents);
   const status = company?.verification_status || 'pending';
 
   return (
@@ -196,7 +181,7 @@ export default function CompanyOnboarding() {
             <p className="text-sm text-muted-foreground">
               Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Her belge yönetici tarafından tek tek kontrol edilir.
             </p>
-            <CompanyDocumentsPanel company={company} documents={documents} onChanged={() => loadDocs(company.id)} />
+            {company?.id ? <OwnerQuarantinePanel key={user.id+':'+company.id} companyId={company.id} userId={user.id} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>
         )}
         {step === 3 && (
@@ -207,41 +192,11 @@ export default function CompanyOnboarding() {
                 {company?.legal_name || 'Ticari ünvan yok'} · {company?.city || '—'} · {company?.email || '—'}
               </p>
             </div>
-            <div className="space-y-1.5">
-              {progress.steps.map((item) => (
-                <div key={item.key} className="flex items-center gap-2 text-xs">
-                  <CheckCircle2 size={13} className={item.done ? 'text-emerald-600' : 'text-muted-foreground'} />
-                  <span className={item.done ? 'text-foreground' : 'font-medium text-destructive'}>{item.label}</span>
-                </div>
-              ))}
-            </div>
-            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
-              {VERIFICATION_COPY[status]?.body} Doğrulama sonrası kapasite ve kalite belgeleri ayrıca teyit edilir; başvuru tek başına sözleşme veya iş garantisi oluşturmaz.
-            </p>
-            {status === 'in_review' || status === 'verified' ? (
-              <p className="text-xs text-muted-foreground">
-                {status === 'verified'
-                  ? 'Firmanız doğrulandı. Bilgi güncellemeleriniz profilinize yansır.'
-                  : 'Başvurunuz inceleniyor. Sonuç bildirim olarak gelecek.'}
-              </p>
-            ) : (
-              <button
-                onClick={submit}
-                disabled={saving || !progress.complete}
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-              >
-                {saving ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-                Doğrulama başvurusunu gönder
-              </button>
-            )}
-            {!progress.complete && (
-              <p className="text-xs text-muted-foreground">Başvuruyu göndermek için eksik adımları tamamlayın.</p>
-            )}
+            {company?.id ? <CompanyIntakePanel key={user.id+':'+company.id} company={company} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>
         )}
 
         {error && <p className="mt-3 text-xs font-medium text-destructive">{error}</p>}
-        {notice && <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-medium text-emerald-900">{notice}</p>}
 
         {step < 3 && (
           <div className="mt-4 flex justify-between gap-2 border-t border-border pt-3">

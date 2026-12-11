@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
@@ -68,13 +68,14 @@ export default function FlexibleWorkPilotDesk(){
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
+ const pending=useRef(null),lock=useRef(false);
  const checklist=useMemo(()=>inspect(form),[form]);
  const set=(key,value)=>setForm(prev=>({...prev,[key]:value}));
 
  const load=async()=>{
   if(!admin){setLoading(false);return;}
   try{
-   const out=await base44.entities.FlexibleWorkPilot.list('-created_date',100);
+   const {data:out}=await base44.functions.invoke('privatePilot',{kind:'FlexibleWorkPilot',action:'list',userId:user.id});
    setRecords(Array.isArray(out)?out:out?.items||[]);
   }catch(e){setError('Esnek görev kayıtları yüklenemedi. Yönetici yetkisi ve veri modeli kontrol edilmeli.');}
   finally{setLoading(false);}
@@ -90,7 +91,7 @@ export default function FlexibleWorkPilotDesk(){
  };
  const save=async(event)=>{
   event.preventDefault();
-  if(!admin||busy)return;
+  if(!admin||busy||lock.current)return;
   setError('');setMessage('');
   if(!checklist.scopeReady||!checklist.priceReady){
    setError('Başlık, kapsam, çıktı, kabul koşulları, gerçekçi süre, pozitif brüt bütçe ve pozitif adet gereklidir.');
@@ -108,13 +109,20 @@ export default function FlexibleWorkPilotDesk(){
    public_visible:false,
    status:checklist.eligible?'review_pending':'draft',
   };
-  setBusy(true);
+  lock.current=true;setBusy(true);
   try{
-   if(editing) await base44.entities.FlexibleWorkPilot.update(editing,values);
-   else await base44.entities.FlexibleWorkPilot.create(values);
+   if(editing){
+    const row=records.find(x=>x.id===editing);
+    await base44.functions.invoke('privatePilot',{kind:'FlexibleWorkPilot',action:'update',userId:user.id,id:editing,revision:row?.revision,data:values});
+   }else{
+    const key=JSON.stringify(values);
+    if(pending.current?.key!==key)pending.current={key,id:crypto.randomUUID()};
+    await base44.functions.invoke('privatePilot',{kind:'FlexibleWorkPilot',action:'create',userId:user.id,requestId:pending.current.id,data:values});
+    pending.current=null;
+   }
    await load();setEditing('');setMessage('Pilot görev kaydı saklandı. Kamuya ilan açılmaz, başvuru veya ödeme başlatılmaz.');
   }catch(e){setError('Görev kaydı kaydedilemedi. Bağlantı veya yetkileri kontrol edin.');}
-  finally{setBusy(false);}
+  finally{lock.current=false;setBusy(false);}
  };
 
  return (
@@ -146,7 +154,7 @@ export default function FlexibleWorkPilotDesk(){
    <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-950">
     <ShieldAlert size={20} className="mt-1 shrink-0"/>
     <div>
-     <strong>Güvenli tasarım aşaması.</strong> Bu sayfa görev ve ücretlendirme planı kaydeder; çalışan başvurusu, anlaşma,
+     <strong>Güvenli tasarım aşaması — yalnız yeni, kendi özel pilot taslaklarınız. Eski kayıtlar otomatik taşınmaz.</strong> Bu sayfa görev ve ücretlendirme planı kaydeder; çalışan başvurusu, anlaşma,
      tahsilat veya ödeme gerçekleştirmez. İlk pilot yalnızca 18 yaş ve üzeri yetişkinlere yöneliktir.
      İşe yerleştirme hizmeti ve bağımsız ticari hizmet, uygun hukuki modele göre ayrı değerlendirilir.
      Çalışanlardan kayıt veya eşleşme ücreti alınmaz.
