@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 11 Aralık 2026 — Yasal inceleme mobil kabul ve geri yükleme adayı
+
+- 9fe0d4f dört CI başarılı (48718668680, 48718668749, 48718676768, 48718676735); özgün React derleme, birim ve geçici PostgreSQL kontrolleri geçti. Bu önceki commit kanıtıdır.
+- Mevcut CI-only PostgreSQL fixture'ına beş sentetik yasal kayıt, sahip/yönetici RLS ve dar GET geçidi eklendi. Gerçek uygulama adaptörü ve mevcut üretim adayı RPC kullanılır; yalnız kimlik sağlayıcı sentetiktir. Mobil test: açık onay, üç izinli aşama, kalıcı yeniden okuma, kritik engelin korunması, terminal/demo/eski kayıt kısıtları, iki yönetici ve iki üye izolasyonu, doğrudan yetkisiz ve eski sürüm RPC reddi. Yedek geri yükleme sonrasında aynı kalıcılık, audit ve RLS kontrolleri.
+- Bu yeni adayın tarayıcı/SQL testleri henüz yürütülmedi; CI sonucu bekleniyor. Gerçek Neon Auth/Data API ve üretim RLS doğrulaması, özel belge/not kanıtı, özgün işlev eşitliği ve tam kabul açık. Üretim veya özgün kaynak değiştirilmedi.
+
 ## 11 Aralık 2026 — Yasal inceleme ekranı bağlantısı
 
 - d95cf45 dört CI başarılı (48718310907, 48718310970, 48718317118, 48718317138). Geçici PostgreSQL support-access 149758217656 ve özgün arayüz birim testi/derleme adımları başarılı; gerçek Neon Auth değil.

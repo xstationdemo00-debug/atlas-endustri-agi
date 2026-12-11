@@ -45,3 +45,32 @@ DO $$ BEGIN
  THEN RAISE EXCEPTION 'Restored owner records unavailable'; END IF;
 END $$;
 ROLLBACK;
+
+-- The same checks run again after restoring the disposable database.
+DO $$ BEGIN
+ IF (SELECT payload FROM atlas_app.entity_records WHERE id='77910000-0000-4000-8000-000000000001') IS DISTINCT FROM '{"title":"CI legal review","status":"in_review","priority":"critical","blocks_paid_operations":true,"notes":"fixture evidence"}'::jsonb
+ OR (SELECT status FROM atlas_app.entity_records WHERE id='77910000-0000-4000-8000-000000000001') IS DISTINCT FROM 'pending'
+ OR (SELECT count(*) FROM atlas_app.legal_review_stage_events)<>1
+ OR NOT EXISTS(SELECT 1 FROM atlas_app.legal_review_stage_events WHERE task_id='77910000-0000-4000-8000-000000000001' AND actor_auth_user_id='fixture-admin' AND old_stage='todo' AND new_stage='in_review')
+ OR has_table_privilege('authenticated','atlas_app.entity_records','UPDATE')
+ OR has_table_privilege('authenticated','atlas_app.legal_review_stage_events','SELECT')
+ OR has_function_privilege('anonymous','atlas_app.admin_set_legal_review_stage(uuid,timestamptz,text,boolean)','EXECUTE')
+ THEN RAISE EXCEPTION 'Legal browser persistence, protected flags or audit evidence incorrect'; END IF;
+END $$;
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('atlas_test.user_id','fixture-admin-b',true);
+DO $$ BEGIN
+ IF (SELECT count(*) FROM atlas_app.entity_records)<>1 OR EXISTS(SELECT 1 FROM atlas_app.entity_records WHERE id='77910000-0000-4000-8000-000000000001')
+ THEN RAISE EXCEPTION 'Legal restored owner isolation failed'; END IF;
+END $$;
+SELECT set_config('atlas_test.user_id','fixture-member',true);
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM atlas_app.entity_records) THEN RAISE EXCEPTION 'Legal restored member isolation failed'; END IF;
+END $$;
+SELECT set_config('atlas_test.user_id','fixture-admin',true);
+DO $$ BEGIN
+ IF (SELECT count(*) FROM atlas_app.entity_records)<>2 OR NOT EXISTS(SELECT 1 FROM atlas_app.entity_records WHERE id='77910000-0000-4000-8000-000000000001' AND payload->>'status'='in_review')
+ THEN RAISE EXCEPTION 'Legal restored owner data missing'; END IF;
+END $$;
+ROLLBACK;

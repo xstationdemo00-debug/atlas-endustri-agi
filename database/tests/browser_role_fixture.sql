@@ -21,3 +21,23 @@ GRANT EXECUTE ON FUNCTION atlas_app.current_member_role() TO authenticated;
 \ir ../migrations/20261206_private_certificate_delete.sql
 \ir ../migrations/20261206_private_pilot_drafts.sql
 \ir ../migrations/20261206_private_opportunity.sql
+
+-- Only disposable browser fixture; no production schema or customer data.
+CREATE TABLE atlas_app.entity_records(
+ id uuid PRIMARY KEY, entity_type text NOT NULL, owner_auth_user_id text,
+ status text NOT NULL, is_demo boolean NOT NULL DEFAULT false, legacy_source_id text,
+ updated_at timestamptz NOT NULL DEFAULT now(), payload jsonb NOT NULL
+);
+ALTER TABLE atlas_app.entity_records ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON atlas_app.entity_records FROM PUBLIC,anonymous,authenticated;
+GRANT SELECT ON atlas_app.entity_records TO authenticated;
+CREATE POLICY fixture_legal_read ON atlas_app.entity_records FOR SELECT TO authenticated
+ USING (entity_type='LaunchComplianceTask' AND owner_auth_user_id=auth.user_id()
+ AND atlas_app.current_member_role()->>'role'='admin' AND is_demo IS FALSE AND legacy_source_id IS NULL);
+INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,is_demo,legacy_source_id,updated_at,payload) VALUES
+ ('77910000-0000-4000-8000-000000000001','LaunchComplianceTask','fixture-admin','pending',false,NULL,'2026-01-01 00:00:00+00','{"title":"CI legal review","status":"todo","priority":"critical","blocks_paid_operations":true,"notes":"fixture evidence"}'),
+ ('77910000-0000-4000-8000-000000000002','LaunchComplianceTask','fixture-admin','pending',false,NULL,'2026-01-01 00:00:00+00','{"title":"CI terminal review","status":"done","priority":"critical","blocks_paid_operations":true}'),
+ ('77910000-0000-4000-8000-000000000003','LaunchComplianceTask','fixture-admin-b','pending',false,NULL,'2026-01-01 00:00:00+00','{"title":"CI other legal review","status":"todo","priority":"critical","blocks_paid_operations":true}'),
+ ('77910000-0000-4000-8000-000000000004','LaunchComplianceTask','fixture-admin','pending',true,NULL,'2026-01-01 00:00:00+00','{"title":"CI demo review","status":"todo"}'),
+ ('77910000-0000-4000-8000-000000000005','LaunchComplianceTask','fixture-admin','pending',false,'fixture-legacy','2026-01-01 00:00:00+00','{"title":"CI legacy review","status":"todo"}');
+\ir ../migrations/20261211_legal_review_stage.sql

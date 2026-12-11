@@ -22,12 +22,12 @@ async function newPage(id){
   }
   if(u.pathname.startsWith('/test-data/')){
    const path=u.pathname.slice('/test-data'.length);
-   if(!path.startsWith('/rpc/'))return route.fulfill({status:403,json:{message:'Fixture endpoint disabled'}});
+   if(!path.startsWith('/rpc/')&&!(path==='/entity_records'&&request.method()==='GET'&&u.searchParams.get('entity_type')==='eq.LaunchComplianceTask'))return route.fulfill({status:403,json:{message:'Fixture endpoint disabled'}});
    const authorization=request.headers()['authorization']||'';
    assert.equal(authorization,'Bearer '+token(id));
-   const response=await fetch(bridge+path,{method:request.method(),headers:{authorization,'content-type':'application/json'},body:request.postData()});
+   const response=await fetch(bridge+path+u.search,{method:request.method(),headers:{authorization,'content-type':'application/json'},body:request.postData()??undefined});
    const raw=await response.text();
-   calls.push({id,path,status:response.status,body:request.postDataJSON(),result:path==='/rpc/current_member_role'?JSON.parse(raw):undefined});
+   calls.push({id,path,status:response.status,body:request.postData()?request.postDataJSON():null,result:path==='/rpc/current_member_role'?JSON.parse(raw):undefined});
    return route.fulfill({status:response.status,contentType:'application/json',body:raw});
   }
   return route.continue();
@@ -48,7 +48,7 @@ async function visit(actor,path){
  assert.equal(role.at(-1).status,200,'Role RPC rejected');
  const expected=id.startsWith('fixture-admin')?'admin':'member';
  assert.equal(role.at(-1).result?.role,expected,'Wrong fixture role');
- const adminPaths=['/verimlilik-pilotu','/esnek-gorev-pilotu','/proje-merkezi'];
+ const adminPaths=['/verimlilik-pilotu','/esnek-gorev-pilotu','/proje-merkezi','/lansman-hazirlik'];
  const target=expected==='member'&&adminPaths.includes(path)?'/':path;
  await page.waitForFunction(expectedHash=>location.hash===expectedHash,'#'+target);
  assert.equal(new URL(page.url()).hash,'#'+target,'Wrong route after role check');
@@ -202,13 +202,66 @@ try{
  await m.page.getByRole('button',{name:'Silmeyi onayla'}).click();
  await visible(m.page,'Silme makbuzu doğrulandı.');await emptyNotes(m.page);
  await visit(m,'/belgeler');await emptyNotes(m.page);
+
+ // Legal review: real read and mutation, no optimistic success or evidence approval.
+ await visit(a,'/lansman-hazirlik');
+ const legal=a.page.getByRole('article').filter({has:a.page.getByRole('heading',{name:'CI legal review',exact:true})});
+ const stage=legal.getByRole('combobox',{name:'İnceleme aşaması: CI legal review'});
+ await stage.waitFor();
+ assert.equal(await stage.inputValue(),'todo');
+ assert.deepEqual(await stage.locator('option').evaluateAll(xs=>xs.map(x=>x.value)),['todo','in_review','in_progress']);
+ assert.equal(await a.page.getByRole('article').filter({hasText:'CI terminal review'}).getByRole('combobox').count(),0);
+ assert.equal(await a.page.getByText('CI demo review',{exact:true}).count(),0);
+ assert.equal(await a.page.getByText('CI legacy review',{exact:true}).count(),0);
+ await stage.selectOption('in_review');
+ const confirm=legal.getByRole('checkbox');
+ const save=legal.getByRole('button',{name:'İnceleme aşamasını kaydet',exact:true});
+ assert.equal(await confirm.isChecked(),false);
+ assert.equal(await confirm.evaluate(el=>el.validity.valueMissing),true);
+ await confirm.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await confirm.check();
+ await save.evaluate(el=>el.scrollIntoView({block:'center'}));
+ const [receiptResponse]=await Promise.all([
+  a.page.waitForResponse(r=>new URL(r.url()).pathname==='/test-data/rpc/admin_set_legal_review_stage'&&r.request().method()==='POST'),
+  save.click()
+ ]);
+ assert.equal(receiptResponse.status(),200);
+ const legalReceipt=await receiptResponse.json();
+ assert.equal(legalReceipt.id,'77910000-0000-4000-8000-000000000001');
+ assert.equal(legalReceipt.stage,'in_review');
+ assert.equal(legalReceipt.changed,true);
+ await a.page.getByRole('status').filter({hasText:'İnceleme aşaması kaydedildi ve yeniden okundu.'}).waitFor();
+ assert.equal(await stage.inputValue(),'in_review');
+ await legal.getByText('Ücretli operasyon ön koşulu',{exact:true}).waitFor();
+ await visit(a,'/lansman-hazirlik');
+ await stage.waitFor();
+ assert.equal(await stage.inputValue(),'in_review');
+ await visit(b,'/lansman-hazirlik');
+ await visible(b.page,'CI other legal review');
+ assert.equal(await b.page.getByText('CI legal review',{exact:true}).count(),0);
+ for(const actor of [m,other]){
+  await visit(actor,'/lansman-hazirlik');
+  assert.equal(await actor.page.getByRole('button',{name:'İnceleme aşamasını kaydet'}).count(),0);
+ }
+ const legalBody={p_id:legalReceipt.id,p_expected_updated_at:legalReceipt.updated_at,p_stage:'in_progress',p_confirm:true};
+ async function directLegal(actor,body,expected){
+  const res=await fetch(bridge+'/rpc/admin_set_legal_review_stage',{method:'POST',headers:{authorization:'Bearer '+token(actor),'content-type':'application/json'},body:JSON.stringify(body)});
+  assert.equal(res.status,expected,'Legal server authorization or stage guard: '+actor);
+ }
+ await directLegal('fixture-admin-b',legalBody,403);
+ await directLegal('fixture-member',legalBody,403);
+ await directLegal('fixture-member-b',legalBody,403);
+ await directLegal('fixture-admin',{...legalBody,p_stage:'done'},400);
+ await directLegal('fixture-admin',{...legalBody,p_expected_updated_at:'2026-01-01T00:00:00+00:00'},409);
+ assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/entity_records'&&x.status===200));
+ assert.equal(calls.filter(x=>x.path==='/rpc/admin_set_legal_review_stage'&&x.status===200).length,1);
  for(const x of [a,b,m,other])assert.deepEqual(x.errors,[]);
  for(const kind of ['EfficiencyPilot','FlexibleWorkPilot']){
   assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_kind===kind&&x.body.p_action==='update'&&x.status===200),'Missing update evidence for '+kind);
  }
  assert.ok(calls.some(x=>x.id==='fixture-admin-b'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_action==='list'&&x.status===200));
  assert.ok(calls.some(x=>x.id==='fixture-member'&&x.path==='/rpc/delete_private_certificate_note'&&x.status===200));
- console.log('Pilot, certificate and nine-stage opportunity browser-to-PostgreSQL journeys passed with synthetic Auth only.');
+ console.log('Pilot, certificate, legal review and nine-stage opportunity browser-to-PostgreSQL journeys passed with synthetic Auth only.');
 }catch(error){
  console.error('Fixture RPC summary:',JSON.stringify(calls.map(x=>({id:x.id,path:x.path,status:x.status,action:x.body?.p_action,role:x.result?.role}))));
  throw error;
