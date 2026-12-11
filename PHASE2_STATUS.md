@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 11 Aralık 2026 — Yetkili yasal hazırlık inceleme aşaması
+
+- 5154255 için dört push/PR CI başarılı (48164095035, 48164094911, 48164105242, 48164105249). Özgün ekranın durum düzenleme sözleşmesi salt okunur incelendi.
+- Sahibi doğrulanmış, engellenmemiş yöneticiye özel, demo/eski kayıt dışı `LaunchComplianceTask` için yalnız todo/in_review/in_progress geçişleri, açık onay, satır kilidi ve sürüm kontrolü olan aday RPC eklendi. Önceki terminal durum, belge, ödeme, muafiyet ve kritik alanlar değişmez. İşlem başına özel audit kaydı; aynı durum tekrarında yazım yok. Genel CRUD yetkisi genişletilmedi.
+- İstemci adaptörü ve dar makbuz doğrulaması eklendi; Node 22.16.0 ile üç sentetik birim testi yerelde geçti (test import yolu yerel dizine uyarlanmış). PostgreSQL sentetik yetki, sahiplik, sürüm, korunan alan ve audit testleri mevcut CI'ya eklendi; yerel PostgreSQL bulunmadığından yeni SQL testi çalıştırılmadı. Yeni CI henüz sonuçlanmadı.
+- UI düzenleme bağlantısı, gerçek Neon Auth, belge doğrulama, not/kanıt saklama ve tam kabul açık. Üretim veya özgün kaynak değiştirilmedi.
+
 ## 9 Aralık 2026 — Yasal hazırlık önizleme güvenlik düzeltmesi
 
 - b0fcb7c push/PR dört CI başarılı (47652401787, 47652401778, 47652410359, 47652410345).

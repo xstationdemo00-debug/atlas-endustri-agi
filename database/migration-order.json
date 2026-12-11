@@ -28,6 +28,7 @@
     "20261202_tender_preferences.sql",
     "20261206_tender_publication.sql",
     "20261206_private_opportunity.sql",
-    "20261206_private_pilot_drafts.sql"
+    "20261206_private_pilot_drafts.sql",
+    "20261211_legal_review_stage.sql"
   ]
 }
