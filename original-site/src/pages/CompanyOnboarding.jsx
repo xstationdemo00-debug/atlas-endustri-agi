@@ -108,17 +108,22 @@ function CompanyForm({user}) {
 
   const saveDraft = async () => {
     if (company?.id) {
-      const updated = await base44.entities.Company.update(company.id, payload());
+      const updated = await base44.entities.Company.update(company.id, payload(), user.id);
       setCompany(updated);
       return updated;
     }
-    const created = await base44.entities.Company.create(payload());
+    const created = await base44.entities.Company.create(payload(), user.id);
     setCompany(created);
     return created;
   };
 
   const next = async () => {
     setError('');
+    if (saving) return;
+    if (step === 2 && company?.id) {
+      setStep(3);
+      return;
+    }
     if (step === 0) {
       const missing = ['name', 'legal_name', 'tax_number', 'city', 'phone', 'email'].filter((key) => !String(form[key] || '').trim());
       if (missing.length) {
@@ -166,10 +171,24 @@ function CompanyForm({user}) {
         </Link>
       </PageHeader>
 
+      {company?.id && step < 2 && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={saving} onClick={()=>setStep(3)}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold">
+            Kayıtlı başvuruyu görüntüle
+          </button>
+          <button type="button" disabled={saving} onClick={()=>setStep(2)}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold">
+            Kayıtlı firma belgeleri
+          </button>
+          <p className="w-full text-xs text-muted-foreground">Bu bağlantılar son kaydı açar. Formdaki değişiklikleri kaydetmek için Kaydet ve devam et düğmesini kullanın.</p>
+        </div>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {STEPS.map((label, index) => (
           <button
             key={label}
+            disabled={saving||index>=step}
             onClick={() => index < step && setStep(index)}
             className={`rounded-full px-3 py-1 text-[11px] font-semibold ${index === step ? 'bg-primary text-primary-foreground' : index < step ? 'bg-muted text-foreground' : 'bg-muted/50 text-muted-foreground'}`}
           >
@@ -184,7 +203,7 @@ function CompanyForm({user}) {
         {step === 2 && (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Her belge yönetici tarafından tek tek kontrol edilir.
+              Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Yüklenen belgeler karantinada bekler. Tarama ve belge onayı henüz etkin değildir.
             </p>
             {company?.id ? <OwnerQuarantinePanel key={user.id+':'+company.id} companyId={company.id} userId={user.id} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>

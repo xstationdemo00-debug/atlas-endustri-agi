@@ -82,7 +82,14 @@ DO $$ BEGIN
 END $$;
 SELECT set_config('atlas_test.user_id','fixture-member',true);
 DO $$ BEGIN
- IF EXISTS(SELECT 1 FROM atlas_app.entity_records) THEN RAISE EXCEPTION 'Legal restored member isolation failed'; END IF;
+ IF EXISTS(SELECT 1 FROM atlas_app.entity_records WHERE entity_type<>'Company') THEN RAISE EXCEPTION 'Legal restored member isolation failed'; END IF;
+ IF (SELECT count(*) FROM atlas_app.entity_records)<>1 OR NOT EXISTS(SELECT 1 FROM atlas_app.entity_records WHERE id='77890000-0000-4000-8000-000000000001')
+ THEN RAISE EXCEPTION 'First company owner isolation failed'; END IF;
+END $$;
+SELECT set_config('atlas_test.user_id','fixture-member-b',true);
+DO $$ BEGIN
+ IF (SELECT count(*) FROM atlas_app.entity_records)<>1 OR NOT EXISTS(SELECT 1 FROM atlas_app.entity_records WHERE id='77890000-0000-4000-8000-000000000002')
+ THEN RAISE EXCEPTION 'Second company owner isolation failed'; END IF;
 END $$;
 SELECT set_config('atlas_test.user_id','fixture-admin',true);
 DO $$ BEGIN

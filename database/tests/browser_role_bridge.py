@@ -65,6 +65,10 @@ class Handler(BaseHTTPRequestHandler):
             fixed = {"select":["id,payload,updated_at,owner_auth_user_id,is_demo,legacy_source_id"],
                      "entity_type":["eq.LaunchComplianceTask"],"owner_auth_user_id":["eq."+user],
                      "is_demo":["eq.false"],"legacy_source_id":["is.null"],"order":["id.asc"],"limit":["100"]}
+            company = q.get("entity_type")==["eq.Company"]
+            if company:
+                fixed = {"select":["id,payload,created_at,updated_at,owner_auth_user_id"],
+                         "entity_type":["eq.Company"],"order":["created_at.desc"],"limit":["100"]}
             if set(q) != set(fixed)|{"offset"} or any(q[k]!=v for k,v in fixed.items()) or len(q["offset"])!=1:
                 self.reply(403,{"message":"Fixture read outside allowed scope"})
                 return
@@ -76,7 +80,13 @@ class Handler(BaseHTTPRequestHandler):
                     cur.execute("SET LOCAL ROLE authenticated")
                     cur.execute("SELECT set_config('atlas_test.user_id',%s,true)",(user,))
                     # Use actual PostgreSQL RLS and the same JSON timestamp serialization as the RPC.
-                    cur.execute("""SELECT coalesce(jsonb_agg(to_jsonb(q) ORDER BY q.id),'[]'::jsonb)
+                    if company:
+                        cur.execute("""SELECT coalesce(jsonb_agg(to_jsonb(q) ORDER BY q.created_at DESC),'[]'::jsonb)
+                            FROM (SELECT id,payload,created_at,updated_at,owner_auth_user_id
+                            FROM atlas_app.entity_records WHERE entity_type='Company'
+                            ORDER BY created_at DESC LIMIT 100 OFFSET %s) q""",(offset,))
+                    else:
+                        cur.execute("""SELECT coalesce(jsonb_agg(to_jsonb(q) ORDER BY q.id),'[]'::jsonb)
                         FROM (SELECT id,payload,updated_at,owner_auth_user_id,is_demo,legacy_source_id
                         FROM atlas_app.entity_records WHERE entity_type='LaunchComplianceTask'
                         AND owner_auth_user_id=%s AND is_demo IS FALSE AND legacy_source_id IS NULL

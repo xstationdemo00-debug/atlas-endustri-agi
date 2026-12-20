@@ -188,14 +188,14 @@ function entity(type) {
       for(const x of list) groups.set(x[groupBy]||'Belirtilmedi',(groups.get(x[groupBy]||'Belirtilmedi')||0)+1);
       return [...groups].map(([key,count])=>({_id:key,count}));
     },
-    create:async(data)=>{
+    create:async(data,expectedUserId)=>{
       if(!WRITABLE_ENTITY_TYPES.has(type))throw new Error(DENY_MESSAGE);
       if(type==='Offer') {
         const result=await requestResource('POST','rpc/submit_work_request_offer','',offerRpcArgs(data));
         if(!result?.ok||!result?.id)throw new Error('Teklif işlemi doğrulanamadı.');
         return { ...data,id:result.id,status:result.status,notification_status:result.notification_status };
       }
-      const {userId}=await credentials();
+      const {userId}=await credentials(expectedUserId);
       const payload={...data};
       for(const key of ['id','created_date','updated_date','created_by'])delete payload[key];
       const rows=await request('POST','?select=*',[{entity_type:type,owner_auth_user_id:userId,payload}],userId);
@@ -203,7 +203,7 @@ function entity(type) {
       if(!result?.id)throw new Error('Kayıt doğrulanamadı.');
       return record(result);
     },
-    update:async(id,data)=>{
+    update:async(id,data,expectedUserId)=>{
       if(type==='Notification') {
         if(!canMarkSingleNotification(data))throw new Error('Bildirimde yalnızca okundu bilgisi değiştirilebilir.');
         const result=await requestResource('POST','rpc/mark_my_notifications','',{p_notification_id:id});
@@ -211,7 +211,7 @@ function entity(type) {
         return {id,is_read:true};
       }
       if(!WRITABLE_ENTITY_TYPES.has(type))throw new Error(DENY_MESSAGE);
-      const {userId}=await credentials();
+      const {userId}=await credentials(expectedUserId);
       const existing=await ownedRecords(type,userId);
       const source=existing.find(x=>x.id===id);
       if(!source)throw new Error('Kayıt size ait değil veya bulunamadı.');

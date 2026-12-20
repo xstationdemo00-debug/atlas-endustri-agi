@@ -22,7 +22,7 @@ async function newPage(id){
   }
   if(u.pathname.startsWith('/test-data/')){
    const path=u.pathname.slice('/test-data'.length);
-   if(!path.startsWith('/rpc/')&&!(path==='/entity_records'&&request.method()==='GET'&&u.searchParams.get('entity_type')==='eq.LaunchComplianceTask'))return route.fulfill({status:403,json:{message:'Fixture endpoint disabled'}});
+   if(!path.startsWith('/rpc/')&&!(path==='/entity_records'&&request.method()==='GET'&&['eq.LaunchComplianceTask','eq.Company'].includes(u.searchParams.get('entity_type'))))return route.fulfill({status:403,json:{message:'Fixture endpoint disabled'}});
    const authorization=request.headers()['authorization']||'';
    assert.equal(authorization,'Bearer '+token(id));
    const response=await fetch(bridge+path+u.search,{method:request.method(),headers:{authorization,'content-type':'application/json'},body:request.postData()??undefined});
@@ -292,7 +292,7 @@ try{
    body:JSON.stringify(rpc.endsWith('_list')?{}:publishedCall.body)});
   assert.equal(response.status,403);
  }
- // Only synthetic bytes are sent directly to the disposable fixture. Check the real admin panel separately.
+ // Synthetic bytes only, owner and admin use the real application panels.
  async function companyRpc(actor,rpc,body,status=200){
   const response=await fetch(bridge+'/rpc/'+rpc,{method:'POST',headers:{authorization:'Bearer '+token(actor),'content-type':'application/json'},body:JSON.stringify(body)});
   assert.equal(response.status,status,rpc+' '+actor);
@@ -302,7 +302,21 @@ try{
  const companyArgs={p_company_id:'77890000-0000-4000-8000-000000000001'};
  const sample={...companyArgs,p_document_type:'vergi_levhasi',p_content_base64:Buffer.from('%PDF-CI-synthetic').toString('base64')};
  await companyRpc(outsiderId,'quarantine_company_document',sample,403);
- const upload=await companyRpc(ownerId,'quarantine_company_document',sample);
+ await visit(m,'/firma-kayit');
+ await m.page.getByRole('button',{name:'Kayıtlı firma belgeleri'}).click();
+ await m.page.locator('input[type=file]').setInputFiles({
+  name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from(sample.p_content_base64,'base64')
+ });
+ const uploadButton=m.page.getByRole('button',{name:'Karantinaya gönder',exact:true});
+ assert.equal(await uploadButton.isDisabled(),true);
+ await m.page.getByRole('checkbox',{name:/Bu şirket belgesini özel/}).check();
+ const [uploaded]=await Promise.all([
+  m.page.waitForResponse(r=>new URL(r.url()).pathname==='/test-data/rpc/quarantine_company_document'),
+  uploadButton.click()
+ ]);
+ assert.equal(uploaded.status(),200);
+ const upload=await uploaded.json();
+ await visible(m.page,'Karantinada · PDF · 1 KiB');
  assert.equal(upload.changed,true);
  assert.equal((await companyRpc(ownerId,'quarantine_company_document',sample)).changed,false);
  const owned=await companyRpc(ownerId,'my_company_document_quarantine',companyArgs);
@@ -326,18 +340,34 @@ try{
  await visible(a.page,'Başvuru eksik belgelerin tamamlanması için firmaya iade edildi.');
  await visible(a.page,'Bekleyen başvuru yok');
  await companyRpc('fixture-admin-b','return_incomplete_verification',correction,409);
- await companyRpc(outsiderId,'my_company_verification_status',correctionCompany,403);
- const correctionState=await companyRpc(ownerId,'my_company_verification_status',correctionCompany);
+ await companyRpc(ownerId,'my_company_verification_status',correctionCompany,403);
+ const correctionState=await companyRpc(outsiderId,'my_company_verification_status',correctionCompany);
  assert.equal(correctionState.intake_status,'no_open_intake');
  assert.deepEqual(correctionState.correction_documents.sort(),['imza_sirkuleri','ticaret_sicil','vergi_levhasi']);
  assert.equal(JSON.stringify(correctionState).includes('fixture-admin'),false);
+ for(const actor of [other,m]){
+  await visit(actor,'/firma-kayit');
+  await actor.page.getByRole('button',{name:'Kayıtlı başvuruyu görüntüle'}).click();
+  if(actor===other){
+   await actor.page.getByText(/Son başvurunuz iade edildi/).waitFor();
+   await visible(actor.page,'CI correction');
+  }else{
+   await visible(actor.page,'Sunucuda açık başvuru kaydı yok.');
+   assert.equal(await actor.page.getByText(/Son başvurunuz iade edildi/).count(),0);
+   await visible(actor.page,'CI synthetic company');
+  }
+ }
  await visible(a.page,'Vergi levhası · PDF · 1 KiB');
  const withdrawal={...companyArgs,p_upload_id:upload.upload_id};
  await companyRpc(outsiderId,'withdraw_company_document_quarantine',withdrawal,403);
  await companyRpc('fixture-admin','withdraw_company_document_quarantine',withdrawal,403);
- for(const changed of [true,false]){
-  assert.equal((await companyRpc(ownerId,'withdraw_company_document_quarantine',withdrawal)).changed,changed);
- }
+ await m.page.getByRole('button',{name:'Kayıtlı firma belgeleri'}).waitFor({state:'hidden'});
+ await m.page.getByRole('button',{name:'3. Belgeler',exact:true}).click();
+ await visible(m.page,'Karantinada · PDF · 1 KiB');
+ await m.page.getByRole('button',{name:'Geri çek',exact:true}).click();
+ await m.page.getByRole('button',{name:'Geri çekmeyi onayla'}).click();
+ await visible(m.page,'Karantina kaydının geri çekildiği sunucu tarafından doğrulandı.');
+ assert.equal((await companyRpc(ownerId,'withdraw_company_document_quarantine',withdrawal)).changed,false);
  await a.page.getByRole('button',{name:'Karantinayı yenile'}).click();
  await visible(a.page,'Bekleyen uygun karantina kaydı yok.');
  assert.equal(await a.page.getByText('CI synthetic company').count(),0);

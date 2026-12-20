@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — Mobil firma sahibi ve belge akışı
+
+- 6223054 için dört iş akışı geçti (50637630220, 50637630228, 50637634549, 50637634625). 122 Node testi, PostgreSQL iade ve tekrar başvuru senaryosu, mobil yönetici iadesi ve geri yükleme başarılı.
+- Kayıtlı belge ve başvuru özetine formu yeniden yazmadan erişim eklendi. Belgelerden özete ilerleme de artık profil güncellemesi yapmaz. Form oluşturma ve güncelleme ekrandaki kullanıcıyla eşleştirilir.
+- İki firma sahibinin birbirinin başvuru sonucunu görememesi, mobil dosya seçimi, onay, yönetici özeti, geri çekme ve geri yükleme için CI senaryosu genişletildi. Gerçek tarama, belge onayı ve bağımsız Neon kimlik testi açık. Yeni adayın CI sonuçlarını kontrol edin.
+
 ## 20 Aralık 2026 — Eksik belgeli firma başvurusunun iadesi
 
 - 4fe6866 için 50636499216, 50636499217, 50636503953 ve 50636503955 başarılı. 120 Node testi, mobil ihale ve karantina işlemleri ile geçici PostgreSQL geri yüklemesi geçti.
