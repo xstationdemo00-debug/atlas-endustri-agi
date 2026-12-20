@@ -19,12 +19,17 @@ export default function Dashboard() {
   const [notifications, setNotifications] = useState([]);
   const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error,setError]=useState(false);
+  const [retry,setRetry]=useState(0);
   const [guideVisible, setGuideVisible] = useState(() => { try {return localStorage.getItem('atlas_guide_dismissed_v1')!=='1';}catch{return true;} });
   const closeGuide=()=>{setGuideVisible(false);try{localStorage.setItem('atlas_guide_dismissed_v1','1');}catch{}};
 
   useEffect(() => {
-    if (!user) return;
+    if (!user?.id) return;
+    let active=true;
+    setLoading(true);setError(false);
     const load = async () => {
+      try {
       const [openProjects, openRequests, offerCount, workerCount, pendingCompanies, projectPage, offerPage, notificationPage, cityAgg] =
         await Promise.all([
           base44.entities.Project.count({ status: { $in: ['open', 'matching', 'staffed', 'in_progress'] } }),
@@ -38,6 +43,7 @@ export default function Dashboard() {
           base44.entities.Project.aggregate({ query: {}, groupBy: 'city' }),
         ]);
 
+      if(!active)return;
       setStats({
         projects: openProjects,
         requests: openRequests,
@@ -55,10 +61,13 @@ export default function Dashboard() {
           .slice(0, 5)
           .map((row) => ({ name: row.city, value: row.count }))
       );
-      setLoading(false);
+      } catch {
+        if(active){setError(true);setProjects([]);setOffers([]);setNotifications([]);setCities([]);}
+      } finally {if(active)setLoading(false);}
     };
-    load();
-  }, [user?.id]);
+    void load();
+    return()=>{active=false;};
+  }, [user?.id,retry]);
 
   const displayProjects = projects.map((project) => ({
     ...project,
@@ -108,17 +117,18 @@ export default function Dashboard() {
         <div className="flex items-center gap-3"><BookOpenCheck className="shrink-0 text-amber-700" size={25}/><div><h2 className="text-sm font-extrabold text-amber-950">Atlas'a ilk defa mı geldiniz?</h2><p className="mt-1 text-xs text-amber-950">Rolünüzü seçip sistemin dört basit adımda nasıl çalıştığını öğrenin.</p></div></div>
         <div className="flex items-center gap-2"><Link to="/nasil-calisir" className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">Hızlı rehbere başla</Link><button type="button" onClick={closeGuide} aria-label="Tanıtımı gizle" title="Tanıtımı gizle" className="rounded-md p-2 text-slate-700 hover:bg-amber-100"><X size={17}/></button></div>
       </section>}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      {error&&<div role="alert" className="rounded-xl border border-border bg-card p-4 text-sm">Panel verileri alınamadı. Kayıt sayıları doğrulanmadı. <Button type="button" size="sm" variant="outline" onClick={()=>setRetry(x=>x+1)}>Yeniden dene</Button></div>}
+      {!error&&!loading&&<div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard icon={HardHat} label="Açık proje" value={stats.projects} hint="Yayında olan projeler" />
         <StatCard icon={ClipboardList} label="İş talebi" value={stats.requests} hint="Açık pozisyon talepleri" tone="accent" />
         <StatCard icon={FileText} label="Teklif" value={stats.offers} hint="Erişiminiz olan teklifler" />
         <StatCard icon={Users} label="Ekip havuzu" value={stats.workers.toLocaleString('tr-TR')} hint="Kayıtlı usta profili" tone="success" />
         <StatCard icon={ShieldCheck} label="Doğrulama" value={stats.pending} hint="Firma doğrulaması bekliyor" tone="warning" />
-      </div>
+      </div>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          {loading ? (
+          {error ? null : loading ? (
             <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
               Panel yükleniyor...
             </div>

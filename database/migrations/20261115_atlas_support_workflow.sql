@@ -91,7 +91,7 @@ BEGIN
  VALUES(v_code,v_user,v_name,btrim(COALESCE(p_company_name,'')),v_email,btrim(COALESCE(p_phone,'')),p_category,v_subject,v_description,COALESCE(p_callback_requested,FALSE),TRUE)
  RETURNING id INTO v_id;
  RETURN jsonb_build_object('ok',TRUE,'ticket_code',v_code,'id',v_id);
-END;$function$
+ END;$function$;
 
 CREATE OR REPLACE FUNCTION atlas_app.admin_list_support_tickets(p_limit integer DEFAULT 200)
  RETURNS SETOF atlas_app.support_tickets
@@ -103,7 +103,7 @@ BEGIN
  IF (atlas_app.current_member_role()->>'role')<>'admin'
  THEN RAISE EXCEPTION 'Yönetici yetkisi gerekli' USING ERRCODE='42501'; END IF;
  RETURN QUERY SELECT * FROM atlas_app.support_tickets ORDER BY created_at DESC LIMIT least(greatest(COALESCE(p_limit,200),1),200);
-END;$function$
+ END;$function$;
 
 CREATE OR REPLACE FUNCTION atlas_app.admin_update_support_ticket(p_id uuid, p_status text, p_priority text, p_assigned_group text, p_internal_note text)
  RETURNS jsonb
@@ -128,7 +128,7 @@ BEGIN
  INSERT INTO atlas_app.support_ticket_events(ticket_id,actor_auth_user_id,old_status,new_status)
  VALUES(p_id,v_user,v_old,p_status);
  RETURN jsonb_build_object('ok',TRUE,'id',p_id,'status',p_status);
-END;$function$
+ END;$function$;
 
 REVOKE ALL ON FUNCTION atlas_app.submit_my_support_ticket(text,text,text,text,text,text,boolean,boolean) FROM PUBLIC,anonymous;
 REVOKE ALL ON FUNCTION atlas_app.admin_list_support_tickets(integer) FROM PUBLIC,anonymous;

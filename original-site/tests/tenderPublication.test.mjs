@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {deadlineOpen,publicationList,publicationArgs,publicationReceipt} from '../src/lib/tenderPublication.js';const id="77400000-0000-4000-8000-000000000001",stamp="2026-12-06T09:00:00.123456Z",patch={"title":"Fixture","public_summary":"Fixture public summary","official_source_url":"https://ekap.kik.gov.tr/fixture","deadline":"2030-01-01","deadline_time":"12:30","city":"Ankara","industry":"Welding"},item={"id":"77400000-0000-4000-8000-000000000001","updated_at":"2026-12-06T09:00:00.123456Z","title":"Fixture","public_summary":"Fixture public summary","official_source_url":"https://ekap.kik.gov.tr/fixture","deadline":"2030-01-01","deadline_time":"12:30","city":"Ankara","industry":"Welding","notice_reference":"2026/12345","source_platform":"EKAP","public_visible":false,"is_demo":false},receipt={"ok":true,"id":"77400000-0000-4000-8000-000000000001","state":"published","updated_at":"2026-12-06T09:00:00.123456Z","public_visible":true};
+test('publication list permits only bounded admin projection',()=>{assert.equal(publicationList({ok:true,items:[item]})[0].updated_at,stamp);for(const v of [{...item,is_demo:true},{...item,private_contact:'secret'},{...item,id:'bad'}])assert.throws(()=>publicationList({ok:true,items:[v]}));assert.throws(()=>publicationList({ok:true,items:[item,item]}));});
+test('publication update preserves full optimistic timestamp and explicit action',()=>{assert.equal(publicationArgs(id,stamp,'publish',patch,true).p_expected_updated_at,stamp);assert.equal(publicationArgs(id,stamp,'withdraw',{},true).p_action,'withdraw');assert.throws(()=>publicationArgs(id,stamp,'publish',patch,false));assert.throws(()=>publicationArgs(id,stamp,'publish',{...patch,owner:'x'},true));assert.throws(()=>publicationArgs(id,stamp,'withdraw',patch,true));});
+test('publication receipts must match requested action',()=>{assert.equal(publicationReceipt(receipt,id,'publish').public_visible,true);assert.throws(()=>publicationReceipt({...receipt,public_visible:false},id,'publish'));assert.throws(()=>publicationReceipt(receipt,id,'withdraw'));});
+test('Istanbul cutoff excludes the closing minute and impossible dates',()=>{
+ const cutoff=Date.parse('2027-01-01T21:05:00Z');
+ assert.equal(deadlineOpen('2027-01-02','00:05',cutoff-1),true);
+ assert.equal(deadlineOpen('2027-01-02','00:05',cutoff),false);
+ assert.equal(deadlineOpen('2027-01-01','23:59',cutoff),false);
+ assert.equal(deadlineOpen('2027-02-29','12:00',cutoff),false);
+ assert.equal(deadlineOpen('2028-02-29','12:00',cutoff),true);
+ assert.equal(deadlineOpen('2028-02-29','24:00',cutoff),false);
+});

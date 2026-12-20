@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft, Building2, MapPin, CalendarDays, BedDouble, Truck, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
+import { loadProjectDetail } from '@/lib/neonWorkflows';
 import StatusBadge from '@/components/StatusBadge';
 import EmptyState from '@/components/EmptyState';
 import OfferList from '@/components/OfferList';
@@ -14,41 +15,54 @@ import { formatDate, formatMoney } from '@/lib/format';
 export default function ProjectDetail() {
   const { id } = useParams();
   const { user } = useAuth() || {};
-  const [project, setProject] = useState(null);
-  const [requests, setRequests] = useState([]);
-  const [offers, setOffers] = useState([]);
-  const [teams, setTeams] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const userId = user?.id;
+  const [detail, setDetail] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const activeProject = useRef(null);
 
-  const load = async () => {
-    const [projectRecord, requestPage, offerPage, teamPage] = await Promise.all([
-      base44.entities.Project.get(id).catch(() => null),
-      base44.entities.WorkRequest.filter({ project_id: id }),
-      base44.entities.Offer.filter({ project_id: id }),
-      base44.entities.Team.filter({ project_id: id }),
-    ]);
-    setProject(projectRecord);
-    setRequests(requestPage || []);
-    setOffers(offerPage || []);
-    setTeams(teamPage || []);
-    setLoading(false);
-  };
+  const load = useCallback(async () => {
+    const scope = activeProject.current;
+    if (!scope || scope.id !== id || scope.userId !== userId) return;
+    const request = ++scope.request;
+    try {
+      const data = await loadProjectDetail(base44.entities, id);
+      if (scope === activeProject.current && request === scope.request) setDetail({ id, userId, data });
+    } catch {
+      if (scope === activeProject.current && request === scope.request) setDetail({ id, userId, data: null });
+    }
+  }, [id, userId]);
 
   useEffect(() => {
-    if (user) load();
-  }, [id, user?.id]);
+    activeProject.current = { id, userId, request: 0 };
+    if (userId) void load();
+    return () => { activeProject.current = null; };
+  }, [id, load, userId]);
 
   const updateStatus = async (status) => {
-    await base44.entities.Project.update(id, { status });
-    await load();
+    setActionError(null);
+    const scope = activeProject.current;
+    try {
+      await base44.entities.Project.update(id, { status });
+      if (scope === activeProject.current) await load();
+    } catch {
+      if (scope === activeProject.current) setActionError({ id, userId });
+    }
   };
 
-  if (loading) return <p className="py-10 text-center text-sm text-muted-foreground">Proje yükleniyor...</p>;
-  if (!project) {
-    return <EmptyState icon={Building2} title="Proje bulunamadı" description="Bu proje kaldırılmış veya erişiminiz yok." action={<Link to="/projeler" className="text-sm font-semibold text-accent">Projelere dön</Link>} />;
+  if (!detail || detail.id !== id || detail.userId !== userId) {
+    return <p className="py-10 text-center text-sm text-muted-foreground">Proje yükleniyor...</p>;
+  }
+  if (!detail.data) {
+    return <EmptyState icon={Building2} title="Proje bilgileri alınamadı" description="Bağlantıyı ve proje erişiminizi kontrol edin." action={
+      <div className="flex items-center justify-center gap-4">
+        <button type="button" onClick={load} className="text-sm font-semibold text-accent">Tekrar dene</button>
+        <Link to="/projeler" className="text-sm font-semibold text-accent">Projelere dön</Link>
+      </div>
+    } />;
   }
 
-  const isOwner = project.created_by_id === user?.id;
+  const { project, requests, offers, teams } = detail.data;
+  const isOwner = project.created_by_id === userId;
   const needs = project.headcount_needed || 0;
   const filled = project.headcount_filled || 0;
   const percent = needs ? Math.min(100, Math.round((filled / needs) * 100)) : 0;
@@ -58,6 +72,9 @@ export default function ProjectDetail() {
       <Link to="/projeler" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft size={15} /> Projelere dön
       </Link>
+      {actionError?.id === id && actionError.userId === userId && (
+        <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-900">Proje durumu güncellenemedi.</p>
+      )}
 
       <div className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">

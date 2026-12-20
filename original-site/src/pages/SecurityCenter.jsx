@@ -2,25 +2,24 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SecurityAuditPanel from '@/components/security/SecurityAuditPanel';
 import EncryptedTenderBackupPanel from '@/components/security/EncryptedTenderBackupPanel';
-import { Fingerprint, KeyRound, LockKeyhole, ShieldAlert, ShieldCheck, Smartphone, MailCheck, Activity, DatabaseBackup } from 'lucide-react';
+import { Fingerprint, ShieldAlert, ShieldCheck, Smartphone, MailCheck, DatabaseBackup } from 'lucide-react';
+import { getCaptchaConfig } from '@/lib/captchaConfig';
 
-const MFA_URL='/auth/mfa?app_id=6ae8583432c3a0d63a7b7938&security=1';
 const NOTES=[
-  ['Giriş ve e-posta kodu','Hesap açılışında Base44 e-posta doğrulama kodu kullanılır.'],
-  ['Sunucu kimlik kontrolü','Hizmet ve destek talepleri giriş yapan, e-postası doğrulanmış hesaplarla sınırlandırıldı.'],
-  ['Veri yetkileri','Kritik firma, ihale, teklif ve yönetim kayıtları için Base44 satır ve alan düzeyinde erişim kuralları kullanılır.'],
-  ['Tarayıcı güvenliği','Başka sitelerin Atlas’ı çerçeveye yerleştirmesi engellenir; gereksiz tarayıcı özellikleri kısıtlanır.'],
-  ['Başvuru sınırları','Honeypot, boyut kontrolü, aynı hesap için tekrar/limit ve geçerli alan kontrolleri uygulanır.'],
+  ['Giriş ve e-posta kodu','Kayıt ekranı Neon Auth e-posta doğrulama kodunu kullanır.'],
+  ['Sunucu kimlik kontrolü','Girişli güvenli talep akışı doğrulanmış üyelik ister.'],
+  ['Veri yetkileri','Bağımsız Neon Veri API’sine aktarılan kayıtlarda PostgreSQL satır düzeyi erişim kuralları uygulanır.'],
+  ['Yönetim yetkileri','Yönetim işlemlerinin yetkisi ilgili sunucu işlevinde denetlenir.'],
+  ['Başvuru sınırları','Güvenli talep akışında günlük başvuru sınırı uygulanır.'],
 ];
 export default function SecurityCenter(){
   const [captcha,setCaptcha]=useState(null);
-  const [error,setError]=useState('');
+  const [error,setError]=useState(false);
   useEffect(()=>{
     let active=true;
-    fetch('/functions/publicCaptchaConfig',{method:'POST',cache:'no-store'})
-      .then(r=>{if(!r.ok)throw Error('CAPTCHA konfigürasyon kontrolü yapılamadı.');return r.json();})
+    getCaptchaConfig()
       .then(d=>{if(active)setCaptcha(d.enabled===true);})
-      .catch(e=>{if(active)setError(e.message);});
+      .catch(()=>{if(active)setError(true);});
     return ()=>{active=false;};
   },[]);
   return (
@@ -38,36 +37,31 @@ export default function SecurityCenter(){
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-emerald-950"><MailCheck size={18}/> E-posta doğrulaması</h2>
           <p className="mt-2 text-xs leading-6 text-emerald-950">
-            Kayıt akışında tek kullanımlık e-posta kodu bulunur. Hizmet ve destek formlarında sunucu oturum ve hesap e-postası kontrolü yapılır.
+            Neon Auth kayıt akışında tek kullanımlık e-posta kodu bulunur. Girişli güvenli talep akışı doğrulanmış üyelik gerektirir.
           </p>
         </div>
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-amber-950"><Smartphone size={18}/> Yönetici SMS / Authenticator doğrulaması</h2>
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-amber-950"><Smartphone size={18}/> Yönetici çok faktörlü doğrulaması</h2>
           <p className="mt-2 text-xs leading-6 text-amber-950">
-            Base44 hesap güvenlik akışında SMS ve doğrulayıcı uygulama seçenekleri bulunur. Bu yönetici hesabında
-            kurulumu tamamlanmış mı otomatik olarak teyit edemiyoruz. Telefonun sahibi kendi hesabıyla doğrulama yapmalıdır.
+            Bu ekrandan Neon Auth hesabının MFA durumu doğrulanamıyor. Yönetici MFA kurulum ve yönetim akışı bu arayüze bağlı değil.
           </p>
-          <a href={MFA_URL} className="mt-3 inline-flex rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">
-            <KeyRound size={14} className="mr-2"/> İkinci doğrulamayı yönet
-          </a>
         </div>
         <div className="rounded-xl border border-border bg-card p-5">
           <h2 className="flex items-center gap-2 text-sm font-extrabold"><Fingerprint size={18}/> Cloudflare Turnstile CAPTCHA</h2>
-          <p className="mt-2 text-xs leading-6 text-muted-foreground">
-            {captcha===true?'Doğrulama yapılandırıldı. Başvurularda insan kontrolü zorunludur.':
-             captcha===false?'CAPTCHA entegrasyon kodu hazır ancak henüz etkin değil. Site anahtarı ve gizli anahtar tanımlanmalı.':
+          <p className="mt-2 text-xs leading-6 text-muted-foreground" role={error ? 'alert' : 'status'}>
+            {error?'CAPTCHA durumu alınamadı.':
+             captcha===true?'Bağımsız API, Turnstile doğrulamasını etkin olarak bildiriyor.':
+             captcha===false?'Bağımsız API, Turnstile doğrulamasını kapalı olarak bildiriyor.':
              'CAPTCHA durumu kontrol ediliyor…'}
           </p>
           <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
-            Base44 uygulama sırlarına ATLAS_TURNSTILE_SITE_KEY ve ATLAS_TURNSTILE_SECRET_KEY adlarıyla
-            Cloudflare Turnstile anahtarları eklenmeli. Gizli anahtarı asla sohbet içinde veya kaynak kodunda paylaşmayın.
+            Durum, bağımsız Atlas API’sinin herkese açık yapılandırma yanıtından alınır.
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5">
           <h2 className="flex items-center gap-2 text-sm font-extrabold"><DatabaseBackup size={18}/> Yedek, olay kaydı ve geri yükleme</h2>
           <p className="mt-2 text-xs leading-6 text-muted-foreground">
-            Kaynak kod sürüm geçmişi ve bazı kritik firma/teklif işlemleri için yönetici işlem kaydı bulunuyor.
-            Teknik ihalelere yönelik manuel şifreli yedek indirme ve yerel dosya doğrulaması eklendi.
+            Teknik ihale araçları hesaba açık kayıtları dışa aktarır ve şifreli dosyaları tarayıcıda doğrular.
             Otomatik tam veri yedeği, veritabanı geri yükleme tatbikatı, değiştirilemez denetim günlüğü
             ve güvenlik olayı uyarıları henüz tamamlanmadı.
           </p>
@@ -89,13 +83,12 @@ export default function SecurityCenter(){
       <section className="rounded-xl border border-amber-200 bg-amber-50 p-5">
         <h2 className="flex items-center gap-2 font-bold text-amber-950"><ShieldAlert size={17}/> Lansman öncesinde zorunlu kontroller</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-6 text-amber-950">
-          <li>Yönetici hesabının doğrulayıcı uygulama veya SMS ile MFA kurulumunun bizzat test edilmesi.</li>
-          <li>Cloudflare Turnstile anahtarlarının eklenmesi ve geçersiz/tekrar token senaryolarının test edilmesi.</li>
+          <li>Neon Auth yönetici MFA akışının yapılandırılması ve doğrulanması.</li>
+          <li>Turnstile etkinleştirildiğinde sunucu doğrulamasının test edilmesi.</li>
           <li>Normal kullanıcıyla yönetici ekranı, API, veri okuma-yazma ve dosya erişim testleri.</li>
           <li>Veritabanı yedeğinin ayrı ortamda saklanması; geri yükleme tatbikatı ve olay izleme.</li>
           <li>Güncel paket güvenlik taraması, kimlik/veri saklama süreleri ve KVKK kontrolleri.</li>
         </ul>
-        {error&&<p role="alert" className="mt-2 text-xs text-rose-700">{error}</p>}
       </section>
       <div className="flex flex-wrap gap-2">
         <Link to="/yonetim" className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold">Kurumsal yönetim</Link>

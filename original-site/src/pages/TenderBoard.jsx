@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchJsonWithWarmup } from '@/lib/fetchWithWarmup';
+import { ATLAS_API_BASE } from '@/lib/atlasApi';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpenCheck, Building2, CalendarClock, ClipboardCheck, ExternalLink, Factory, Filter, Globe2, HardHat, MapPin, RefreshCw, Search, ShieldAlert, SlidersHorizontal, Wrench } from 'lucide-react';
 
@@ -20,6 +21,7 @@ function formatDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return 'Belirtilmed
 const buyerType={municipality:'Belediye / bağlı idare',central_government:'Devlet / merkezi idare',public_enterprise:'Kamu işletmesi',private_company:'Özel sektör',international_institution:'Uluslararası kurum'};
 const PUBLIC_NOTE='Bu ilanlar kaynak kontrolü yapılmış ön araştırma kayıtlarıdır; canlı ihale beslemesi veya kesin güncel açık ihale durumu değildir. Zeyilname, iptal, teklif tarihi, ihale yöntemi ve katılım/yeterlik koşullarını resmî kaynaktan mutlaka doğrulayın. Atlas, ilanı veren kurum veya ihaleyi üstlenen taraf değildir.';
 export default function TenderBoard(){
+ const listRef=useRef(null);
  const [tenders,setTenders]=useState([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
@@ -32,9 +34,9 @@ export default function TenderBoard(){
  async function load(){
   setLoading(true);setError('');setWaking(false);
   try{
-   const api='https://atlas-endustri-agi-independent.onrender.com/api/tenders';
+   const api=ATLAS_API_BASE + '/api/tenders';
    const data=await fetchJsonWithWarmup(api,{method:'GET',cache:'no-store',credentials:'omit',headers:{Accept:'application/json'}},{onRetry:()=>setWaking(true)});
-   if(!res.ok||!data.ok||!Array.isArray(data.tenders))throw new Error('İhale verileri alınamadı.');
+   if(data?.ok!==true||!Array.isArray(data.tenders))throw new Error('İhale verileri alınamadı.');
    setTenders(data.tenders);
    setUpdatedAt(data.generated_at||'');
   }catch(e){setError('Fırsat listesine şu anda erişilemiyor. Lütfen resmî kaynak portallarını kullanın.');}
@@ -59,7 +61,10 @@ export default function TenderBoard(){
    <span className="inline-flex items-center gap-2 rounded-full border border-amber-600/60 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300"><Search size={14}/> Proje keşif radarı · pilot</span>
    <h1 className="mt-5 max-w-4xl text-3xl font-black leading-tight sm:text-5xl">İhale ve proje fırsatları, tek ekranda.</h1>
    <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300">Sanayi, mekanik imalat, su ve enerji altyapısı, kaynaklı işler, bakım, malzeme ve taahhüt alanlarıyla ilgili kamu fırsatlarını araştırıyor; resmî ilan bağlantılarıyla birlikte gösteriyoruz. Firmalar kendi iş kabiliyetine uygun ilanları kolayca inceleyebilir.</p>
-   <div className="mt-7 flex flex-wrap gap-3"><a href="#liste" className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950">Fırsatları incele <ArrowRight size={17}/></a><Link to="/hizmetler#teklif" className="rounded-lg border border-white/40 px-5 py-3 text-sm font-bold">Proje desteği iste</Link></div>
+   <div className="mt-7 flex flex-wrap gap-3"><button type="button" onClick={()=>{
+    listRef.current?.focus({preventScroll:true});
+    listRef.current?.scrollIntoView({block:'start'});
+   }} className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950">Fırsatları incele <ArrowRight size={17}/></button><Link to="/hizmetler#teklif" className="rounded-lg border border-white/40 px-5 py-3 text-sm font-bold">Proje desteği iste</Link></div>
   </div></section>
   <main>
    <section className="mx-auto max-w-6xl px-4 py-8">
@@ -68,7 +73,7 @@ export default function TenderBoard(){
     </div>
     <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-950"><ShieldAlert className="mt-0.5 shrink-0" size={19}/><p>{PUBLIC_NOTE}</p></div>
    </section>
-   <section id="liste" className="mx-auto max-w-6xl scroll-mt-5 px-4 pb-12">
+   <section ref={listRef} id="liste" tabIndex={-1} className="mx-auto max-w-6xl scroll-mt-5 px-4 pb-12">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">Araştırılan ihaleler</h2><p className="mt-1 text-sm text-slate-600">Önce iş kabiliyetinize ve bölgenize göre filtreleyin.</p></div><button onClick={load} type="button" disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100"><RefreshCw size={16}/> Listeyi yenile</button></div>
     <div className="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
      <label className="text-xs font-bold">İlan / İKN / kurum ara <span className="relative mt-2 block"><Search size={17} className="absolute left-3 top-3 text-slate-500"/><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Örn. CNC, 2026/..., GASKİ" className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm font-normal outline-none focus:border-amber-500"/></span></label>

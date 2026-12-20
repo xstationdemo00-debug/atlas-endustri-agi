@@ -1,4 +1,16 @@
 /** Sanitized, owner-controlled workflow adapters for the original Base44 UI. */
+export async function loadProjectDetail(entities, id) {
+  // Use the RLS-scoped project read before fetching the related records.
+  const project = await entities.Project.get(id);
+  if (project?.id !== id) throw new Error('Proje doğrulanamadı.');
+  const [requests, offers, teams] = await Promise.all([
+    entities.WorkRequest.filter({ project_id: id }),
+    entities.Offer.filter({ project_id: id }),
+    entities.Team.filter({ project_id: id }),
+  ]);
+  return { project, requests, offers, teams };
+}
+
 export function mergeById(...groups) {
   const byId=new Map();
   for(const group of groups)for(const row of Array.isArray(group)?group:[]) {
