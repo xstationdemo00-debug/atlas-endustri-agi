@@ -5,12 +5,12 @@ export function normalizeOwnerQuarantine(data,companyId){
  if(typeof companyId!=='string'||!uuid.test(companyId)||data?.ok!==true||data.company_id!==companyId||!Array.isArray(data.items)||data.items.length>7)fail();
  const ids=new Set(),seenTypes=new Set();
  return data.items.map(x=>{
-  if(!x||typeof x.upload_id!=='string'||!uuid.test(x.upload_id)||ids.has(x.upload_id)
+  if(!x||(x.scan_state!==undefined&&!['pending','error','clear','blocked'].includes(x.scan_state))||typeof x.upload_id!=='string'||!uuid.test(x.upload_id)||ids.has(x.upload_id)
    ||!types.includes(x.type)||seenTypes.has(x.type)||!['pdf','png','jpeg','webp'].includes(x.format)
    ||x.state!=='quarantined'||!Number.isInteger(x.size_bytes)||x.size_bytes<1||x.size_bytes>10485760
    ||typeof x.uploaded_at!=='string'||!Number.isFinite(Date.parse(x.uploaded_at)))fail();
   ids.add(x.upload_id);seenTypes.add(x.type);
-  return {upload_id:x.upload_id,type:x.type,format:x.format,size_bytes:x.size_bytes,uploaded_at:x.uploaded_at,state:x.state};
+  return {...(x.scan_state===undefined?{}:{scan_state:x.scan_state}),upload_id:x.upload_id,type:x.type,format:x.format,size_bytes:x.size_bytes,uploaded_at:x.uploaded_at,state:x.state};
  });
 }
 

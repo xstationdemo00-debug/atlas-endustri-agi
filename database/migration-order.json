@@ -30,6 +30,7 @@
     "20261206_private_opportunity.sql",
     "20261206_private_pilot_drafts.sql",
     "20261211_legal_review_stage.sql",
-    "20261220_company_verification_return.sql"
+    "20261220_company_verification_return.sql",
+    "20261220_document_scan.sql"
   ]
 }

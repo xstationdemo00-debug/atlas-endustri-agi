@@ -325,7 +325,7 @@ try{
  await companyRpc(ownerId,'admin_company_document_quarantine',{p_limit:50},403);
  const adminList=await companyRpc('fixture-admin','admin_company_document_quarantine',{p_limit:50});
  assert.equal(adminList.items.length,1);
- assert.deepEqual(Object.keys(adminList.items[0]).sort(),['company_id','company_name','format','size_bytes','state','type','upload_id','uploaded_at']);
+ assert.deepEqual(Object.keys(adminList.items[0]).sort(),['company_id','company_name','format','scan_state','size_bytes','state','type','upload_id','uploaded_at']);
  await visit(a,'/firma-dogrulama');
  await visible(a.page,'CI synthetic company');
  const correctionCompany={p_company_id:'77890000-0000-4000-8000-000000000002'};
@@ -358,6 +358,8 @@ try{
   }
  }
  await visible(a.page,'Vergi levhası · PDF · 1 KiB');
+ await visible(a.page,'Tarama bekleniyor.');
+ await visible(m.page,'Tarama bekleniyor.');
  const withdrawal={...companyArgs,p_upload_id:upload.upload_id};
  await companyRpc(outsiderId,'withdraw_company_document_quarantine',withdrawal,403);
  await companyRpc('fixture-admin','withdraw_company_document_quarantine',withdrawal,403);

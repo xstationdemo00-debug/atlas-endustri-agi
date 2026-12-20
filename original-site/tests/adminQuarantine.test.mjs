@@ -20,3 +20,17 @@ test('calls only protected read endpoint',async()=>{
  assert.deepEqual(calls,[['adminCompanyDocumentQuarantine',{}]]);assert.equal(rows.length,1);
  await assert.rejects(loadAdminQuarantine(async()=>{throw Error('denied');}),/denied/);
 });
+
+test('scan status never upgrades quarantine or exposes scanner metadata',()=>{
+ for(const scan_state of ['pending','clear','blocked','error']){
+  const data=fixture();
+  Object.assign(data.items[0],{scan_state,digest:'hidden'});
+  const [row]=normalizeAdminQuarantine(data);
+  assert.equal(row.scan_state,scan_state);
+  assert.equal(row.state,'quarantined');
+  assert.equal('digest' in row,false);
+ }
+ const data=fixture();
+ data.items[0].scan_state='approved';
+ assert.throws(()=>normalizeAdminQuarantine(data));
+});

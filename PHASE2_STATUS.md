@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — Özel belge tarama işçisi
+
+- e906c1f dört CI başarılı (50637890155, 50637890125, 50637895747, 50637895752). Mobil dosya seçimi, iade ve hesap izolasyonu geçici PostgreSQL ile geçti.
+- Tek dosyalık yerel ClamAV işçisi, içerik özeti kontrolü, özel tarama sonucu, geri çekmede silme, hata sonrası bekleme ve sahip/yönetici durumları eklendi. Otomatik belge veya şirket onayı yok.
+- Ayrı işçi hesabı sadece atlas_app şeması USAGE ve next_document_scan(), finish_document_scan(uuid,bytea,text) EXECUTE almalı. Tarayıcı rolleri yetkisiz kalır. ATLAS_SCANNER_DSN yalnız izole işçide tanımlanır. Güncel imza verisi ve ayrıcalıksız, yalıtılmış Linux ortamı gereklidir. python -m backend.document_scan bir iş alır. Üretime kurulum yapılmadı.
+- Yerelde 26 Node ve 3 Python testi geçti. Gerçek programla sentetik imza kontrolü ve PostgreSQL yetki denetimleri CI adayıdır. Gerçek Neon Auth ile MFA ve OAuth onay hizmetleri doğrulanmadı.
+
 ## 20 Aralık 2026 — Mobil firma sahibi ve belge akışı
 
 - 6223054 için dört iş akışı geçti (50637630220, 50637630228, 50637634549, 50637634625). 122 Node testi, PostgreSQL iade ve tekrar başvuru senaryosu, mobil yönetici iadesi ve geri yükleme başarılı.

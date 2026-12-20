@@ -71,3 +71,5 @@ ALTER TABLE atlas_app.entity_records ADD COLUMN created_at timestamptz NOT NULL 
 CREATE POLICY fixture_company_read ON atlas_app.entity_records FOR SELECT TO authenticated
  USING (entity_type='Company' AND owner_auth_user_id=auth.user_id() AND is_demo IS FALSE
  AND legacy_source_id IS NULL);
+
+\ir ../migrations/20261220_document_scan.sql

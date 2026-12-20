@@ -203,7 +203,7 @@ function CompanyForm({user}) {
         {step === 2 && (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Yüklenen belgeler karantinada bekler. Tarama ve belge onayı henüz etkin değildir.
+              Zorunlu belgeler firmanın ticari kimliğini doğrulamak için istenir. Yüklenen belgeler karantinada bekler. Tarama durumunu aşağıdaki listeden kontrol edebilirsiniz.
             </p>
             {company?.id ? <OwnerQuarantinePanel key={user.id+':'+company.id} companyId={company.id} userId={user.id} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>

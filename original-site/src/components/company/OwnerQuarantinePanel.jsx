@@ -1,3 +1,4 @@
+import { scanLabel } from '@/lib/documentScanStatus';
 import { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { DOCUMENT_TYPES } from '@/lib/companyVerification';
@@ -23,7 +24,7 @@ export default function OwnerQuarantinePanel({companyId,userId}){
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(!mounted.current)return;
    await invoke('uploadCompanyQuarantine',{company_id:companyId,type:uploadType,bytes,confirm:true});
-   if(mounted.current){setFile(null);setConsent(false);if(picker.current)picker.current.value='';setMessage('Karantina makbuzu doğrulandı. Belge henüz taranmadı ve onaylanmadı.');refresh();}
+   if(mounted.current){setFile(null);setConsent(false);if(picker.current)picker.current.value='';setMessage('Karantina makbuzu doğrulandı. Belge onaylanmadı.');refresh();}
   }catch{if(mounted.current)setActionError('Yükleme doğrulanamadı. Dosyayı ve bağlantıyı kontrol edin; kaydı yenileyin.');}
   finally{lock.current=false;if(mounted.current)setBusy(false);}
  }
@@ -47,7 +48,7 @@ export default function OwnerQuarantinePanel({companyId,userId}){
   finally{lock.current=false;if(mounted.current)setBusy(false);}
  }
  return <section className="space-y-3">
-  <p className="rounded-lg border border-border p-3 text-sm text-muted-foreground">Özel dosya yalnız karantinaya gönderilir. Açma, tarama, kanıta aktarma ve firma doğrulaması henüz etkin değil. Sadece yükleme yetkiniz olan şirket belgelerini kullanın.</p>
+  <p className="rounded-lg border border-border p-3 text-sm text-muted-foreground">Özel dosya yalnız karantinaya gönderilir. Dosya açma ve otomatik firma onayı kapalıdır. Sadece yükleme yetkiniz olan şirket belgelerini kullanın.</p>
   <button type="button" disabled={busy||state==='loading'} onClick={refresh} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50">Belge durumunu yenile</button>
   {state==='loading'?<p role="status" className="text-sm">Belge durumları yükleniyor...</p>
    :state==='error'?<p role="alert" className="text-sm text-destructive">Özel belge durumları alınamadı.</p>
@@ -55,7 +56,7 @@ export default function OwnerQuarantinePanel({companyId,userId}){
     const row=rows.find(x=>x.type===type.value);
     return <div key={type.value} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3">
      <div><p className="text-sm font-bold">{type.label} {type.required?'· Zorunlu':''}</p>
-      <p className="text-xs text-muted-foreground">{row?'Karantinada · '+row.format.toUpperCase()+' · '+Math.ceil(row.size_bytes/1024)+' KiB':'Karantina kaydı yok'}</p></div>
+      <p className="text-xs text-muted-foreground">{row?'Karantinada · '+row.format.toUpperCase()+' · '+Math.ceil(row.size_bytes/1024)+' KiB':'Karantina kaydı yok'}</p>{row&&<p className="text-xs">{scanLabel(row.scan_state)}</p>}</div>
      {row&&<button type="button" disabled={busy||Boolean(selected)} onClick={()=>{setSelected(row);setMessage('');setActionError('');}} className="rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-50">Geri çek</button>}
     </div>;
    })}

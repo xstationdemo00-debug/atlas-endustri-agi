@@ -124,6 +124,12 @@ jobs:
           python-version: '3.12'
       - name: Install API dependencies
         run: python -m pip install -r requirements.txt
+      - name: Verify local document scanner with synthetic signatures
+        run: |
+          python -m unittest discover -s tests -p 'test_document_scan.py'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav
+          python -m database.tests.scan_engine
       - name: Verify support access and public tenders on disposable PostgreSQL
         run: |
           atlas_pg=$(docker run --detach --rm --publish 127.0.0.1::5432 \
