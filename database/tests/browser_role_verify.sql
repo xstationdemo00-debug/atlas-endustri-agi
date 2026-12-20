@@ -1,13 +1,13 @@
 \set ON_ERROR_STOP on
-DO $ BEGIN
+DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM atlas_app.entity_records
   WHERE id='77880000-0000-4000-8000-000000000001' AND legacy_source_id='ci-import'
    AND owner_auth_user_id IS NULL AND payload->>'title'='CI reviewed publication'
    AND payload->'public_visible'='false'::jsonb AND payload->>'verification_status'='unverified'
    AND payload->>'private_contact'='fixture-hidden')
  THEN RAISE EXCEPTION 'Withdrawn publication or source metadata missing'; END IF;
-END $;
-DO $ BEGIN
+END $$;
+DO $$ BEGIN
  IF (SELECT count(*) FROM atlas_app.private_pilot_drafts)<>2
  OR NOT EXISTS(SELECT 1 FROM atlas_app.private_pilot_drafts WHERE owner_auth_user_id='fixture-admin' AND kind='EfficiencyPilot' AND revision=2 AND payload->>'title'='CI efficiency updated' AND payload->>'status'='draft')
  OR NOT EXISTS(SELECT 1 FROM atlas_app.private_pilot_drafts WHERE owner_auth_user_id='fixture-admin' AND kind='FlexibleWorkPilot' AND revision=2 AND payload->>'title'='CI flexible updated' AND payload->'public_visible'='false'::jsonb)
@@ -21,6 +21,14 @@ DO $ BEGIN
 END $$;
 
 -- Repeat these checks on both the original fixture and its restored backup.
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM atlas_app.company_document_quarantine)
+ OR EXISTS(SELECT 1 FROM atlas_app.company_verification_evidence)
+ OR (SELECT count(*) FROM atlas_app.company_document_withdrawals
+     WHERE company_id='77890000-0000-4000-8000-000000000001'
+     AND uploader_auth_user_id='fixture-member' AND document_type='vergi_levhasi')<>1
+ THEN RAISE EXCEPTION 'Withdrawal, cleanup or quarantine isolation failed'; END IF;
+END $$;
 DO $$ BEGIN
  IF has_table_privilege('authenticated','atlas_app.private_pilot_drafts','SELECT')
  OR has_table_privilege('authenticated','atlas_app.private_certificate_notes','SELECT')

@@ -292,6 +292,40 @@ try{
    body:JSON.stringify(rpc.endsWith('_list')?{}:publishedCall.body)});
   assert.equal(response.status,403);
  }
+ // Only synthetic bytes are sent directly to the disposable fixture. Check the real admin panel separately.
+ async function companyRpc(actor,rpc,body,status=200){
+  const response=await fetch(bridge+'/rpc/'+rpc,{method:'POST',headers:{authorization:'Bearer '+token(actor),'content-type':'application/json'},body:JSON.stringify(body)});
+  assert.equal(response.status,status,rpc+' '+actor);
+  return response.json();
+ }
+ const ownerId='fixture-member', outsiderId='fixture-member-b';
+ const companyArgs={p_company_id:'77890000-0000-4000-8000-000000000001'};
+ const sample={...companyArgs,p_document_type:'vergi_levhasi',p_content_base64:Buffer.from('%PDF-CI-synthetic').toString('base64')};
+ await companyRpc(outsiderId,'quarantine_company_document',sample,403);
+ const upload=await companyRpc(ownerId,'quarantine_company_document',sample);
+ assert.equal(upload.changed,true);
+ assert.equal((await companyRpc(ownerId,'quarantine_company_document',sample)).changed,false);
+ const owned=await companyRpc(ownerId,'my_company_document_quarantine',companyArgs);
+ assert.deepEqual(owned.items.map(row=>row.upload_id),[upload.upload_id]);
+ await companyRpc(outsiderId,'my_company_document_quarantine',companyArgs,403);
+ await companyRpc(ownerId,'admin_company_document_quarantine',{p_limit:50},403);
+ const adminList=await companyRpc('fixture-admin','admin_company_document_quarantine',{p_limit:50});
+ assert.equal(adminList.items.length,1);
+ assert.deepEqual(Object.keys(adminList.items[0]).sort(),['company_id','company_name','format','size_bytes','state','type','upload_id','uploaded_at']);
+ await visit(a,'/firma-dogrulama');
+ await visible(a.page,'CI synthetic company');
+ await visible(a.page,'Vergi levhası · PDF · 1 KiB');
+ const withdrawal={...companyArgs,p_upload_id:upload.upload_id};
+ await companyRpc(outsiderId,'withdraw_company_document_quarantine',withdrawal,403);
+ await companyRpc('fixture-admin','withdraw_company_document_quarantine',withdrawal,403);
+ for(const changed of [true,false]){
+  assert.equal((await companyRpc(ownerId,'withdraw_company_document_quarantine',withdrawal)).changed,changed);
+ }
+ await a.page.getByRole('button',{name:'Karantinayı yenile'}).click();
+ await visible(a.page,'Bekleyen uygun karantina kaydı yok.');
+ assert.equal(await a.page.getByText('CI synthetic company').count(),0);
+ assert.ok(calls.some(x=>x.path==='/rpc/admin_company_verification_queue'&&x.status===200));
+ console.log('Tender publication and document quarantine journeys passed with synthetic accounts.');
  for(const x of [a,b,m,other])assert.deepEqual(x.errors,[]);
  for(const kind of ['EfficiencyPilot','FlexibleWorkPilot']){
   assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_kind===kind&&x.body.p_action==='update'&&x.status===200),'Missing update evidence for '+kind);

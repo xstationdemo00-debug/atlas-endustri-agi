@@ -22,6 +22,11 @@ def token(user):
 tokens = {token(user): user for user in users}
 functions = {
     "current_member_role": {},
+    "admin_company_verification_queue":{"p_limit":"integer"},
+    "admin_company_document_quarantine":{"p_limit":"integer"},
+    "my_company_document_quarantine":{"p_company_id":"uuid"},
+    "quarantine_company_document":{"p_company_id":"uuid","p_document_type":"text","p_content_base64":"text"},
+    "withdraw_company_document_quarantine":{"p_company_id":"uuid","p_upload_id":"uuid"},
     "admin_tender_publication_list": {},
     "admin_set_tender_publication": {
         "p_id":"uuid","p_expected_updated_at":"timestamptz","p_action":"text",

@@ -49,3 +49,11 @@ VALUES ('77880000-0000-4000-8000-000000000001','ProjectOpportunity','pending','c
  'public_summary','Synthetic tender summary for mobile publication checks.',
  'official_source_url','https://ekap.kik.gov.tr/fixture','deadline',to_char(current_date+30,'YYYY-MM-DD'),
  'deadline_time','15:30','private_contact','fixture-hidden','public_visible',false));
+
+\ir ../migrations/20261202_company_verification_intake.sql
+\ir ../migrations/20261202_company_verification_queue.sql
+\ir ../migrations/20261204_company_document_quarantine.sql
+\ir ../migrations/20261204_company_document_withdrawal.sql
+\ir ../migrations/20261204_company_document_admin_queue.sql
+INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,payload)
+VALUES ('77890000-0000-4000-8000-000000000001','Company','fixture-member','draft','{"name":"CI synthetic company"}');

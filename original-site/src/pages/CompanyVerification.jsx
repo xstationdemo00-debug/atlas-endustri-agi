@@ -10,7 +10,7 @@ import AdminQuarantinePanel from '@/components/company/AdminQuarantinePanel';
 const documentLabels = { vergi_levhasi: 'Vergi levhası', ticaret_sicil: 'Ticaret sicili', imza_sirkuleri: 'İmza sirküleri' };
 const stateLabels = { ready: 'Kayıt hazır (onay değil)', rejected: 'Reddedilmiş', withdrawn: 'Geri çekilmiş', missing: 'Kayıt bulunamadı' };
 
-function AdminVerificationQueue() {
+function AdminVerificationQueue({userId}) {
   const [queue, setQueue] = useState([]);
   const [selectedId, setSelectedId] = useState('');
   const [loading, setLoading] = useState(true);
@@ -22,7 +22,7 @@ function AdminVerificationQueue() {
     setLoading(true);
     setError(false);
     setQueue([]);
-    loadVerificationQueue((name,args)=>base44.functions.invoke(name,args))
+    loadVerificationQueue((name,args)=>base44.functions.invoke(name,{...args,userId}))
       .then(items=>{
         if(!current)return;
         setQueue(items);
@@ -31,7 +31,7 @@ function AdminVerificationQueue() {
       .catch(()=>{if(current){setQueue([]);setSelectedId('');setError(true);}})
       .finally(()=>{if(current)setLoading(false);});
     return ()=>{current=false;};
-  }, [revision]);
+  }, [revision,userId]);
 
   const selected = queue.find(item=>item.id===selectedId);
   const refresh = () => { setQueue([]); setError(false); setLoading(true); setRevision(value=>value+1); };
@@ -39,7 +39,7 @@ function AdminVerificationQueue() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5">
       <PageHeader title="Firma doğrulama masası" description="Yetkili başvuru kuyruğu ve zorunlu belge kayıt durumları." />
-      <AdminQuarantinePanel />
+      <AdminQuarantinePanel userId={userId} />
       <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
         Bu ekran yalnız başvuru özetini gösterir. Özel dosya görüntüleme, belge onayı ve firma doğrulama işlemleri henüz etkin değildir.
       </p>
@@ -93,5 +93,5 @@ export default function CompanyVerification() {
       <EmptyState icon={ShieldAlert} title="Yönetici yetkisi gerekli" description="Firma doğrulama masası yalnızca kurumsal yöneticiler tarafından kullanılır." />
     </div>
   );
-  return <AdminVerificationQueue key={user.id} />;
+  return <AdminVerificationQueue key={user.id} userId={user.id} />;
 }

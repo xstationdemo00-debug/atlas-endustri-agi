@@ -4,7 +4,7 @@ import { docLabel } from '@/lib/companyVerification';
 import { loadCompanyIntake, submitCompanyIntake, verificationProfileComplete } from '@/lib/companyIntake';
 
 const labels={ready:'Kanıt kaydı hazır (onay değil)',rejected:'Reddedilmiş',withdrawn:'Geri çekilmiş',missing:'Kanıt kaydı yok'};
-export default function CompanyIntakePanel({company}){
+export default function CompanyIntakePanel({company,userId}){
  const companyId=company.id;
  const [intake,setIntake]=useState(null);
  const [state,setState]=useState('loading');
@@ -15,17 +15,17 @@ export default function CompanyIntakePanel({company}){
  useEffect(()=>{
   let current=true;
   setIntake(null);setState('loading');
-  loadCompanyIntake((name,args)=>base44.functions.invoke(name,args),companyId)
+  loadCompanyIntake((name,args)=>base44.functions.invoke(name,{...args,userId}),companyId)
    .then(value=>{if(current){setIntake(value);setState('ready');}})
    .catch(()=>{if(current){setIntake(null);setState('error');}});
   return ()=>{current=false;};
- },[companyId,revision]);
+ },[companyId,userId,revision]);
  function refresh(){setIntake(null);setState('loading');setRevision(n=>n+1);}
  async function submit(){
   if(busy||state!=='ready'||intake?.intake_status!=='no_open_intake'||!verificationProfileComplete(company)||company.verification_status==='verified')return;
   setBusy(true);setError('');setMessage('');
   try{
-   const result=await submitCompanyIntake((name,args)=>base44.functions.invoke(name,args),companyId);
+   const result=await submitCompanyIntake((name,args)=>base44.functions.invoke(name,{...args,userId}),companyId);
    if(!result.ok){
     setError(result.missing_documents.length?'Sunucuda eksik kanıtlar: '+result.missing_documents.map(docLabel).join(', ')+'.':'Başvuru koşulları sunucuda sağlanmadı.');
     return;

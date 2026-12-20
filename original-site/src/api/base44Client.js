@@ -236,6 +236,11 @@ const entities=new Proxy({}, {get:(_,type)=>type==='then'?undefined:entity(Strin
 export const base44={
   entities,
   functions:{invoke:async(name,args={})=>{
+    if (['adminCompanyDocumentQuarantine','adminCompanyVerificationQueue',
+         'myCompanyVerificationStatus','submitCompanyVerification'].includes(name)
+        && (typeof args?.userId!=='string'||!args.userId.trim())) {
+      throw Error('Firma işlemi için güncel oturum gerekli.');
+    }
     if(name==='legalReviewStage'){
       if(typeof args.userId!=='string'||!args.userId)throw Error('Oturum gerekli.');
       const body=legalReviewArgs(args.id,args.updated_at,args.stage,args.confirm);
@@ -334,7 +339,7 @@ export const base44={
     if(name==='submitCompanyVerification') {
       const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       if(typeof args?.company_id!=='string'||!uuid.test(args.company_id))throw new Error('Geçersiz firma kimliği.');
-      const data=await requestResource('POST','rpc/submit_company_verification','',{p_company_id:args.company_id});
+      const data=await requestResource('POST','rpc/submit_company_verification','',{p_company_id:args.company_id},args.userId);
       return {data};
     }
     if(name==='myCompanyDocumentQuarantine'||name==='withdrawCompanyDocumentQuarantine') {
@@ -350,16 +355,16 @@ export const base44={
       return {data};
     }
     if(name==='adminCompanyDocumentQuarantine') {
-      const data=await requestResource('POST','rpc/admin_company_document_quarantine','',{p_limit:50});
+      const data=await requestResource('POST','rpc/admin_company_document_quarantine','',{p_limit:50},args.userId);
       return {data};
     }
     if(name==='adminCompanyVerificationQueue') {
-      const data=await requestResource('POST','rpc/admin_company_verification_queue','',{p_limit:50});
+      const data=await requestResource('POST','rpc/admin_company_verification_queue','',{p_limit:50},args.userId);
       return {data};
     }
     if(name==='myCompanyVerificationStatus') {
       if(typeof args?.company_id!=='string'||!args.company_id) throw new Error('Firma kimliği gerekli.');
-      const data=await requestResource('POST','rpc/my_company_verification_status','',{p_company_id:args.company_id});
+      const data=await requestResource('POST','rpc/my_company_verification_status','',{p_company_id:args.company_id},args.userId);
       if(data?.ok!==true || data.company_id!==args.company_id || !['submitted','no_open_intake'].includes(data.intake_status)
         || !Array.isArray(data.evidence)) throw new Error('Firma başvuru durumu doğrulanamadı.');
       return {data};

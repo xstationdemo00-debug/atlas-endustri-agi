@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — Firma doğrulama oturumu ve belge geri çekme provası
+
+- 7e1369b genel işler, React derlemesi, PostgreSQL ve ihale mobil adımları başarılı. Rol testinin son SQL kontrolünde blok ayıracı hatalıydı (156245975918). Ayıraçlar düzeltildi. Önceki çalışmada yedek kabulü tamamlanmadı.
+- Yönetici belge/başvuru kuyrukları ve firma sahibi başvuru durumu/gönderimi artık ekrandaki kullanıcı kimliğiyle bağlı oturum gerektiriyor.
+- Sentetik yükleme, tekrar, başka üye ve yönetici erişim sınırı, mobil yönetici özeti, sahibi tarafından geri çekme, yenileme ve geri yükleme sonrası silinme kontrolleri eklendi. Dosya içeriği tarama ve resmî belge onayı etkinleştirilmedi.
+- Yerelde 23 hedefli Node testi ve sözdizimi kontrolleri geçti. Bu sürüm için CI sonucu ayrıca doğrulanmalı. Bağlı Neon projesinde yalnız production dalı listelendi. Gerçek Auth kabulü açık.
+
 ## 20 Aralık 2026 — İhale yayın süresi ve eşzamanlı yönetici işlemleri
 
 - 8a7744f için push 48719510654/48719510749 ve PR 48719516926/48719516948 başarılı. Mobil rol ve PostgreSQL adımları sentetik kimliklerle geçti.

@@ -192,7 +192,7 @@ export default function CompanyOnboarding() {
                 {company?.legal_name || 'Ticari ünvan yok'} · {company?.city || '—'} · {company?.email || '—'}
               </p>
             </div>
-            {company?.id ? <CompanyIntakePanel key={user.id+':'+company.id} company={company} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
+            {company?.id ? <CompanyIntakePanel key={user.id+':'+company.id} userId={user.id} company={company} /> : <p className="text-sm">Önce firma bilgilerini kaydedin.</p>}
           </div>
         )}
 
