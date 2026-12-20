@@ -41,3 +41,11 @@ INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,is
  ('77910000-0000-4000-8000-000000000004','LaunchComplianceTask','fixture-admin','pending',true,NULL,'2026-01-01 00:00:00+00','{"title":"CI demo review","status":"todo"}'),
  ('77910000-0000-4000-8000-000000000005','LaunchComplianceTask','fixture-admin','pending',false,'fixture-legacy','2026-01-01 00:00:00+00','{"title":"CI legacy review","status":"todo"}');
 \ir ../migrations/20261211_legal_review_stage.sql
+
+\ir ../migrations/20261206_tender_publication.sql
+INSERT INTO atlas_app.entity_records(id,entity_type,status,legacy_source_id,payload)
+VALUES ('77880000-0000-4000-8000-000000000001','ProjectOpportunity','pending','ci-import',
+ jsonb_build_object('notice_reference','2026/77555','title','CI publication',
+ 'public_summary','Synthetic tender summary for mobile publication checks.',
+ 'official_source_url','https://ekap.kik.gov.tr/fixture','deadline',to_char(current_date+30,'YYYY-MM-DD'),
+ 'deadline_time','15:30','private_contact','fixture-hidden','public_visible',false));

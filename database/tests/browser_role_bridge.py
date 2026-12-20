@@ -22,6 +22,11 @@ def token(user):
 tokens = {token(user): user for user in users}
 functions = {
     "current_member_role": {},
+    "admin_tender_publication_list": {},
+    "admin_set_tender_publication": {
+        "p_id":"uuid","p_expected_updated_at":"timestamptz","p_action":"text",
+        "p_patch":"jsonb","p_confirm":"boolean",
+    },
     "admin_set_legal_review_stage":{"p_id":"uuid","p_expected_updated_at":"timestamptz","p_stage":"text","p_confirm":"boolean"},
     "my_private_certificate_notes": {},
     "create_private_certificate_note": {"p_request_id":"uuid","p_type":"text","p_name":"text","p_issuer":"text","p_valid_until":"date"},

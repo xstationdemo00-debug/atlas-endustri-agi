@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — İhale yayın süresi ve eşzamanlı yönetici işlemleri
+
+- 8a7744f için push 48719510654/48719510749 ve PR 48719516926/48719516948 başarılı. Mobil rol ve PostgreSQL adımları sentetik kimliklerle geçti.
+- İhale yayını için son dakika dahil süre kontrolü (Türkiye saati), yönetici değişiminde panel sıfırlama, eski liste yanıtlarını ve yinelenen tıklamaları engelleme eklendi. Aday yayın fonksiyonunu içeren SQL güncellendi, üretime uygulanmadı.
+- Yerel yayın birim testleri 4/4 başarılı. Mobil betik ve Python köprüsü sözdizimi geçti. Yeni PostgreSQL ve tarayıcı kontrolleri CI bekliyor. İki yöneticinin yayın/çakışma/geri çekme işlemleri, üye reddi ve geri yüklenen kaydın gizlilik alanı sınanıyor.
+- Gerçek Neon Auth ve özel belge erişimi ile tüm ekran/model/işlev kabulü henüz kanıtlanmadı.
+
 ## 11 Aralık 2026 — Yasal inceleme mobil kabul ve geri yükleme adayı
 
 - 9fe0d4f dört CI başarılı (48718668680, 48718668749, 48718676768, 48718676735); özgün React derleme, birim ve geçici PostgreSQL kontrolleri geçti. Bu önceki commit kanıtıdır.

@@ -255,6 +255,43 @@ try{
  await directLegal('fixture-admin',{...legalBody,p_expected_updated_at:'2026-01-01T00:00:00+00:00'},409);
  assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/entity_records'&&x.status===200));
  assert.equal(calls.filter(x=>x.path==='/rpc/admin_set_legal_review_stage'&&x.status===200).length,1);
+ // Publication is shared by verified administrators; private source fields stay server-side.
+ async function moderate(actor, state) {
+  await visit(actor,'/ihale-yayinlari');
+  await actor.page.getByRole('button',{name:new RegExp('CI .*publication.*'+state)}).waitFor();
+  assert.equal(await actor.page.getByText('fixture-hidden').count(),0);
+ }
+ async function changePublication(actor,name,expected){
+  const [response]=await Promise.all([
+   actor.page.waitForResponse(r=>new URL(r.url()).pathname==='/test-data/rpc/admin_set_tender_publication'),
+   actor.page.getByRole('button',{name,exact:true}).click()
+  ]);
+  assert.equal(response.status(),expected);
+  if(expected===200)await actor.page.locator('p[role=status]').waitFor();
+  else await actor.page.getByText(/Kayıt güncellenemedi/).waitFor();
+ }
+ await moderate(a,'Araştırma');
+ await moderate(b,'Araştırma');
+ const due=a.page.locator('input[type=date]');
+ const originalDay=await due.inputValue();
+ await due.fill('2001-01-01');
+ const publish='Kaynak doğrulandı — yayımla';
+ assert.equal(await a.page.getByRole('button',{name:publish,exact:true}).isDisabled(),true);
+ await due.fill(originalDay);
+ await a.page.getByLabel('İlan başlığı').fill('CI reviewed publication');
+ await changePublication(a,publish,200);
+ await changePublication(b,'Taslağı kaydet (yayını kaldır)',409);
+ await moderate(b,'Yayında');
+ await changePublication(b,'Yayından kaldır',200);
+ await moderate(a,'Araştırma');
+ assert.equal(await a.page.getByLabel('İlan başlığı').inputValue(),'CI reviewed publication');
+ const publishedCall=calls.find(x=>x.path==='/rpc/admin_set_tender_publication'&&x.body.p_action==='publish');
+ assert.equal(publishedCall.status,200);
+ for(const rpc of ['admin_tender_publication_list','admin_set_tender_publication']){
+  const response=await fetch(bridge+'/rpc/'+rpc,{method:'POST',headers:{authorization:'Bearer '+token('fixture-member'),'content-type':'application/json'},
+   body:JSON.stringify(rpc.endsWith('_list')?{}:publishedCall.body)});
+  assert.equal(response.status,403);
+ }
  for(const x of [a,b,m,other])assert.deepEqual(x.errors,[]);
  for(const kind of ['EfficiencyPilot','FlexibleWorkPilot']){
   assert.ok(calls.some(x=>x.id==='fixture-admin'&&x.path==='/rpc/admin_private_pilot'&&x.body.p_kind===kind&&x.body.p_action==='update'&&x.status===200),'Missing update evidence for '+kind);

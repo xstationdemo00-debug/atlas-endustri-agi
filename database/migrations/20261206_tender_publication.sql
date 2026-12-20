@@ -64,6 +64,10 @@ BEGIN
   IF p_action='publish' AND (coalesce(existing.payload->>'notice_reference','') !~ '^[0-9]{4}/[0-9]{3,8}$'
   OR char_length(clean->>'public_summary')<30 OR clean->>'official_source_url'='' OR clean->>'deadline'='' OR clean->>'deadline_time'='')
   THEN RAISE EXCEPTION 'Yayın için kaynak, İKN, tarih, saat ve özet gerekli.' USING ERRCODE='22023'; END IF;
+  IF p_action='publish' AND
+    (((clean->>'deadline')::date + (clean->>'deadline_time')::time)
+       AT TIME ZONE 'Europe/Istanbul') <= clock_timestamp()
+  THEN RAISE EXCEPTION 'Son teklif süresi dolmuş ilan yayımlanamaz.' USING ERRCODE='22023'; END IF;
  END IF;
  stamp:=greatest(clock_timestamp(),existing.updated_at+interval '1 microsecond');
  new_payload:=existing.payload||clean||jsonb_build_object('public_visible',p_action='publish',

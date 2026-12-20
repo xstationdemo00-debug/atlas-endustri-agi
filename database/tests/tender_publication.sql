@@ -18,6 +18,7 @@ BEGIN
  BEGIN PERFORM atlas_app.admin_tender_publication_list();RAISE EXCEPTION 'Member list'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN PERFORM atlas_app.admin_set_tender_publication(target,now(),'publish',patch,true);RAISE EXCEPTION 'Member publish'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  PERFORM set_config('atlas_test.user_id','admin',true);PERFORM set_config('atlas_test.member_role','{"role":"admin"}',true);
+ patch:=patch||jsonb_build_object('deadline',to_char(current_date+30,'YYYY-MM-DD'));
  r:=atlas_app.admin_tender_publication_list();
  IF r->>'ok'<>'true' OR r::text LIKE '%never-project%' OR r::text LIKE '%77400000-0000-4000-8000-000000000002%' OR r::text LIKE '%77400000-0000-4000-8000-000000000003%' THEN RAISE EXCEPTION 'Unsafe list projection'; END IF;
  SELECT (v->>'updated_at')::timestamptz INTO stamp FROM jsonb_array_elements(r->'items') v WHERE v->>'id'=target::text;
@@ -28,6 +29,12 @@ BEGIN
  BEGIN PERFORM atlas_app.admin_set_tender_publication(target,stamp,'publish',patch||'{"owner_auth_user_id":"admin"}',true);RAISE EXCEPTION 'Unknown patch'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
  BEGIN PERFORM atlas_app.admin_set_tender_publication('77400000-0000-4000-8000-000000000002',stamp,'publish',patch,true);RAISE EXCEPTION 'Demo publish'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN PERFORM atlas_app.admin_set_tender_publication('77400000-0000-4000-8000-000000000003',stamp,'publish',patch,true);RAISE EXCEPTION 'Owned private publish'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN
+  PERFORM atlas_app.admin_set_tender_publication(target,stamp,'publish',
+   patch||jsonb_build_object('deadline',to_char(clock_timestamp() AT TIME ZONE 'Europe/Istanbul','YYYY-MM-DD'),
+                              'deadline_time',to_char(clock_timestamp() AT TIME ZONE 'Europe/Istanbul','HH24:MI')),true);
+  RAISE EXCEPTION 'Expired tender accepted';
+ EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
  r:=atlas_app.admin_set_tender_publication(target,stamp,'publish',patch,true);
  IF r->>'state'<>'published' OR r->'public_visible'<>'true'::jsonb THEN RAISE EXCEPTION 'Publish receipt'; END IF;
  prev:=stamp;stamp:=(r->>'updated_at')::timestamptz;
