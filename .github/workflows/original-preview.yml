@@ -156,3 +156,5 @@ jobs:
           docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/private_opportunity.sql
           docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/private_pilot_drafts.sql
           docker exec "$atlas_pg" psql -X -U postgres -f /tmp/atlas-database/tests/legal_review_stage.sql
+          docker exec "$atlas_pg" createdb -U postgres atlas_bootstrap
+          docker exec "$atlas_pg" psql -X -U postgres -d atlas_bootstrap -f /tmp/atlas-database/tests/bootstrap_check.sql

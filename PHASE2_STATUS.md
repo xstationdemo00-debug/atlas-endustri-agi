@@ -1,5 +1,12 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — Ayrı Neon test veritabanı
+
+- 2e95cae için dört iş akışı geçti. Mobil karantina denetimleri ve 123 Node testi başarılı.
+- Ayrı ve boş test projesinde Neon Auth e-posta OTP, doğrulanmış hesap zorunluluğu ve atlas_app ile sınırlı Data API etkin. Genel varsayılan tablo yetkisi verilmedi. Test temel şeması ve 31 aday SQL dosyası uygulandı. 20 tablonun tamamında RLS açık, 3 görünüm ve 49 işlev var. Kimliksiz kayıt, rol ve tarama isteklerinin üçü de HTTP 401 döndü.
+- Yeni CI provası boş ve geçici bir PostgreSQL veritabanında temel şemayı, adayları, son izinleri, iki kullanıcı ve engelli yönetici kısıtlarını kontrol eder. Yalnız CI kimliği sentetiktir. Bu betikler üretim kurulumu için değildir.
+- Gerçek kullanıcı girişi ve tam işlev eşitliği ayrıca kanıtlanmalı. MFA, OAuth izin akışı ve imzalı tarama işçisinin canlı işletimi kapsam dışında kalan açık işlerdir. Ana sistem değiştirilmedi.
+
 ## 20 Aralık 2026 — Karantina durumunun mobil doğrulaması
 
 - 1894fe2 üzerinde gerçek ClamAV ile sentetik imza ve zararsız girdi kontrolü geçti. İki PostgreSQL destek işi de başarılı. 156253326403 numaralı mobil test, firma sahibinin başvuru özetinde belge tarama metnini ararken zaman aşımına uğradı.
