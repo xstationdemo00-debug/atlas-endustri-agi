@@ -1,5 +1,11 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — Eksik belgeli firma başvurusunun iadesi
+
+- 4fe6866 için 50636499216, 50636499217, 50636503953 ve 50636503955 başarılı. 120 Node testi, mobil ihale ve karantina işlemleri ile geçici PostgreSQL geri yüklemesi geçti.
+- Başvurunun şirket ve belge sahipliği satır kilidi altında tekrar denetlenir. Kendi firmasını iade etme, eksiksiz dosya iadesi ve aynı başvuruyu iki kez kapatma engellenir. İşlem özel kayıt bırakır. Firma sahibi iade edilen belge türlerini görür, kanıtı yeniden sağlanınca başvurabilir. Hesap değişiminde firma formu yeniden açılır.
+- Yerelde 25 hedefli Node testi ve sözdizimi kontrolleri geçti. Yeni SQL, iki yönetici ve yeniden başvuru kontrolleri CI üzerinde doğrulanmalı. Karantinadan gerçek taramaya geçiş, yetkili belge onayı, bağımsız Neon Auth ve tam işlev eşitliği açık. Üretim değişmedi.
+
 ## 20 Aralık 2026 — Firma doğrulama oturumu ve belge geri çekme provası
 
 - 7e1369b genel işler, React derlemesi, PostgreSQL ve ihale mobil adımları başarılı. Rol testinin son SQL kontrolünde blok ayıracı hatalıydı (156245975918). Ayıraçlar düzeltildi. Önceki çalışmada yedek kabulü tamamlanmadı.

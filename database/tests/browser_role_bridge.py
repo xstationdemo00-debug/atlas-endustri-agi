@@ -22,6 +22,8 @@ def token(user):
 tokens = {token(user): user for user in users}
 functions = {
     "current_member_role": {},
+    "return_incomplete_verification":{"p_id":"uuid","p_company_id":"uuid","p_confirm":"boolean"},
+    "my_company_verification_status":{"p_company_id":"uuid"},
     "admin_company_verification_queue":{"p_limit":"integer"},
     "admin_company_document_quarantine":{"p_limit":"integer"},
     "my_company_document_quarantine":{"p_company_id":"uuid"},

@@ -5,7 +5,14 @@ export function normalizeIntake(data,companyId){
  if(typeof companyId!=='string'||!uuid.test(companyId)||data?.ok!==true||data.company_id!==companyId||!Array.isArray(data.evidence))fail();
  if(data.intake_status==='no_open_intake'){
   if(data.receipt_id!==null||data.submitted_at!==null||data.evidence.length!==0)fail();
-  return {intake_status:'no_open_intake',receipt_id:null,submitted_at:null,evidence:[]};
+  const result={intake_status:'no_open_intake',receipt_id:null,submitted_at:null,evidence:[]};
+  if(Object.hasOwn(data,'correction_documents')){
+   const corrections=data.correction_documents;
+   if(!Array.isArray(corrections)||!corrections.length||corrections.length>3||
+      new Set(corrections).size!==corrections.length||corrections.some(t=>!types.includes(t)))fail();
+   result.correction_documents=[...corrections];
+  }
+  return result;
  }
  if(data.intake_status!=='submitted'||typeof data.receipt_id!=='string'||!uuid.test(data.receipt_id)||typeof data.submitted_at!=='string'||!Number.isFinite(Date.parse(data.submitted_at))||data.evidence.length!==3)fail();
  const map=new Map();

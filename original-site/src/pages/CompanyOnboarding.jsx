@@ -41,7 +41,12 @@ const fillForm = (company, user) => ({
 });
 
 export default function CompanyOnboarding() {
-  const { user } = useAuth() || {};
+  const { user, isLoadingAuth } = useAuth() || {};
+  if(isLoadingAuth)return <p role="status">Oturum doğrulanıyor...</p>;
+  if(!user?.id)return <Link to="/login">Firma işlemleri için giriş yapın</Link>;
+  return <CompanyForm key={user.id} user={user}/>;
+}
+function CompanyForm({user}) {
   const [company, setCompany] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [step, setStep] = useState(0);

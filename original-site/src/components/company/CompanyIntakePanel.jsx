@@ -46,7 +46,11 @@ export default function CompanyIntakePanel({company,userId}){
     {intake.evidence.map(item=><p key={item.type} className="text-sm">{docLabel(item.type)} · {labels[item.state]}</p>)}
     <p className="text-xs text-muted-foreground">Başvuru firma onayı veya yayın izni değildir.</p>
    </div>:<div className="space-y-2">
-    <p className="text-sm">Sunucuda açık başvuru kaydı yok.</p>
+    {intake?.correction_documents?.length
+     ?<p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+        Son başvurunuz iade edildi. Yeniden başvurmadan önce şu belgeleri kontrol edin ve eksikleri tamamlayın. {intake.correction_documents.map(docLabel).join(', ')}
+      </p>
+     :<p className="text-sm">Sunucuda açık başvuru kaydı yok.</p>}
     <p className="text-xs text-muted-foreground">Karantinadaki yüklemeler başvuru kanıtı değildir. Zorunlu belge kanıtı ve firma bilgilerini sunucu kontrol eder.</p>
     {company.verification_status==='verified'?<p className="text-sm">Firma profilinde doğrulanmış durum kayıtlı; yeni başvuru gönderilmez.</p>
     :<button type="button" disabled={busy||!verificationProfileComplete(company)} onClick={submit} className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-accent-foreground disabled:opacity-50">Doğrulama başvurusunu gönder</button>}

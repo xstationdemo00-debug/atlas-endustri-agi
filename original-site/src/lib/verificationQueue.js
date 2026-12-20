@@ -28,3 +28,16 @@ export async function loadVerificationQueue(invoke) {
   const result=await invoke('adminCompanyVerificationQueue',{});
   return normalizeVerificationQueue(result?.data);
 }
+
+export function returnArgs({id,company_id,confirm}){
+ const valid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+ if(!valid(id)||!valid(company_id)||confirm!==true)throw Error('İade için açık onay gerekli.');
+ return {p_id:id,p_company_id:company_id,p_confirm:true};
+}
+
+export function returnReceipt(data,request){
+ if(data?.ok!==true||data.state!=='returned'||data.id!==request.p_id||
+    data.company_id!==request.p_company_id||Object.keys(data).length!==4)
+  throw Error('İade kaydı doğrulanamadı.');
+ return data;
+}

@@ -37,3 +37,9 @@ test('submission accepts real receipt only and distinguishes missing evidence',a
  await assert.rejects(submitCompanyIntake(async()=>({data:{ok:true,id:receipt,status:'verified',changed:true}}),company));
  await assert.rejects(submitCompanyIntake(async()=>({data:{ok:false,missing_documents:['other']}}),company));
 });
+
+test('owner corrections contain unique mandatory document types only',()=>{
+ const parse=correction_documents=>normalizeIntake({...empty(),correction_documents},company);
+ assert.deepEqual(parse(['ticaret_sicil']).correction_documents,['ticaret_sicil']);
+ for(const value of [[],null,['other'],['vergi_levhasi','vergi_levhasi']])assert.throws(()=>parse(value));
+});

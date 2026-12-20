@@ -2,6 +2,7 @@
 \ir ../migrations/20261202_company_verification_intake.sql
 \ir ../migrations/20261202_company_verification_queue.sql
 \ir ../migrations/20261202_company_verification_status.sql
+\ir ../migrations/20261220_company_verification_return.sql
 BEGIN;
 INSERT INTO neon_auth."user" (id,email,"emailVerified",banned) VALUES
  ('fixture-reviewer','reviewer@example.invalid',true,false),
@@ -131,6 +132,19 @@ BEGIN
    OR EXISTS (SELECT 1 FROM jsonb_array_elements(r->'evidence') x(item) WHERE item-ARRAY['type','state'] <> '{}'::jsonb)
  THEN RAISE EXCEPTION 'Private evidence fields exposed'; END IF;
 END $$;
+DO $$
+DECLARE cid uuid:='70000000-0000-4000-8000-000000000001'; rid uuid;
+BEGIN
+ rid:=(atlas_app.my_company_verification_status(cid)->>'receipt_id')::uuid;
+ PERFORM set_config('atlas_test.member_role','{"role":"admin"}',true);
+ BEGIN PERFORM atlas_app.return_incomplete_verification(rid,cid,true); RAISE EXCEPTION 'Self review allowed';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('atlas_test.user_id','fixture-reviewer',true);
+ BEGIN PERFORM atlas_app.return_incomplete_verification(rid,cid,true); RAISE EXCEPTION 'Complete application returned';
+ EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL; END;
+ PERFORM set_config('atlas_test.user_id','owner',true);
+ PERFORM set_config('atlas_test.member_role','{"role":"member"}',true);
+END $$;
 RESET ROLE;
 UPDATE atlas_app.company_verification_evidence SET state='withdrawn'
 WHERE artifact_id='71000000-0000-4000-8000-000000000005';
@@ -151,4 +165,27 @@ DO $$ BEGIN
  THEN RAISE EXCEPTION 'Read changed verification or public state'; END IF;
 END $$;
 
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE cid uuid:='70000000-0000-4000-8000-000000000001'; rid uuid; result jsonb;
+BEGIN
+ rid:=(atlas_app.my_company_verification_status(cid)->>'receipt_id')::uuid;
+ PERFORM set_config('atlas_test.user_id','fixture-reviewer',true);
+ PERFORM set_config('atlas_test.member_role','{"role":"admin"}',true);
+ PERFORM atlas_app.return_incomplete_verification(rid,cid,true);
+ PERFORM set_config('atlas_test.user_id','owner',true);
+ PERFORM set_config('atlas_test.member_role','{"role":"member"}',true);
+ result:=atlas_app.my_company_verification_status(cid);
+ IF result->'correction_documents' IS DISTINCT FROM '["imza_sirkuleri"]'::jsonb
+ OR result->>'intake_status' IS DISTINCT FROM 'no_open_intake' THEN RAISE EXCEPTION 'Wrong correction'; END IF;
+END $$;
+RESET ROLE;
+INSERT INTO atlas_app.company_verification_evidence(company_id,uploader_auth_user_id,artifact_id,document_type)
+VALUES('70000000-0000-4000-8000-000000000001','owner',gen_random_uuid(),'imza_sirkuleri');
+SET LOCAL ROLE authenticated;
+DO $$ DECLARE result jsonb; BEGIN
+ result:=atlas_app.submit_company_verification('70000000-0000-4000-8000-000000000001');
+ IF result->'changed' IS DISTINCT FROM 'true'::jsonb THEN RAISE EXCEPTION 'Resubmission failed'; END IF;
+END $$;
+RESET ROLE;
 ROLLBACK;

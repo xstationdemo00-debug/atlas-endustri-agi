@@ -57,3 +57,12 @@ VALUES ('77880000-0000-4000-8000-000000000001','ProjectOpportunity','pending','c
 \ir ../migrations/20261204_company_document_admin_queue.sql
 INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,payload)
 VALUES ('77890000-0000-4000-8000-000000000001','Company','fixture-member','draft','{"name":"CI synthetic company"}');
+
+\ir ../migrations/20261220_company_verification_return.sql
+-- Simulate an intake whose three evidence references no longer resolve.
+INSERT INTO atlas_app.entity_records(id,entity_type,owner_auth_user_id,status,payload)
+VALUES ('77890000-0000-4000-8000-000000000002','Company','fixture-member','draft',
+ '{"name":"CI correction","city":"Ankara","verification_status":"in_review"}');
+INSERT INTO atlas_app.company_verification_intake(id,company_id,requester_auth_user_id,evidence_ids)
+VALUES ('77890000-0000-4000-8000-000000000003','77890000-0000-4000-8000-000000000002',
+ 'fixture-member',ARRAY[gen_random_uuid(),gen_random_uuid(),gen_random_uuid()]);

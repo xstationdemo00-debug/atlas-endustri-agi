@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeVerificationQueue, loadVerificationQueue } from '../src/lib/verificationQueue.js';
+import { returnArgs,returnReceipt,normalizeVerificationQueue, loadVerificationQueue } from '../src/lib/verificationQueue.js';
 
 const fixture=()=>({ok:true,items:[{
  id:'70000000-0000-4000-8000-000000000001',company_id:'70000000-0000-4000-8000-000000000002',
@@ -39,4 +39,15 @@ test('only dedicated admin RPC is called; authorization failure propagates',asyn
  assert.equal(rows.length,1);
  await assert.rejects(loadVerificationQueue(async()=>{throw new Error('denied');}),/denied/);
  await assert.rejects(loadVerificationQueue(async()=>({data:{ok:false,items:[]}})));
+});
+
+test('return requires confirmation and a receipt bound to both identifiers',()=>{
+ const {id,company_id}=fixture().items[0];
+ assert.throws(()=>returnArgs({id,company_id}));
+ const req=returnArgs({id,company_id,confirm:true});
+ assert.deepEqual(req,{p_id:id,p_company_id:company_id,p_confirm:true});
+ const receipt={ok:true,id,company_id,state:'returned'};
+ assert.equal(returnReceipt(receipt,req).state,'returned');
+ for(const patch of [{id:company_id},{company_id:id},{state:'approved'},{private_note:'fixture'}])
+  assert.throws(()=>returnReceipt({...receipt,...patch},req));
 });

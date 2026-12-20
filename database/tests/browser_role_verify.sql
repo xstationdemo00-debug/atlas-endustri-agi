@@ -90,3 +90,15 @@ DO $$ BEGIN
  THEN RAISE EXCEPTION 'Legal restored owner data missing'; END IF;
 END $$;
 ROLLBACK;
+
+DO $$ BEGIN
+ IF (SELECT count(*) FROM atlas_app.company_verification_returns)<>1
+ OR NOT EXISTS(SELECT 1 FROM atlas_app.company_verification_returns r
+  JOIN atlas_app.company_verification_intake i ON i.id=r.intake_id
+  JOIN atlas_app.entity_records c ON i.company_id=c.id
+  WHERE r.reviewer_id='fixture-admin' AND i.state='closed' AND c.status='draft'
+   AND c.payload->>'verification_status'='pending' AND cardinality(r.missing_types)=3)
+ OR has_table_privilege('authenticated','atlas_app.company_verification_returns','SELECT')
+ OR has_function_privilege('anonymous','atlas_app.return_incomplete_verification(uuid,uuid,boolean)','EXECUTE')
+ THEN RAISE EXCEPTION 'Correction receipt, state or grants incorrect'; END IF;
+END $$;
