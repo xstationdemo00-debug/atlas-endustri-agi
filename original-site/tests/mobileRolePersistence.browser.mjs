@@ -317,6 +317,7 @@ try{
  assert.equal(uploaded.status(),200);
  const upload=await uploaded.json();
  await visible(m.page,'Karantinada · PDF · 1 KiB');
+ await visible(m.page,'Tarama bekleniyor.');
  assert.equal(upload.changed,true);
  assert.equal((await companyRpc(ownerId,'quarantine_company_document',sample)).changed,false);
  const owned=await companyRpc(ownerId,'my_company_document_quarantine',companyArgs);
@@ -359,13 +360,13 @@ try{
  }
  await visible(a.page,'Vergi levhası · PDF · 1 KiB');
  await visible(a.page,'Tarama bekleniyor.');
- await visible(m.page,'Tarama bekleniyor.');
  const withdrawal={...companyArgs,p_upload_id:upload.upload_id};
  await companyRpc(outsiderId,'withdraw_company_document_quarantine',withdrawal,403);
  await companyRpc('fixture-admin','withdraw_company_document_quarantine',withdrawal,403);
  await m.page.getByRole('button',{name:'Kayıtlı firma belgeleri'}).waitFor({state:'hidden'});
  await m.page.getByRole('button',{name:'3. Belgeler',exact:true}).click();
  await visible(m.page,'Karantinada · PDF · 1 KiB');
+ await visible(m.page,'Tarama bekleniyor.');
  await m.page.getByRole('button',{name:'Geri çek',exact:true}).click();
  await m.page.getByRole('button',{name:'Geri çekmeyi onayla'}).click();
  await visible(m.page,'Karantina kaydının geri çekildiği sunucu tarafından doğrulandı.');

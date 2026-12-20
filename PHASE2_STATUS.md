@@ -1,5 +1,10 @@
 # Atlas Endüstri Ağı — independent network phase 2
 
+## 20 Aralık 2026 — Karantina durumunun mobil doğrulaması
+
+- 1894fe2 üzerinde gerçek ClamAV ile sentetik imza ve zararsız girdi kontrolü geçti. İki PostgreSQL destek işi de başarılı. 156253326403 numaralı mobil test, firma sahibinin başvuru özetinde belge tarama metnini ararken zaman aşımına uğradı.
+- Tarama durumu belge panelinde yüklemeden hemen sonra ve panel yeniden açıldığında kontrol edilir. Yönetici kontrolü de korunur. Yeni testin sonucu CI üzerinden ayrıca doğrulanmalı. Üretim kurulumu ve bağımsız Neon Auth kabulü henüz yapılmadı.
+
 ## 20 Aralık 2026 — Özel belge tarama işçisi
 
 - e906c1f dört CI başarılı (50637890155, 50637890125, 50637895747, 50637895752). Mobil dosya seçimi, iade ve hesap izolasyonu geçici PostgreSQL ile geçti.
